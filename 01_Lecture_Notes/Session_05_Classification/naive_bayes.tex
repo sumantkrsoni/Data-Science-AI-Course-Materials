@@ -1,0 +1,955 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ============================================================
+% CIT470/471 -- Fundamentals of Data Mining
+% Topic: Naive Bayes Classification (Week 5, Session 2)
+% Audience focus: intuition-first, minimal-maths delivery
+% ============================================================
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{ragged2e}
+\usepackage{etoolbox}
+\apptocmd{\frame}{}{}{ }
+
+\definecolor{Primary}{HTML}{0c0a82}
+\definecolor{Secondary}{HTML}{6c757d}
+\definecolor{Accent}{HTML}{e63946}
+\definecolor{Background}{HTML}{f8f9fa}
+\definecolor{Text}{HTML}{212529}
+\definecolor{Green}{HTML}{2a9d8f}   % Teal green (diagrams)
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary}
+\setbeamercolor{frametitle}{fg=white,bg=Primary}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+\title[CIT471]{Naive Bayes Classification}
+\subtitle{CIT470/471 -- Fundamentals of Data Mining\\[4pt]
+	\small Week 5, Session 2}
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+
+% [Copyright attribution] Figures taken from publicly available online
+% sources are marked with a 'Figure Ref: Online' footnote on each slide.
+\providecommand{\onlinefig}[2][]{%
+	\includegraphics[#1]{#2}\footnote{\scriptsize Figure Ref: Online}
+}
+
+\begin{document}
+	
+	% ------------------------------------------------------------
+	% 1. TITLE
+	% ------------------------------------------------------------
+	\begin{frame}
+		\titlepage
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% 2. AGENDA
+	% ------------------------------------------------------------
+	\begin{frame}{Agenda}
+		\tableofcontents
+	\end{frame}
+	
+	% ============================================================
+	\section{Getting Started}
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% 3. MOTIVATION
+	% ------------------------------------------------------------
+
+
+	
+	% ------------------------------------------------------------
+	% 4. LEARNING OBJECTIVES
+	% ------------------------------------------------------------
+	\begin{frame}{Learning Objectives}
+		By the end of this session, you should be able to:
+	\begin{enumerate}
+		\item Recall the probability rules Naive Bayes is built on: complement, conditional, joint, and marginal probability.
+		\item Explain in plain words how Naive Bayes turns counting into classification.
+		\item Estimate priors and likelihoods from a training table by counting.
+		\item Score classes with simple multiplication and pick the winner.
+		\item Recognise the zero-count trap and repair it with Laplace smoothing.
+		\item Choose a suitable Naive Bayes variant and discuss strengths and limits.
+	\end{enumerate}
+		\begin{block}{Learning outcome}
+			Given a small data table, classify a new record by hand: count, multiply, compare.
+		\end{block}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% 3. MOTIVATION
+	% ------------------------------------------------------------
+	\begin{frame}{Why Do We Need Naive Bayes?}
+		
+		\begin{block}{Motivating Questions}
+			\begin{itemize}
+				\item How can a program classify an email as
+				\textbf{Spam} by examining its words?
+				\item How can a monitoring system identify a
+				\textbf{Faulty} machine from its sensor readings?
+			\end{itemize}
+		\end{block}
+		
+		\vspace{0.15cm}
+		
+		\begin{columns}[T,onlytextwidth]
+			
+			% Left column: Conceptual explanation
+			\begin{column}{0.48\textwidth}
+				\small
+				\begin{itemize}
+					\item Certain words or sensor patterns occur
+					more frequently in particular classes.
+					
+					\vspace{0.15cm}
+					
+					\item These patterns provide
+					\textbf{evidence} about the possible class.
+					
+					\vspace{0.15cm}
+					
+					\item Naive Bayes uses probabilities learned
+					from training data to combine this evidence
+					and predict the most likely class.
+				\end{itemize}
+			\end{column}
+			
+			% Right column: Illustration
+			\begin{column}{0.48\textwidth}
+				\centering
+				\onlinefig[
+				width=\linewidth,
+				height=0.48\textheight,
+				keepaspectratio
+				]{nb_mot}
+			\end{column}
+			
+		\end{columns}
+		
+		\vfill
+		
+		\begin{center}
+			\small
+			\textit{Key idea: Combine evidence using probabilities
+				to predict the most likely class.}
+		\end{center}
+		
+	\end{frame}
+	
+	
+	
+	% ============================================================
+	\section{Probability Refresher}
+	% ============================================================
+
+	\begin{frame}{1. Basic Probability and Events}
+		A \textbf{probability} measures how likely an event is to occur.
+		For equally likely outcomes:
+		\[
+		P(A)=\frac{\text{Number of outcomes favourable to }A}
+		{\text{Total number of possible outcomes}}
+		\]
+		\begin{center}
+			\begin{tikzpicture}[>=Latex]
+				\draw[->, thick] (0,0) -- (11.2,0) node[right, font=\scriptsize] {$P(A)$};
+				\foreach \x/\l in {0/{$0$},5/{$0.5$},10/{$1$}}{
+					\draw (\x,0.12) -- (\x,-0.12);
+					\node[font=\scriptsize] at (\x,-0.38) {\l};
+				}
+				\fill[Primary] (0,0) circle (2.4pt);
+				\node[font=\scriptsize, text=Primary, align=center] at (1.1,0.62) {impossible\\ $P=0$};
+				\fill[Accent] (5,0) circle (2.4pt);
+				\node[font=\scriptsize, text=Accent, align=center] at (5,0.62) {even roll on a fair die\\ $P=0.5$};
+				\fill[Green] (10,0) circle (2.4pt);
+				\node[font=\scriptsize, text=Green!60!black, align=center] at (8.9,0.62) {certain\\ $P=1$};
+			\end{tikzpicture}
+		\end{center}
+		\begin{exampleblock}{Example: Rolling a Fair Die}
+			Six equally likely outcomes $\{1,2,3,4,5,6\}$; let $A$ be
+			``roll an even number'' $=\{2,4,6\}$:
+			\[
+			P(A)=\frac{3}{6}=0.5
+			\]
+			The probability of rolling an even number is $50\%$.
+		\end{exampleblock}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% SLIDE 4: COMPLEMENTARY EVENTS
+	% ------------------------------------------------------------
+	\begin{frame}{2. Complementary Events}
+		The \textbf{complement} of an event $A$, written $A^c$, means
+		that $A$ does \emph{not} occur:
+		\[
+		\boxed{P(A^c)=1-P(A)}
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.52\textwidth}
+				\begin{exampleblock}{Example: Spam Classification}
+					40 out of 100 emails in a dataset are Spam:
+					\[
+					P(\text{Spam})=\frac{40}{100}=0.40
+					\]
+					Every email is either Spam or Not Spam, so:
+					\[
+					P(\text{Not Spam})=1-0.40=0.60
+					\]
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{0.44\textwidth}
+				\centering
+				\begin{tikzpicture}
+					\fill[Primary!70] (0,0) rectangle (2.56,1.1);
+					\fill[Green!60] (2.56,0) rectangle (6.4,1.1);
+					\draw[gray!60] (0,0) rectangle (6.4,1.1);
+					\node[font=\scriptsize, text=white] at (1.28,0.55) {Spam $0.40$};
+					\node[font=\scriptsize, text=Text] at (4.5,0.55) {Not Spam $0.60$};
+					\node[font=\scriptsize, text=Secondary] at (3.2,-0.42) {$P(\text{Spam})+P(\text{Not Spam})=1$};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\textbf{Key point:} complementary probabilities always sum to one.
+	\end{frame}
+	
+	% ============================================================
+	% TOPIC 2: CONDITIONAL PROBABILITY
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% SLIDE 5: CONDITIONAL PROBABILITY
+	% ------------------------------------------------------------
+	\begin{frame}{3. Conditional Probability}
+		\textbf{Conditional probability} is the probability of an event
+		\emph{given that} another event has occurred:
+		\[
+		\boxed{P(A\mid B)=\frac{P(A\cap B)}{P(B)}}\qquad P(B)>0
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\begin{exampleblock}{Example: Emails Containing ``Free''}
+					Out of 100 emails, 40 are Spam and 28 of those Spam
+					emails contain ``free''. Conditioning on Spam means
+					looking \emph{only inside} the Spam group:
+					\[
+					P(\text{Free}\mid\text{Spam})=\frac{28}{40}=0.70
+					\]
+					So $70\%$ of Spam emails contain ``free''.
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\begin{tikzpicture}
+					\draw[thick, Secondary, fill=Secondary!8, rounded corners=3pt] (0,0) rectangle (5.6,3.3);
+					\node[font=\scriptsize, text=Secondary, anchor=north west] at (0.12,3.18) {all 100 emails};
+					\draw[thick, Primary, fill=Primary!15, rounded corners=3pt] (0.7,0.55) rectangle (4.9,2.4);
+					\node[font=\scriptsize, text=Primary, anchor=north west] at (0.82,2.28) {40 Spam};
+					\draw[thick, Accent, fill=Accent!35, rounded corners=3pt] (1.1,0.9) rectangle (4.5,1.6);
+					\node[font=\scriptsize, text=Accent!50!black] at (2.8,1.25) {28 with ``free''};
+					\node[font=\scriptsize, text=Secondary, align=center] at (2.8,-0.5) {the condition shrinks\\ the sample space};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ============================================================
+	% TOPIC 3: JOINT AND MARGINAL PROBABILITY
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% SLIDE 6: JOINT PROBABILITY
+	% ------------------------------------------------------------
+	\begin{frame}{4. Joint Probability}
+		\textbf{Joint probability} is the probability that two events
+		occur \emph{together}. Chain rule:
+		\[
+		\boxed{P(A\cap B)=P(A)\,P(B\mid A)}
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.52\textwidth}
+				\begin{exampleblock}{Example: Spam \emph{and} Contains ``Free''}
+					With $P(\text{Spam})=0.40$ and
+					$P(\text{Free}\mid\text{Spam})=0.70$:
+					\[
+					P(\text{Spam}\cap\text{Free})
+					=0.40\times0.70=0.28
+					\]
+					So $28\%$ of \emph{all} emails are Spam emails
+					containing ``free''.
+				\end{exampleblock}
+				\textbf{To find a joint probability:} multiply the prior by
+				the conditional.
+			\end{column}
+			\begin{column}{0.44\textwidth}
+				\centering
+				\begin{tikzpicture}
+					\draw[thick, Primary, fill=Primary!12] (1.4,0) ellipse (1.7 and 1.1);
+					\begin{scope}
+						\clip (1.4,0) ellipse (1.7 and 1.1);
+						\fill[Accent!45] (3.3,0) ellipse (1.7 and 1.1);
+					\end{scope}
+					\draw[thick, Green] (3.3,0) ellipse (1.7 and 1.1);
+					\node[font=\scriptsize, text=Primary] at (0.8,0) {Spam};
+					\node[font=\scriptsize, text=Green!60!black] at (4.0,0) {Free};
+					\node[font=\tiny, text=Accent!50!black, align=center] at (2.35,0) {both\\ $0.28$};
+					\node[font=\scriptsize, text=Secondary] at (2.35,-1.5) {intersection $=$ joint event};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% SLIDE 7: MARGINAL PROBABILITY
+	% ------------------------------------------------------------
+	\begin{frame}{5. Marginal Probability}
+		\textbf{Marginal probability} is the probability of an event
+		\emph{overall}, adding its contributions from every class:
+		\[
+		P(\text{Free})=
+		\underbrace{P(\text{Free}\mid\text{Spam})P(\text{Spam})}_{\text{path 1}}
+		+
+		\underbrace{P(\text{Free}\mid\text{Not Spam})P(\text{Not Spam})}_{\text{path 2}}
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\begin{exampleblock}{Worked Example}
+					\[
+					P(\text{Free})=(0.70)(0.40)+(0.10)(0.60)
+					\]
+					\[
+					\phantom{P(\text{Free})}=0.28+0.06=0.34
+					\]
+					So $34\%$ of all emails contain ``free''.
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\begin{tikzpicture}
+					\fill[Primary!70] (0,0) rectangle (2.8,0.9);
+					\fill[Green!60] (2.8,0) rectangle (3.4,0.9);
+					\draw[gray!60] (0,0) rectangle (3.4,0.9);
+					\node[font=\tiny, text=white] at (1.4,0.45) {from Spam: $0.28$};
+					\node[font=\tiny, text=Text, anchor=west] at (3.55,0.45) {from Not: $0.06$};
+					\draw[<->, thick, Accent] (0,1.3) -- (3.4,1.3)
+					node[midway, above, font=\scriptsize, text=Accent] {$P(\text{Free})=0.34$};
+					\node[font=\scriptsize, text=Secondary] at (1.7,-0.42) {add every path to ``free''};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ============================================================
+	% TOPIC 4: BAYES' THEOREM
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% SLIDE 8: BAYES' THEOREM
+	% ------------------------------------------------------------
+	\begin{frame}{6. Bayes' Theorem: Updating Probability}
+		Bayes' theorem updates the probability of a class after
+		observing new evidence:
+		\[
+		\boxed{
+			P(A\mid B)=
+			\frac{P(B\mid A)P(A)}{P(B)}
+		}
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.55\textwidth}
+				\begin{block}{Interpretation}
+					\begin{itemize}
+						\item \textbf{Prior} $P(A)$: belief before the evidence.
+						\item \textbf{Likelihood} $P(B\mid A)$: how typical the evidence is if $A$ is true.
+						\item \textbf{Evidence} $P(B)$: overall chance of the evidence.
+						\item \textbf{Posterior} $P(A\mid B)$: updated belief.
+					\end{itemize}
+				\end{block}
+			\end{column}
+			\begin{column}{0.41\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex,
+					bx/.style={rectangle, rounded corners=3pt, draw=Primary, fill=white, font=\scriptsize, minimum height=0.6cm, inner sep=3.5pt, align=center}]
+					\node[bx, draw=Secondary, fill=Secondary!10] (p) {Prior\\ $P(A)$};
+					\node[bx, below=0.4cm of p] (l) {$\times$ likelihood\\ $P(B\mid A)$};
+					\node[bx, below=0.4cm of l] (e) {$\div$ evidence\\ $P(B)$};
+					\node[bx, below=0.4cm of e, draw=Accent, fill=Accent!10] (q) {Posterior\\ $P(A\mid B)$};
+					\draw[->, thick] (p) -- (l);
+					\draw[->, thick] (l) -- (e);
+					\draw[->, thick] (e) -- (q);
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\textbf{Intuition:} start with what we know, observe evidence,
+		update the estimate.
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% SLIDE 9: BAYES' THEOREM NUMERICAL EXAMPLE
+	% ------------------------------------------------------------
+	\begin{frame}{Worked Example: Is the Email Spam?}
+		An email contains the word ``free''. Calculate
+		$P(\text{Spam}\mid\text{Free})$ using Bayes' theorem.
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.46\textwidth}
+				\begin{center}
+					\small
+					\begin{tabular}{lc}
+						\toprule
+						\textbf{Probability} & \textbf{Value}\\
+						\midrule
+						$P(\text{Spam})$ & $0.40$\\
+						$P(\text{Not Spam})$ & $0.60$\\
+						$P(\text{Free}\mid\text{Spam})$ & $0.70$\\
+						$P(\text{Free}\mid\text{Not Spam})$ & $0.10$\\
+						\bottomrule
+					\end{tabular}
+				\end{center}
+				\textbf{Step 1: evidence} (marginal probability):
+				\[
+				P(\text{Free})=(0.70)(0.40)+(0.10)(0.60)=0.34
+				\]
+			\end{column}
+			\begin{column}{0.50\textwidth}
+				\textbf{Step 2: apply Bayes' theorem:}
+				\[
+				\begin{aligned}
+					P(\text{Spam}\mid\text{Free})
+					&=\frac{P(\text{Free}\mid\text{Spam})P(\text{Spam})}
+					{P(\text{Free})}\\[3pt]
+					&=\frac{0.70\times0.40}{0.34}
+					=\frac{0.28}{0.34}\\[3pt]
+					&\approx 0.824
+				\end{aligned}
+				\]
+				\begin{alertblock}{Conclusion}
+					Given ``free'', the posterior probability of Spam is
+					$\approx 82.4\%$ $\Rightarrow$ predict \textbf{Spam}.
+				\end{alertblock}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ============================================================
+	% TOPIC 5: CONDITIONAL INDEPENDENCE
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% SLIDE 10: INDEPENDENCE
+	% ------------------------------------------------------------
+	\begin{frame}{7. Independence and Conditional Independence}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.55\textwidth}
+				\begin{block}{Independence}
+					Knowing that $B$ occurred does not change the
+					probability of $A$:
+					$P(A\mid B)=P(A)$,
+					equivalently $P(A\cap B)=P(A)P(B)$.
+				\end{block}
+				\begin{block}{Conditional Independence (Naive Bayes' assumption)}
+					Features $X_1$ and $X_2$ are independent
+					\emph{within a class} $C$:
+					\[
+					P(X_1,X_2\mid C)=P(X_1\mid C)\,P(X_2\mid C)
+					\]
+				\end{block}
+			\end{column}
+			\begin{column}{0.41\textwidth}
+				\centering
+				\begin{tikzpicture}
+					\draw[thick, Primary, fill=Primary!12] (0.9,0) circle (0.8);
+					\draw[thick, Green] (3.3,0) circle (0.8);
+					\node[font=\tiny, text=Primary] at (0.9,0) {``free''};
+					\node[font=\tiny, text=Green!60!black] at (3.3,0) {``prize''};
+					\node[font=\tiny, text=Secondary] at (2.1,-1.15) {independent: no overlap};
+				\end{tikzpicture}
+
+				\begin{tikzpicture}
+					\draw[thick, Primary, fill=Primary!12] (1.55,0) circle (0.85);
+					\draw[thick, Green, fill=Green!20] (2.65,0) circle (0.85);
+					\node[font=\tiny, text=Primary] at (0.95,0) {free};
+					\node[font=\tiny, text=Green!60!black] at (3.3,0) {prize};
+					\node[font=\tiny, text=Accent, align=center] at (2.1,0.35) {often\\ together};
+					\node[font=\tiny, text=Secondary] at (2.1,-1.2) {in real emails: related};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\begin{exampleblock}{In plain words}
+			Given that an email is Spam, seeing ``free'' does not change
+			the probability of seeing ``prize'' --- a simplifying
+			assumption, not a fact about real emails.
+		\end{exampleblock}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% SLIDE 11: WHY CONDITIONAL INDEPENDENCE MATTERS
+	% ------------------------------------------------------------
+	\begin{frame}{How Naive Bayes Combines Multiple Features}
+		An email contains two words: ``free'' and ``prize''. Under
+		conditional independence:
+		\[
+		P(\text{Free},\text{Prize}\mid\text{Spam})
+		=P(\text{Free}\mid\text{Spam})\,P(\text{Prize}\mid\text{Spam})
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.44\textwidth}
+				\begin{exampleblock}{Illustrative Calculation}
+					With $P(\text{Free}\mid\text{Spam})=0.70$ and
+					$P(\text{Prize}\mid\text{Spam})=0.50$:
+					\[
+					P(\text{Free},\text{Prize}\mid\text{Spam})
+					=0.70\times0.50=0.35
+					\]
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{0.52\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex]
+					\node[draw=Primary, fill=Primary!12, circle, font=\scriptsize] (c) at (0.4,0) {Spam};
+					\node[draw=Secondary, fill=Secondary!12, rectangle, rounded corners=3pt, font=\scriptsize, align=center] (f) at (2.7,0.95) {``free''\\ $0.70$};
+					\node[draw=Secondary, fill=Secondary!12, rectangle, rounded corners=3pt, font=\scriptsize, align=center] (p) at (2.7,-0.95) {``prize''\\ $0.50$};
+					\node[draw=Accent, fill=Accent!10, rectangle, rounded corners=3pt, font=\scriptsize, align=center] (r) at (5.15,0) {$0.70\times0.50$\\ $=0.35$};
+					\draw[->, thick, Primary] (c) -- (f);
+					\draw[->, thick, Primary] (c) -- (p);
+					\draw[->, thick, Accent] (f) -- (r);
+					\draw[->, thick, Accent] (p) -- (r);
+					\node[font=\tiny, text=Secondary] at (2.7,-1.75) {multiply the separate supports};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\begin{block}{Why Is This Useful?}
+			Naive Bayes combines any number of features from individual
+			conditional probabilities --- no need to estimate every
+			feature combination from data.
+		\end{block}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% SLIDE 12: SUMMARY AND PRACTICE
+	% ------------------------------------------------------------
+	\begin{frame}{Summary and Practice}
+		\begin{block}{Concepts to Remember}
+			\begin{enumerate}
+				\item \textbf{Basic probability:} $P(A)$ with $0\le P(A)\le 1$.
+				\item \textbf{Complement:} $P(A^c)=1-P(A)$.
+				\item \textbf{Conditional:} $P(A\mid B)=P(A\cap B)/P(B)$.
+				\item \textbf{Joint and marginal:} $P(A\cap B)=P(A)P(B\mid A)$;
+				add over classes for the marginal $P(B)$.
+				\item \textbf{Bayes' theorem:} update belief using observed evidence.
+				\item \textbf{Conditional independence:} the key simplifying
+				assumption behind Naive Bayes.
+			\end{enumerate}
+		\end{block}
+		\begin{exampleblock}{Practice Question}
+			An email contains ``free'': $P(\text{Spam})=0.30$,
+			$P(\text{Not Spam})=0.70$,
+			$P(\text{Free}\mid\text{Spam})=0.80$,
+			$P(\text{Free}\mid\text{Not Spam})=0.20$.
+			Calculate $P(\text{Spam}\mid\text{Free})$ and interpret the
+			result.
+			\hfill {\footnotesize Answer: $0.24/0.38\approx 63\%$ $\Rightarrow$ Spam.}
+		\end{exampleblock}
+	\end{frame}
+	
+
+	
+	% ============================================================
+	\section{The Core Idea}
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% 5. CLASSIFICATION RECAP
+	% ------------------------------------------------------------
+	\begin{frame}{Quick Recap: Classification}
+	
+		
+	
+			
+			\begin{columns}[T,onlytextwidth]
+				\begin{column}{0.45\textwidth}		
+						\begin{block}{What Is Classification?}
+						Classification predicts a \textbf{category (class label)}
+						for a new record using its observed features.
+					\end{block}
+							
+					\begin{center}
+						\footnotesize
+						\begin{tabular}{ll}
+							\toprule
+							\textbf{Input features} & \textbf{Possible class}\\
+							\midrule
+							Words in an email & Spam / Not Spam\\
+							Words in a review & Positive / Negative\\
+							Patient measurements & Disease / No Disease\\
+							Sensor and log readings & Healthy / Faulty\\
+							\bottomrule
+						\end{tabular}
+					\end{center}
+				\end{column}
+					\begin{column}{0.45\textwidth}
+						\onlinefig[width=\linewidth,keepaspectratio]{knn-nb}
+				\end{column}				
+			\end{columns}
+		
+		
+\textbf{Main goal:} Given the features of a new record, output the class that best explains them.
+		\begin{itemize}
+			\item Last session: \textbf{KNN} --- look up the most similar records.
+			\item Today: \textbf{Naive Bayes} --- count how typical the evidence is for each class.
+		\end{itemize}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% 6. THE BIG IDEA (PICTURE)
+	% ------------------------------------------------------------
+	
+	
+	
+	
+
+	% ------------------------------------------------------------
+	% 6. THE BIG IDEA
+	% ------------------------------------------------------------
+	\begin{frame}{The Big Idea: From Evidence to Prediction}
+		\begin{center}
+			\onlinefig[width=0.7\textwidth,height=0.24\textheight,keepaspectratio]{nv_pred}
+		\end{center}
+		\centering
+		\begin{tikzpicture}[
+			node distance=0.35cm,
+			stage/.style={
+				rectangle,
+				rounded corners=4pt,
+				draw=Primary,
+				fill=white,
+			text width=2.65cm,
+			minimum height=2.2cm,
+				align=center,
+				font=\scriptsize
+			},
+			arrow/.style={-Latex, thick, draw=Primary}
+			]
+			
+			\node[stage] (s1) {
+				\textbf{1. Start with Prior}\\[5pt]
+				Before seeing the word:\\[3pt]
+				$P(\text{Spam})=0.40$\\
+				$P(\text{Not})=0.60$
+			};
+			
+			\node[stage, right=of s1] (s2) {
+				\textbf{2. Observe Evidence}\\[5pt]
+				The email contains\\
+				the word ``free''.\\[3pt]
+				$P(\text{free}\mid\text{Spam})=0.70$\\
+				$P(\text{free}\mid\text{Not})=0.10$
+			};
+			
+			\node[stage, right=of s2] (s3) {
+				\textbf{3. Calculate Scores}\\[5pt]
+				Spam:\\
+				$0.40\times0.70=0.28$\\[3pt]
+				Not Spam:\\
+				$0.60\times0.10=0.06$
+			};
+			
+			\node[stage, right=of s3] (s4) {
+				\textbf{4. Compare Classes}\\[5pt]
+				Total score:\\
+				$0.28+0.06=0.34$\\[3pt]
+				$P(\text{Spam}\mid\text{free})$\\
+				$=0.28/0.34\approx0.824$\\[3pt]
+				\textbf{Predict Spam}
+			};
+			
+			\draw[arrow] (s1) -- (s2);
+			\draw[arrow] (s2) -- (s3);
+			\draw[arrow] (s3) -- (s4);
+			
+		\end{tikzpicture}
+		
+		\vspace{0.25cm}
+		
+		\begin{block}{The Key Idea}
+			\centering
+			\small
+			Prior probability $\times$ evidence likelihood
+			$\;\longrightarrow\;$ score
+			$\;\longrightarrow\;$ posterior probability.
+			\textit{The probabilities are illustrative; the same process
+				extends to multiple features.}
+		\end{block}
+		
+		
+	
+	\end{frame}
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	% ------------------------------------------------------------
+	% 7. BAYES RULE IN PLAIN WORDS
+	% ------------------------------------------------------------
+	\begin{frame}{Bayes' Rule in Plain Words}
+		\[
+		P(\text{class}\mid\text{evidence})=
+		\frac{P(\text{evidence}\mid\text{class})\times P(\text{class})}{P(\text{evidence})}
+		\]
+		\begin{center}
+			\small
+			\begin{tabular}{p{0.20\textwidth}p{0.38\textwidth}p{0.32\textwidth}}
+				\toprule
+				\textbf{Term} & \textbf{Plain meaning} & \textbf{Spam example}\\
+				\midrule
+				Prior & Belief before seeing evidence & $40\%$ of email is spam\\
+				Likelihood & How typical the evidence is for that class & ``free'' appears in $70\%$ of spam\\
+				Evidence & Overall chance of the evidence & Same for every class $\Rightarrow$ ignore\\
+				Posterior & Updated belief after the evidence & $82\%$ $\Rightarrow$ decide Spam\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{block}{Engineer's shortcut}
+			To choose a class, drop the denominator and simply compare the numerators --- the scores.
+		\end{block}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% 8. WHY NAIVE
+	% ------------------------------------------------------------
+	\begin{frame}{Why Is It Called Naive?}
+		An email is described by simple questions: contains ``free''? contains ``win''? contains ``prize''?
+		\begin{block}{The naive assumption}
+			Judge each piece of evidence on its own, then multiply the support:
+			\[
+			\text{Score}=\text{prior}\times P(x_1\mid \text{class})\times P(x_2\mid \text{class})\times\cdots
+			\]
+		\end{block}
+		\begin{itemize}
+			\item Real features are often related (``free'' and ``prize'' tend to appear together).
+			\item We pretend they act independently --- a simplification, not a fact.
+			\item Even so, the resulting decisions are often very good in practice.
+		\end{itemize}
+		\begin{alertblock}{Remember}
+			``Naive'' refers to the independence assumption --- not to the quality of the results.
+		\end{alertblock}
+	\end{frame}
+	
+	% ============================================================
+	\section{How It Works: Step by Step}
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% 9. THE RECIPE
+	% ------------------------------------------------------------
+	\begin{frame}{The Naive Bayes Recipe}
+		\begin{enumerate}
+			\item \textbf{Count classes:} fraction of records in each class $\rightarrow$ the prior.
+			\item \textbf{Count evidence:} how often each feature value appears in each class $\rightarrow$ the likelihoods.
+			\item \textbf{Multiply:} prior $\times$ likelihoods $\rightarrow$ one score per class.
+			\item \textbf{Compare:} predict the class with the largest score.
+		\end{enumerate}
+		\begin{block}{Skill check}
+			If you can count and multiply, you can build and use Naive Bayes.
+		\end{block}
+		\centering\textit{Next: two worked examples using exactly these four steps.}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	% 10. WARM-UP DATA
+	% ------------------------------------------------------------
+
+	% ------------------------------------------------------------
+	% WARM-UP: ONE-WORD NAIVE BAYES EXAMPLE
+	% ------------------------------------------------------------
+	\begin{frame}{Warm-Up: Classifying a One-Word Email}
+		
+		\small
+		An email contains the word \textbf{``free''}. Using past
+		data, we know the following probabilities:
+		
+		\vspace{0.15cm}
+		
+		\begin{columns}[T,onlytextwidth]
+			
+			% Left column: Given information
+			\begin{column}{0.47\textwidth}
+				
+				\textbf{Given Probability:}
+				
+				
+			
+	
+					\begin{tabular}{lc}
+						\toprule
+						\textbf{Probability} & \textbf{Value}\\
+						\midrule
+						$P(\text{Spam})$ & $0.40$\\
+						$P(\text{Not Spam})$ & $0.60$\\
+						$P(\text{free}\mid\text{Spam})$ & $0.70$\\
+						$P(\text{free}\mid\text{Not Spam})$ & $0.10$\\
+						\bottomrule
+					\end{tabular}
+
+				
+				\begin{exampleblock}{Your Task}
+					Calculate the score for each class and
+					predict whether the email is Spam or Not Spam.
+				\end{exampleblock}
+				
+			\end{column}
+
+			\begin{column}{0.50\textwidth}
+				\textbf{Step 1: Calculate the Scores}
+					\[
+					\begin{aligned}
+						S(\text{Spam}) &= 0.40 \times 0.70\\
+						&= 0.28\\[4pt]
+						S(\text{Not Spam}) &= 0.60 \times 0.10\\
+						&= 0.06
+					\end{aligned}
+					\]
+			
+				
+				\textbf{Step 2: Compare and Predict}
+					Since
+					\[
+					0.28 > 0.06,
+					\]
+					the predicted class is
+					\[
+					\boxed{\textbf{Spam}}
+					\]
+			
+				
+			\end{column}
+			
+		\end{columns}
+		
+		\vspace{0.1cm}
+		
+		\centering
+		\footnotesize
+		\textit{Key idea: Multiply the prior by the likelihood,
+			then select the class with the larger score.}
+		
+	\end{frame}
+
+	% ============================================================
+	\section{Choosing and Using Naive Bayes}
+	% ============================================================
+	
+
+	% ------------------------------------------------------------
+	% 19. STRENGTHS AND LIMITATIONS
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=4]{Naive Bayes: Strengths and Limitations}
+
+		\begin{columns}[T,onlytextwidth]
+
+			\begin{column}{0.49\textwidth}
+
+				\begin{block}{Strengths}
+					\begin{itemize}
+						\item Simple to implement and computationally efficient.
+						\item Requires relatively little training data.
+						\item Handles high-dimensional data, especially text.
+						\item Naturally supports multi-class classification.
+					\end{itemize}
+				\end{block}
+
+				\begin{block}{Evaluation}
+					Use held-out test data and report accuracy, precision,
+					recall, F1-score, and the confusion matrix.
+				\end{block}
+
+			\end{column}
+
+			\begin{column}{0.49\textwidth}
+
+				\begin{alertblock}{Limitations}
+					\begin{itemize}
+						\item Conditional independence may not hold in real data.
+						\item Zero counts produce zero likelihoods without smoothing.
+						\item Estimated probabilities may be poorly calibrated.
+						\item Performance depends on feature representation and data.
+					\end{itemize}
+				\end{alertblock}
+
+			\end{column}
+
+		\end{columns}
+
+		\vspace{0.15cm}
+
+		\begin{exampleblock}{Discussion: Classification Errors}
+			In spam detection, which is more costly: flagging an important
+			email as Spam (false positive), or letting spam into the inbox
+			(false negative)? Explain your answer.
+		\end{exampleblock}
+
+	\end{frame}
+	
+	
+
+	\begin{frame}{Applications of Naive Bayes in Engineering and AI}
+		\begin{center}
+			\onlinefig[width=0.6\textwidth,keepaspectratio]{nb_appl}
+		\end{center}
+	\end{frame}
+
+	% ------------------------------------------------------------
+	% SUMMARY
+	% ------------------------------------------------------------
+	\begin{frame}{Summary: Naive Bayes in Four Moves}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,
+				st/.style={rectangle, rounded corners=4pt, draw=Primary, fill=white, minimum height=1.15cm, text width=2.55cm, align=center, font=\scriptsize}]
+				\node[st] (a) {\textbf{Count}\\ priors and likelihoods from data};
+				\node[st, right=0.45cm of a] (b) {\textbf{Multiply}\\ prior $\times$ likelihoods};
+				\node[st, right=0.45cm of b] (c) {\textbf{Compare}\\ largest score wins};
+				\node[st, right=0.45cm of c, draw=Accent] (d) {\textbf{Smooth}\\ repair zero counts};
+				\draw[-Latex, thick, draw=Primary] (a) -- (b);
+				\draw[-Latex, thick, draw=Primary] (b) -- (c);
+				\draw[-Latex, thick, draw=Primary] (c) -- (d);
+			\end{tikzpicture}
+		\end{center}
+		\begin{itemize}
+			\item Naive Bayes classifies by counting how typical the evidence is for each class.
+			\item The ``naive'' independence assumption keeps the maths to counting and multiplying.
+			\item Always evaluate on held-out data before trusting the model.
+		\end{itemize}
+		\begin{block}{Take-home question}
+			Why can Naive Bayes still make good decisions even when its
+			independence assumption is not exactly true?
+		\end{block}
+	\end{frame}
+
+	
+\end{document}

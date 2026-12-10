@@ -1,0 +1,1236 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\usepackage{amsmath,amssymb,booktabs,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,trees,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{pifont}
+\newcommand{\cmark}{\textcolor{green!50!black}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{red!70!black}{\ding{55}}}
+\newcommand{\important}[1]{\textcolor{blue!70!black}{\textbf{#1}}}
+\newcommand{\examplebox}[1]{\begin{block}{Example}#1\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key Takeaway}#1\end{alertblock}}
+
+\title[Classification Techniques]{Classification Techniques}
+\subtitle{Week 5 -- Fundamentals of Data Mining (CIT471)}
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Learning Outcome and Scope}
+\begin{block}{CLO2}
+Apply different techniques of classification on datasets.
+\end{block}
+\vspace{0.3cm}
+\begin{itemize}
+  \item Classification techniques and basic concepts
+  \item Decision-tree classification
+  \item Overfitting and refinement
+  \item Model evaluation and selection
+  \item Performance metrics and evaluation methods
+  \item Practical issues in classification
+\end{itemize}
+\begin{examplebox}
+The examples in this lecture use the same ideas as the source material: tax-evasion classification, medical diagnosis, credit/fraud detection, and tenure prediction.
+\end{examplebox}
+\end{frame}
+
+\begin{frame}{Lecture Roadmap -- Parts 1 to 6}
+\begin{enumerate}
+  \item \textbf{Classification: Basic Concepts}
+  \item \textbf{Decision-Tree Classification}
+  \item \textbf{Decision-Tree Splitting and Boundaries}
+  \item \textbf{Overfitting and Refinement}
+  \item \textbf{Model Evaluation and Selection}
+  \item \textbf{Confusion Matrix, Metrics and Evaluation Methods}
+\end{enumerate}
+\takeaway{The six parts retain the substantive content of the uploaded Week 5 PowerPoint, while inserting supporting examples and diagrams for classroom explanation.}
+\end{frame}
+
+% ============================================================
+% PART 1
+% ============================================================
+\section{Part 1: Classification -- Basic Concepts}
+
+\begin{frame}{What is Classification?}
+Classification is the task of learning a target function $f$ that maps an attribute set $x$ to one of the predefined class labels $y$.
+\vspace{0.3cm}
+\begin{itemize}
+  \item One attribute is designated as the \textbf{class attribute}.
+  \item The possible class labels are predefined.
+  \item The learned target function is called a \textbf{classification model}.
+\end{itemize}
+\examplebox{
+In the tax-return example, \textit{Cheat} is the class attribute with two labels: \textbf{Yes} (1) and \textbf{No} (0).
+}
+\end{frame}
+
+\begin{frame}{Classification Dataset: Tax-Evasion Example}
+\small
+\centering
+\begin{tabular}{c c c c c}
+\toprule
+Tid & Refund & Marital Status & Taxable Income & Cheat\\
+\midrule
+1 & Yes & Single & 125K & No\\
+2 & No & Married & 100K & No\\
+3 & No & Single & 70K & No\\
+4 & Yes & Married & 120K & No\\
+5 & No & Divorced & 95K & Yes\\
+6 & No & Married & 60K & No\\
+7 & Yes & Divorced & 220K & No\\
+8 & No & Single & 85K & Yes\\
+9 & No & Married & 75K & No\\
+10 & No & Single & 90K & Yes\\
+\bottomrule
+\end{tabular}
+\vspace{0.3cm}
+\begin{itemize}
+  \item Refund: categorical
+  \item Marital Status: categorical
+  \item Taxable Income: continuous
+  \item Cheat: class attribute (categorical)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why Classification?}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Descriptive modeling}
+\begin{itemize}
+  \item Explanatory tool
+  \item Distinguishes objects belonging to different classes
+  \item Example: understand why people cheat on taxes
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Predictive modeling}
+\begin{itemize}
+  \item Predicts the class of a previously unseen record
+  \item Uses a model learned from labeled data
+\end{itemize}
+\end{columns}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8] (data) {Labeled Data};
+\node[draw,rounded corners,fill=green!8,right=of data] (model) {Classification Model};
+\node[draw,rounded corners,fill=orange!10,right=of model] (pred) {Class Prediction};
+\draw[->,thick] (data)--(model);
+\draw[->,thick] (model)--(pred);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Examples of Classification Tasks}
+\begin{itemize}
+  \item Predicting tumor cells as \textbf{benign} or \textbf{malignant}
+  \item Classifying credit-card transactions as \textbf{legitimate} or \textbf{fraudulent}
+  \item Categorizing news stories as \textbf{finance, weather, entertainment, sports}, etc.
+  \item Identifying \textbf{spam email}, spam web pages, or adult content
+  \item Determining whether a web query has \textbf{commercial intent}
+\end{itemize}
+\examplebox{
+The important feature is that the output is a \textbf{categorical class label}, not a continuous numerical value.
+}
+\end{frame}
+
+\begin{frame}{General Approach to Classification}
+\begin{enumerate}
+  \item Training set consists of records with \textbf{known class labels}.
+  \item Training data are used to build a classification model.
+  \item A labeled test set of previously unseen records is used to evaluate the model.
+  \item The model is then applied to new records whose class labels are unknown.
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8] (train) {\shortstack{Training Set\\(known labels)}};
+\node[draw,rounded corners,fill=purple!8,right=of train] (learn) {Learning Algorithm};
+\node[draw,rounded corners,fill=green!8,right=of learn] (model) {Model};
+\node[draw,rounded corners,fill=orange!10,below=1cm of model] (new) {\shortstack{New Records\\(unknown labels)}};
+\node[draw,rounded corners,fill=yellow!15,left=of new] (pred) {Predicted Classes};
+\draw[->,thick] (train)--(learn);
+\draw[->,thick] (learn)--(model);
+\draw[->,thick] (model)--(new);
+\draw[->,thick] (new)--(pred);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Supervised vs. Unsupervised Learning}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Supervised learning -- Classification}
+\begin{itemize}
+  \item Training observations are accompanied by labels.
+  \item The model learns the relationship between attributes and classes.
+  \item New data are classified using the learned model.
+\end{itemize}
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Unsupervised learning -- Clustering}
+\begin{itemize}
+  \item Training data have no known class labels.
+  \item The aim is to establish the existence of classes or clusters.
+  \item Groups are discovered from the measurements/observations.
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Classification vs. Numeric Prediction}
+\small
+\begin{tabular}{p{0.43\textwidth} p{0.43\textwidth}}
+\toprule
+\textbf{Classification} & \textbf{Numeric Prediction}\\
+\midrule
+Predicts categorical class labels (discrete/nominal) & Models continuous-valued functions\\
+Constructs a model from a training set and class labels & Predicts unknown or missing numerical values\\
+Credit/loan approval & House-price prediction\\
+Medical diagnosis & Temperature prediction\\
+Fraud detection & Sales/revenue prediction\\
+Web-page categorization & Continuous demand forecasting\\
+\bottomrule
+\end{tabular}
+\takeaway{Ask: Is the target a category or a continuous numerical value? That determines whether the task is classification or numeric prediction.}
+\end{frame}
+
+\begin{frame}{Classification -- Two-Step Process}
+\begin{enumerate}
+  \item \textbf{Model construction}: describe a set of predetermined classes using the training set.
+  \begin{itemize}
+    \item Each tuple/sample belongs to a predefined class.
+    \item The training set is used to construct the model.
+    \item The model may be represented as classification rules, decision trees, or mathematical formulae.
+  \end{itemize}
+  \item \textbf{Model usage}: classify future or unknown objects.
+  \begin{itemize}
+    \item Estimate model accuracy using a test set.
+    \item Compare known test labels with predicted labels.
+    \item If accuracy is acceptable, use the model on new data.
+  \end{itemize}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Training, Test and Validation Data}
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.7cm,minimum height=1cm] (data) {Labeled Dataset};
+\node[draw,rounded corners,fill=green!8,right=of data] (train) {Training Set};
+\node[draw,rounded corners,fill=orange!10,below=0.8cm of train] (test) {Test Set};
+\node[draw,rounded corners,fill=purple!8,below=0.8cm of data] (model) {Model};
+\draw[->,thick] (data)--(train);
+\draw[->,thick] (train)--(model);
+\draw[->,thick] (model)--(test);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item The test set should be independent of the training set; otherwise overfitting may be hidden.
+  \item If a test set is used for selecting models, it is often called a \textbf{validation set}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Model Construction: Tenure Example}
+\small
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{tabular}{l l c c}
+\toprule
+Name & Rank & Years & Tenured\\
+\midrule
+Mike & Assistant Prof & 3 & No\\
+Mary & Assistant Prof & 7 & Yes\\
+Bill & Professor & 2 & Yes\\
+Jim & Associate Prof & 7 & Yes\\
+Dave & Assistant Prof & 6 & No\\
+Anne & Associate Prof & 3 & No\\
+\bottomrule
+\end{tabular}
+\column{0.44\textwidth}
+\begin{block}{Learned rule (source example)}
+IF rank = ``professor'' OR years $>$ 6\\
+THEN tenured = ``yes''
+\end{block}
+\end{columns}
+\vspace{0.2cm}
+\begin{center}
+Training Data $\rightarrow$ Classification Algorithm $\rightarrow$ Classifier (Model)
+\end{center}
+\end{frame}
+
+\begin{frame}{Using the Model for Prediction}
+\small
+\begin{tabular}{l l c c}
+\toprule
+Name & Rank & Years & Tenured\\
+\midrule
+Tom & Assistant Prof & 2 & No\\
+Merlisa & Associate Prof & 7 & No\\
+George & Professor & 5 & Yes\\
+Joseph & Assistant Prof & 7 & Yes\\
+\bottomrule
+\end{tabular}
+\vspace{0.35cm}
+\begin{block}{Unseen record}
+Jeff, Professor, 4 years $\rightarrow$ \textbf{Tenured?}
+\end{block}
+\begin{itemize}
+  \item Apply the learned classifier to the unseen record.
+  \item The purpose is prediction, not retraining the model using the unseen record.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Illustrating the Classification Task}
+\small
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{tabular}{c c c c c}
+\toprule
+Tid & A1 & A2 & A3 & Class\\
+\midrule
+1 & Yes & Large & 125K & No\\
+2 & No & Medium & 100K & No\\
+3 & No & Small & 70K & No\\
+4 & Yes & Medium & 120K & No\\
+5 & No & Large & 95K & Yes\\
+6 & No & Medium & 60K & No\\
+7 & Yes & Large & 220K & No\\
+8 & No & Small & 85K & Yes\\
+9 & No & Medium & 75K & No\\
+10 & No & Small & 90K & Yes\\
+\bottomrule
+\end{tabular}
+\column{0.40\textwidth}
+\begin{block}{Test records}
+11: No, Small, 55K, ?\\
+12: Yes, Medium, 80K, ?\\
+13: Yes, Large, 110K, ?\\
+14: No, Small, 95K, ?\\
+15: No, Large, 67K, ?
+\end{block}
+\end{columns}
+\vspace{0.2cm}
+\centering
+\textbf{Training Set} $\rightarrow$ Learning Algorithm $\rightarrow$ Model $\rightarrow$ Test Set
+\end{frame}
+
+\begin{frame}{Catching Tax-Evasion: Classification Scenario}
+\begin{itemize}
+  \item Historical tax-return records contain the class \textit{Cheat}.
+  \item Learn a method for discriminating between \textbf{cheaters} and \textbf{non-cheaters}.
+  \item For a new 2012 tax return, predict whether the return belongs to the cheating class.
+\end{itemize}
+\begin{examplebox}
+New record: Refund = No, Marital Status = Married, Taxable Income = 80K, Cheat = ?
+\end{examplebox}
+\takeaway{This example illustrates the complete classification idea before introducing the decision-tree model.}
+\end{frame}
+
+% ============================================================
+% PART 2
+% ============================================================
+\section{Part 2: Decision-Tree Classification}
+
+\begin{frame}{Decision Trees}
+A decision tree is a \textbf{flow-chart-like tree structure}.
+\begin{itemize}
+  \item \textbf{Internal node}: denotes a test on an attribute.
+  \item \textbf{Branch}: represents an outcome of the test.
+  \item \textbf{Leaf node}: represents a class label or class distribution.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[level distance=1.25cm,sibling distance=3.0cm,>=Latex,
+  every node/.style={draw,rounded corners,align=center,minimum width=1.5cm,minimum height=.65cm}]
+\node[fill=blue!8]{Attribute Test}
+ child {node[fill=green!8]{Outcome 1}
+   child {node[fill=orange!12]{Class A}}}
+ child {node[fill=green!8]{Outcome 2}
+   child {node[fill=orange!12]{Class B}}};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Decision Tree: Tax-Evasion Example}
+\small
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=0.9cm and 1.1cm,
+ every node/.style={draw,rounded corners,align=center,minimum width=1.6cm,minimum height=.6cm}]
+\node[fill=blue!10] (refund) {Refund?};
+\node[fill=orange!10,below left=of refund] (ry) {Yes};
+\node[fill=orange!10,below right=of refund] (rn) {No};
+\node[fill=red!8,below=of ry] (no1) {No};
+\node[fill=blue!8,below=of rn] (mar) {Marital Status?};
+\node[fill=green!8,below left=of mar] (married) {Married};
+\node[fill=green!8,below right=of mar] (sd) {Single/Divorced};
+\node[fill=red!8,below=of married] (no2) {No};
+\node[fill=blue!8,below=of sd] (inc) {Taxable Income?};
+\node[fill=red!8,below left=of inc] (no3) {$<80K$: No};
+\node[fill=orange!8,below right=of inc] (yes3) {$>80K$: Yes};
+\draw[->] (refund)--(ry);\draw[->] (refund)--(rn);
+\draw[->] (ry)--(no1);\draw[->] (rn)--(mar);
+\draw[->] (mar)--(married);\draw[->] (mar)--(sd);
+\draw[->] (married)--(no2);\draw[->] (sd)--(inc);
+\draw[->] (inc)--(no3);\draw[->] (inc)--(yes3);
+\end{tikzpicture}
+\end{center}
+\vspace{0.1cm}
+\begin{itemize}
+  \item The tree contains splitting attributes, test outcomes, and final class labels.
+  \item Different trees can fit the same training data.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Another View: More Than One Tree Can Fit the Data}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{block}{Tree A}
+First split on Refund\\
+then Marital Status\\
+then Taxable Income
+\end{block}
+\column{0.47\textwidth}
+\begin{block}{Tree B}
+First split on Marital Status\\
+then Refund\\
+then Taxable Income
+\end{block}
+\end{columns}
+\vspace{0.5cm}
+\takeaway{There can be more than one decision tree that fits the same data. Model selection therefore matters.}
+\end{frame}
+
+\begin{frame}{Decision-Tree Classification Task}
+\begin{center}
+\begin{tikzpicture}[node distance=1.3cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8] (tr) {Training Set};
+\node[draw,rounded corners,fill=purple!8,right=of tr] (alg) {\shortstack{Tree Induction\\Algorithm}};
+\node[draw,rounded corners,fill=green!8,right=of alg] (tree) {Decision Tree};
+\node[draw,rounded corners,fill=orange!10,below=1cm of tree] (test) {Test Set};
+\node[draw,rounded corners,fill=yellow!15,left=of test] (out) {Predicted Classes};
+\draw[->,thick] (tr)--(alg);
+\draw[->,thick] (alg)--(tree);
+\draw[->,thick] (tree)--(test);
+\draw[->,thick] (test)--(out);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Induction}: learn the model from labeled training data.
+  \item \textbf{Deduction/Application}: apply the learned tree to new records.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Applying a Decision Tree to Test Data}
+\begin{enumerate}
+  \item Start at the \textbf{root} of the tree.
+  \item Evaluate the test condition for the record.
+  \item Follow the branch corresponding to the test outcome.
+  \item Repeat until a \textbf{leaf node} is reached.
+  \item Assign the leaf's class label to the record.
+\end{enumerate}
+\begin{examplebox}
+For the record \{Refund = No, Married, Taxable Income = 80K\}, follow the tree from the root until the corresponding leaf is reached. In the source example, the resulting class is \textbf{No}.
+\end{examplebox}
+\end{frame}
+
+\begin{frame}{Worked Trace: Test Record}
+\begin{center}
+\begin{tikzpicture}[>=Latex,level distance=1.2cm,sibling distance=3.6cm,
+ every node/.style={draw,rounded corners,align=center,minimum width=2cm,minimum height=.65cm}]
+\node[fill=blue!10]{Refund = No?}
+ child {node[fill=gray!10]{Yes $\rightarrow$ No}}
+ child {node[fill=blue!10]{Marital Status?}
+   child {node[fill=gray!10]{Single/Divorced}}
+   child {node[fill=orange!10]{Married $\rightarrow$ No}}};
+\end{tikzpicture}
+\end{center}
+\takeaway{Classification is performed by traversing a path from the root to a leaf.}
+\end{frame}
+
+\begin{frame}{Decision Tree: Advantages}
+\begin{itemize}
+  \item \textbf{Inexpensive to construct}
+  \item \textbf{Extremely fast} at classifying unknown records
+  \item \textbf{Easy to interpret} for small-sized trees
+  \item Accuracy is comparable to other classification techniques for many simple datasets
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+\node[draw,rounded corners,fill=green!8] (tree) {Decision Tree};
+\node[draw,rounded corners,above left=0.8cm and 1.0cm of tree] (a) {Fast};
+\node[draw,rounded corners,above right=0.8cm and 1.0cm of tree] (b) {Interpretable};
+\node[draw,rounded corners,below left=0.8cm and 1.0cm of tree] (c) {Inexpensive};
+\node[draw,rounded corners,below right=0.8cm and 1.0cm of tree] (d) {Useful Accuracy};
+\draw[->] (tree)--(a);\draw[->] (tree)--(b);\draw[->] (tree)--(c);\draw[->] (tree)--(d);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ============================================================
+% PART 3
+% ============================================================
+\section{Part 3: Decision-Tree Splitting and Boundaries}
+
+\begin{frame}{How to Specify a Test Condition?}
+The test condition depends on:
+\begin{enumerate}
+  \item \textbf{Attribute type}
+  \begin{itemize}
+    \item Nominal
+    \item Ordinal
+    \item Continuous
+  \end{itemize}
+  \item \textbf{Number of ways to split}
+  \begin{itemize}
+    \item 2-way split
+    \item Multi-way split
+  \end{itemize}
+\end{enumerate}
+\takeaway{The attribute type determines which split conditions make sense.}
+\end{frame}
+
+\begin{frame}{Splitting Based on Nominal Attributes}
+\begin{itemize}
+  \item \textbf{Multi-way split}: use as many partitions as distinct values.
+  \item \textbf{Binary split}: divide values into two subsets.
+  \item For binary splitting, find an appropriate/optimal partition.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=1cm]
+\node[draw,rounded corners] (root) {CarType};
+\node[draw,rounded corners,below left=1cm and 1.2cm of root] (fam) {Family};
+\node[draw,rounded corners,below=1cm of root] (sport) {Sports};
+\node[draw,rounded corners,below right=1cm and 1.2cm of root] (lux) {Luxury};
+\draw[->] (root)--(fam);\draw[->] (root)--(sport);\draw[->] (root)--(lux);
+\end{tikzpicture}
+\end{center}
+\begin{examplebox}
+A binary alternative is \{Family, Luxury\} versus \{Sports\}, or \{Sports, Luxury\} versus \{Family\}.
+\end{examplebox}
+\end{frame}
+
+\begin{frame}{Splitting Based on Ordinal Attributes}
+\begin{itemize}
+  \item Multi-way split uses distinct ordered values.
+  \item Binary split divides values into two subsets while respecting the order.
+  \item The partition should preserve the ordinal structure.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=1cm]
+\node[draw,rounded corners] (s) {Size};
+\node[draw,rounded corners,below left=1cm and 1.4cm of s] (a) {Small};
+\node[draw,rounded corners,below=1cm of s] (b) {Medium};
+\node[draw,rounded corners,below right=1cm and 1.4cm of s] (c) {Large};
+\draw[->] (s)--(a);\draw[->] (s)--(b);\draw[->] (s)--(c);
+\end{tikzpicture}
+\end{center}
+\examplebox{Possible binary splits include \{Small\} vs. \{Medium, Large\} and \{Small, Medium\} vs. \{Large\}.}
+\end{frame}
+
+\begin{frame}{Splitting Based on Continuous Attributes}
+\begin{itemize}
+  \item Continuous attributes can be handled by \textbf{discretization} to form an ordinal categorical attribute.
+  \item \textbf{Static discretization}: discretize once at the beginning.
+  \item \textbf{Dynamic discretization}: ranges may be found using:
+  \begin{itemize}
+    \item equal-interval bucketing,
+    \item equal-frequency bucketing (percentiles),
+    \item clustering.
+  \end{itemize}
+  \item \textbf{Binary decision}: $(A < v)$ or $(A \ge v)$.
+  \item Consider possible splits and find a good cut; this can be more computationally intensive.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Continuous Attribute: Binary vs. Multi-Way Split}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\begin{block}{Binary split}
+Taxable Income $>80K$?\\[0.2cm]
+Yes / No
+\end{block}
+\column{0.46\textwidth}
+\begin{block}{Multi-way split}
+$<10K$\\
+$[10K,25K)$\\
+$[25K,50K)$\\
+$[50K,80K)$\\
+$>80K$
+\end{block}
+\end{columns}
+\vspace{0.4cm}
+\takeaway{For a continuous attribute, a threshold such as 80K creates a binary decision boundary.}
+\end{frame}
+
+\begin{frame}{Decision Boundary}
+A \textbf{decision boundary} is the border line between two neighboring regions of different classes.
+\begin{center}
+\begin{tikzpicture}[scale=4]
+\draw[->] (0,0)--(1.05,0) node[right] {$x$};
+\draw[->] (0,0)--(0,1.05) node[above] {$y$};
+\draw (0.43,0)--(0.43,1);
+\draw (0,0.33)--(1,0.33);
+\draw[dashed] (0.47,0)--(0.47,1);
+\node at (0.22,0.75) {Class 0};
+\node at (0.75,0.75) {Class 3};
+\node at (0.22,0.15) {Class 4};
+\node at (0.75,0.15) {Class 0};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item In an ordinary decision tree, the test condition involves one attribute at a time.
+  \item Therefore, boundaries are typically parallel to the coordinate axes.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Oblique Decision Trees}
+\begin{itemize}
+  \item An oblique tree may use a test involving \textbf{multiple attributes}.
+  \item Example test: $x+y<1$.
+  \item This provides a more expressive representation.
+  \item Finding an optimal multi-attribute test condition is computationally expensive.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=3.2]
+\draw[->] (0,0)--(1.15,0) node[right] {$x$};
+\draw[->] (0,0)--(0,1.15) node[above] {$y$};
+\draw (0,1)--(1,0) node[pos=.2,above] {$x+y=1$};
+\node at (.25,.25) {Class $+$};
+\node at (.75,.75) {Class $-$};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Part 3 -- Classroom Example: Choosing a Split}
+\begin{examplebox}
+Suppose a dataset contains \textit{Income} and \textit{Class}. Candidate thresholds are 50K, 80K and 100K. A decision-tree algorithm evaluates candidate splits using its chosen impurity criterion and selects a useful partition.
+\end{examplebox}
+\begin{itemize}
+  \item The source deck emphasizes the need to find an appropriate/optimal partition.
+  \item The exact impurity criterion can depend on the tree-induction method.
+  \item For this lecture, focus on understanding \textbf{what a split does} and \textbf{why different attribute types require different tests}.
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% PART 4
+% ============================================================
+\section{Part 4: Overfitting and Refinement}
+
+\begin{frame}{Underfitting and Overfitting}
+\begin{columns}[T]
+\column{0.46\textwidth}
+\begin{block}{Underfitting}
+The model is too simple.\\[0.15cm]
+Both training and test errors are large.
+\end{block}
+\column{0.46\textwidth}
+\begin{block}{Overfitting}
+The model is too complex.\\[0.15cm]
+It models details/noise in the training set and fails to perform well on unseen test data.
+\end{block}
+\end{columns}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+\draw[->] (0,0)--(7,0) node[right] {Model complexity};
+\draw[->] (0,0)--(0,3.6) node[above] {Error};
+\draw[thick] plot[smooth] coordinates {(0.5,3) (1.5,2.2) (2.5,1.6) (3.5,1.2) (4.5,1.5) (5.5,2.2) (6.5,3)};
+\node at (2,3.1) {Underfitting};
+\node at (5.7,3.1) {Overfitting};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Overfitting Example: Circular and Triangular Points}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\begin{itemize}
+  \item Consider 500 circular and 500 triangular data points.
+  \item Circular points are described in the source using a radial condition.
+  \item The example illustrates how a model may fit training details rather than generalize.
+\end{itemize}
+\column{0.43\textwidth}
+\begin{tikzpicture}[scale=2]
+\draw[->] (-1.2,0)--(1.2,0) node[right] {$x_1$};
+\draw[->] (0,-1.2)--(0,1.2) node[above] {$x_2$};
+\draw (0,0) circle (.65);
+\foreach \x/\y in {0.2/0.2,-.3/.1,.4/-.2,-.1/.4,.55/.1,-.5/-.2,.1/-.5,-.4/.4}
+  \fill (\x,\y) circle (.025);
+\foreach \x/\y in {0.85/.6,-.8/.7,.9/-.6,-.75/-.65,.7/-.2,-.9/.1}
+  \node at (\x,\y) {$\triangle$};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Why Overfitting is a Problem}
+\begin{itemize}
+  \item Overfitting produces decision trees that are more complex than necessary.
+  \item Training error no longer provides a good estimate of performance on previously unseen records.
+  \item The model does not generalize well.
+  \item We therefore need better ways of estimating errors and controlling model complexity.
+\end{itemize}
+\takeaway{Low training error alone is not sufficient evidence that a classification model is good.}
+\end{frame}
+
+\begin{frame}{Pre-Pruning -- Early Stopping Rule}
+\textbf{Idea:} Stop the tree-growing algorithm before a fully grown tree is produced.
+\begin{itemize}
+  \item Stop if all instances belong to the same class.
+  \item Stop if all attribute values are the same.
+  \item Stop if the number of instances is below a user-specified threshold.
+  \item Stop if class distribution is independent of available features, e.g., using a $\chi^2$ test.
+  \item Stop if expanding the node does not improve an impurity measure, e.g., Gini or information gain.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+\node[draw,rounded corners,fill=blue!8] (grow) {Grow Tree};
+\node[draw,rounded corners,fill=orange!10,right=of grow] (check) {Stopping Condition?};
+\node[draw,rounded corners,fill=green!8,right=of check] (stop) {Stop / Leaf};
+\draw[->,thick] (grow)--(check)--(stop);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Post-Pruning}
+\textbf{Idea:} Grow the decision tree to its entirety, then simplify it.
+\begin{enumerate}
+  \item Grow the tree completely.
+  \item Trim nodes in a \textbf{bottom-up} fashion.
+  \item If generalization error improves after trimming, replace the sub-tree by a leaf node.
+  \item The leaf's class label is determined from the majority class of instances in the sub-tree.
+  \item MDL (Minimum Description Length) can be used for post-pruning.
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+\node[draw,rounded corners,fill=blue!8] (full) {Full Tree};
+\node[draw,rounded corners,fill=orange!10,right=of full] (trim) {Bottom-up Trimming};
+\node[draw,rounded corners,fill=green!8,right=of trim] (small) {Simpler Tree};
+\draw[->,thick] (full)--(trim)--(small);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Pre-Pruning vs. Post-Pruning}
+\small
+\begin{tabular}{p{0.42\textwidth} p{0.42\textwidth}}
+\toprule
+\textbf{Pre-Pruning} & \textbf{Post-Pruning}\\
+\midrule
+Stop tree growth early & Grow the complete tree first\\
+Uses stopping conditions & Removes selected sub-trees\\
+Controls complexity during construction & Simplifies the tree after construction\\
+Examples: minimum instances, $\chi^2$, impurity improvement & Generalization error, majority class, MDL\\
+\bottomrule
+\end{tabular}
+\takeaway{Both approaches aim to reduce unnecessary complexity and improve generalization.}
+\end{frame}
+
+% ============================================================
+% PART 5
+% ============================================================
+\section{Part 5: Model Evaluation and Selection}
+
+\begin{frame}{Model Evaluation -- Three Questions}
+\begin{enumerate}
+  \item \textbf{Metrics for performance evaluation:} How do we evaluate the performance of a model?
+  \item \textbf{Methods for performance evaluation:} How do we obtain reliable estimates?
+  \item \textbf{Methods for model comparison:} How do we compare the relative performance of competing models?
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8] (m) {Model};
+\node[draw,rounded corners,fill=green!8,right=of m] (p) {Performance};
+\node[draw,rounded corners,fill=orange!10,right=of p] (c) {Comparison};
+\draw[->,thick] (m)--(p)--(c);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Why Accuracy Alone Can Mislead}
+\begin{block}{Class-imbalance example}
+Number of Class 0 examples = 9,990\\
+Number of Class 1 examples = 10
+\end{block}
+\begin{itemize}
+  \item Suppose a model predicts every record as Class 0.
+  \item Accuracy = $9990/10000 = 99.9\%$.
+  \item However, the model detects \textbf{none} of the Class 1 examples.
+\end{itemize}
+\takeaway{A very high accuracy can hide poor recognition of a rare but important class.}
+\end{frame}
+
+\begin{frame}{Reliable Performance Estimates}
+Performance can depend on factors besides the learning algorithm:
+\begin{itemize}
+  \item \textbf{Class distribution}
+  \item \textbf{Cost of misclassification}
+  \item \textbf{Size of training and test sets}
+\end{itemize}
+\begin{examplebox}
+If a rare class is operationally important, a model-selection procedure should not rely only on overall accuracy.
+\end{examplebox}
+\end{frame}
+
+\begin{frame}{Methods of Performance Estimation}
+\begin{itemize}
+  \item \textbf{Holdout}
+  \item \textbf{Repeated random subsampling}
+  \item \textbf{Cross-validation}
+  \item \textbf{Bootstrap}
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8] (data) {Dataset};
+\node[draw,rounded corners,fill=green!8,right=of data] (h) {Holdout};
+\node[draw,rounded corners,fill=orange!10,below=0.8cm of h] (cv) {Cross-validation};
+\node[draw,rounded corners,fill=purple!8,below=0.8cm of data] (boot) {Bootstrap};
+\draw[->] (data)--(h);\draw[->] (data)--(cv);\draw[->] (data)--(boot);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Holdout Method}
+\begin{itemize}
+  \item Randomly partition the data into two independent sets.
+  \item A common split is approximately \textbf{2/3 training} and \textbf{1/3 testing}.
+  \item Training set is used for model construction.
+  \item Test set is used for accuracy estimation.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+\draw[fill=blue!15] (0,0) rectangle (5,1);
+\draw[fill=green!15] (0,0) rectangle (3.33,1);
+\node at (1.67,.5) {Training $\approx 2/3$};
+\node at (4.17,.5) {Test $\approx 1/3$};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Repeated Random Subsampling}
+\begin{itemize}
+  \item A single holdout sample may be biased.
+  \item Repeat the holdout procedure multiple times.
+  \item Compute the average of the accuracies obtained.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm,>=Latex]
+\node[draw,rounded corners] (d) {Dataset};
+\node[draw,rounded corners,above right=0.5cm and 1.2cm of d] (a) {Split 1 $\rightarrow$ Acc$_1$};
+\node[draw,rounded corners,right=1.2cm of d] (b) {Split 2 $\rightarrow$ Acc$_2$};
+\node[draw,rounded corners,below right=0.5cm and 1.2cm of d] (c) {Split $k \rightarrow$ Acc$_k$};
+\node[draw,rounded corners,fill=green!8,right=2cm of b] (avg) {Average Accuracy};
+\draw[->] (d)--(a);\draw[->] (d)--(b);\draw[->] (d)--(c);
+\draw[->] (a)--(avg);\draw[->] (b)--(avg);\draw[->] (c)--(avg);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Cross-Validation}
+\begin{itemize}
+  \item Partition data into $k$ disjoint, approximately equal subsets.
+  \item In each iteration, use one subset as the test set and the other $k-1$ subsets as training data.
+  \item \textbf{$k$-fold cross-validation}: common choice is $k=10$.
+  \item \textbf{Leave-one-out}: $k=n$, where $n$ is the number of tuples.
+  \item Every record is used the same number of times for training and testing.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=1.0cm,y=0.55cm]
+\foreach \i/\lab in {0/1,1/2,2/3,3/4,4/5}
+  \draw[fill=blue!10] (\i,0) rectangle +(0.9,0.7) node[pos=.5] {$D_{\lab}$};
+\draw[fill=orange!25] (0,-1.0) rectangle +(0.9,0.7);
+\node at (0.45,-0.65) {Test};
+\foreach \i in {1,2,3,4} \draw[fill=green!12] (\i,-1.0) rectangle +(0.9,0.7);
+\node at (2.5,-1.5) {Other folds = Training};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Stratified Cross-Validation}
+\begin{itemize}
+  \item Folds are \textbf{stratified} so that the class distribution in each fold is approximately the same as in the initial dataset.
+  \item This is particularly useful when classes are imbalanced.
+\end{itemize}
+\begin{examplebox}
+If the original data contain approximately 90\% Class 0 and 10\% Class 1, stratified folds aim to preserve a similar class proportion in each fold.
+\end{examplebox}
+\end{frame}
+
+\begin{frame}{Bootstrap Evaluation}
+\begin{itemize}
+  \item Works well with small datasets.
+  \item Samples training tuples \textbf{uniformly with replacement}.
+  \item A selected tuple can appear more than once in the bootstrap training set.
+  \item Several bootstrap methods exist; the source highlights the \textbf{.632 bootstrap}.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=1.2cm,>=Latex]
+\node[draw,rounded corners] (d) {Original Data};
+\node[draw,rounded corners,fill=blue!8,right=of d] (s) {Sample with Replacement};
+\node[draw,rounded corners,fill=green!8,right=of s] (tr) {Bootstrap Training};
+\node[draw,rounded corners,fill=orange!10,below=0.9cm of tr] (te) {Unselected Records = Test};
+\draw[->,thick] (d)--(s)--(tr);
+\draw[->,thick] (s)--(te);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{The .632 Bootstrap}
+For a dataset with $d$ tuples:
+\begin{itemize}
+  \item Sample $d$ times with replacement.
+  \item Tuples not selected become the test set.
+  \item About $63.2\%$ of the original data are expected to appear in the bootstrap sample.
+  \item About $36.8\%$ remain for testing because
+  \[
+    \left(1-\frac{1}{d}\right)^d \approx e^{-1}=0.368.
+  \]
+  \item Repeat the sampling procedure $k$ times and combine the resulting performance estimates.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Class-Imbalance Problem}
+\begin{itemize}
+  \item If the class of interest is very rare, a classifier may ignore it.
+  \item This is the \textbf{class imbalance problem}.
+\end{itemize}
+\textbf{Solutions discussed in the source:}
+\begin{enumerate}
+  \item Modify the optimization criterion using a \textbf{cost-sensitive metric}.
+  \item Balance the class distribution.
+  \item Sample from the larger class so the class sizes become similar.
+  \item Replicate data from the class of interest so the classes are balanced.
+\end{enumerate}
+\alert{Caution: balancing by replication can introduce over-fitting issues.}
+\end{frame}
+
+\begin{frame}{Model Evaluation and Selection: Practical View}
+\begin{center}
+\begin{tikzpicture}[node distance=1.0cm,>=Latex]
+\node[draw,rounded corners,fill=blue!8] (data) {Data};
+\node[draw,rounded corners,fill=green!8,right=of data] (models) {Candidate Models};
+\node[draw,rounded corners,fill=orange!10,right=of models] (eval) {Evaluation};
+\node[draw,rounded corners,fill=purple!8,right=of eval] (select) {Model Selection};
+\draw[->,thick] (data)--(models)--(eval)--(select);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Use class-labeled validation/test tuples rather than the training set when assessing predictive accuracy.
+  \item Compare competing classifiers using suitable metrics and evaluation procedures.
+  \item ROC curves can be used for visual comparison of classification models.
+\end{itemize}
+\end{frame}
+
+% ============================================================
+% PART 6
+% ============================================================
+\section{Part 6: Confusion Matrix, Metrics and Model Comparison}
+
+\begin{frame}{Confusion Matrix}
+For a two-class problem, the confusion matrix summarizes actual versus predicted classes.
+\begin{center}
+\begin{tabular}{c|cc|c}
+\toprule
+\textbf{Actual / Predicted} & C & $\neg C$ & Total\\
+\midrule
+C & TP & FN & P\\
+$\neg C$ & FP & TN & N\\
+\midrule
+Total & P' & N' & All\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item TP = True Positive
+  \item FN = False Negative
+  \item FP = False Positive
+  \item TN = True Negative
+\end{itemize}
+\end{frame}
+
+\begin{frame}{General Confusion Matrix with Multiple Classes}
+For an $m$-class problem, $CM_{i,j}$ indicates the number of tuples in actual class $i$ that were labeled by the classifier as class $j$.
+\begin{itemize}
+  \item Rows correspond to actual classes.
+  \item Columns correspond to predicted classes.
+  \item Extra rows/columns may provide totals.
+\end{itemize}
+\begin{center}
+\begin{tabular}{c|cc|c}
+\toprule
+ & Predicted Yes & Predicted No & Total\\
+\midrule
+Actual Yes & 6954 & 46 & 7000\\
+Actual No & 412 & 2588 & 3000\\
+\midrule
+Total & 7366 & 2634 & 10000\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Classifier Evaluation Metrics}
+\begin{align*}
+\text{Accuracy} &= \frac{TP+TN}{\text{All}}\\
+\text{Error Rate} &= 1-\text{Accuracy}=\frac{FP+FN}{\text{All}}\\
+\text{Sensitivity/Recall} &= \frac{TP}{P}=\frac{TP}{TP+FN}\\
+\text{Specificity} &= \frac{TN}{N}=\frac{TN}{TN+FP}\\
+\text{Precision} &= \frac{TP}{TP+FP}\\
+\text{F1} &= \frac{2PR}{P+R}
+\end{align*}
+\takeaway{Accuracy measures overall recognition; sensitivity, specificity, precision and F1 provide additional information, especially when classes are imbalanced.}
+\end{frame}
+
+\begin{frame}{Metric Interpretation}
+\begin{itemize}
+  \item \textbf{Accuracy}: percentage of test tuples correctly classified.
+  \item \textbf{Sensitivity (Recall)}: true-positive recognition rate.
+  \item \textbf{Specificity}: true-negative recognition rate.
+  \item \textbf{Precision}: among predicted positives, the proportion that are truly positive.
+  \item \textbf{F1}: harmonic mean of precision and recall.
+  \item \textbf{Error rate}: proportion of incorrect predictions.
+\end{itemize}
+\begin{examplebox}
+In fraud detection, a false negative can mean a fraudulent transaction is missed, while a false positive can mean a legitimate transaction is flagged. The appropriate metric depends on the application.
+\end{examplebox}
+\end{frame}
+
+\begin{frame}{Classifier Evaluation Metrics -- Cancer Example}
+\small
+\begin{tabular}{c|cc|c|c}
+\toprule
+Actual / Predicted & Cancer Yes & Cancer No & Total & Recognition\\
+\midrule
+Cancer Yes & 90 & 210 & 300 & 30.00\%\\
+Cancer No & 140 & 9560 & 9700 & 98.56\%\\
+\midrule
+Total & 230 & 9770 & 10000 & 96.50\%\\
+\bottomrule
+\end{tabular}
+\vspace{0.3cm}
+\begin{align*}
+\text{Sensitivity} &= 90/300 = 30\%\\
+\text{Specificity} &= 9560/9700 = 98.56\%\\
+\text{Accuracy} &= (90+9560)/10000 = 96.50\%\\
+\text{Error Rate} &= (140+210)/10000 = 3.50\%
+\end{align*}
+\end{frame}
+
+\begin{frame}{Cancer Example -- Precision, Recall and F1}
+\begin{align*}
+\text{Precision} &= \frac{90}{90+140}=\frac{90}{230}=39.13\%\\
+\text{Recall} &= \frac{90}{90+210}=\frac{90}{300}=30.00\%\\
+F1 &= \frac{2(39.13)(30.00)}{39.13+30.00}=33.96\%
+\end{align*}
+\examplebox{Use the same confusion matrix to calculate the measure being introduced. Compare what each metric tells us about the classifier.}
+\end{frame}
+
+\begin{frame}{Accuracy, Error and Class Imbalance}
+\begin{itemize}
+  \item A classifier can have high accuracy because the majority class dominates the dataset.
+  \item Sensitivity and specificity separate recognition of the positive and negative classes.
+  \item Precision and recall focus on the positive class.
+  \item F1 combines precision and recall into one measure.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+\node[draw,rounded corners,fill=blue!8] (acc) {Accuracy};
+\node[draw,rounded corners,fill=green!8,below left=1cm and .8cm of acc] (sens) {Sensitivity / Recall};
+\node[draw,rounded corners,fill=orange!10,below right=1cm and .8cm of acc] (spec) {Specificity};
+\node[draw,rounded corners,fill=purple!8,below=2cm of acc] (pr) {Precision / F1};
+\draw[->] (acc)--(sens);\draw[->] (acc)--(spec);\draw[->] (sens)--(pr);\draw[->] (spec)--(pr);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{ROC Curves}
+\begin{itemize}
+  \item ROC = \textbf{Receiver Operating Characteristics} curve.
+  \item Used for visual comparison of classification models.
+  \item Originated from signal detection theory.
+  \item Shows the trade-off between:
+  \begin{itemize}
+    \item True Positive Rate (vertical axis)
+    \item False Positive Rate (horizontal axis)
+  \end{itemize}
+  \item The diagonal line represents a reference level associated with an area of about 0.5.
+  \item A perfect classifier has an area of 1.0.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{ROC and AUC -- Visual Interpretation}
+\begin{center}
+\begin{tikzpicture}[scale=4]
+\draw[->] (0,0)--(1.05,0) node[right] {False Positive Rate};
+\draw[->] (0,0)--(0,1.05) node[above] {True Positive Rate};
+\draw[dashed] (0,0)--(1,1);
+\draw[thick] (0,0)--(.15,.55)--(.35,.78)--(.65,.92)--(1,1);
+\node at (.78,.42) {reference};
+\node at (.57,.98) {model};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item Rank test tuples in decreasing order of estimated likelihood of belonging to the positive class.
+  \item The closer the ROC curve is to the upper-left region, the larger the area under the curve tends to be.
+  \item The source notes that a curve closer to the diagonal is less accurate.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Issues Affecting Model Selection}
+\begin{itemize}
+  \item \textbf{Accuracy}: classifier accuracy in predicting class labels
+  \item \textbf{Speed}: time to construct the model (training time)
+  \item \textbf{Prediction speed}: time to use the model for classification/prediction
+  \item \textbf{Robustness}: handling noise and missing values
+  \item \textbf{Scalability}: efficiency for disk-resident databases / large data
+  \item \textbf{Interpretability}: understanding and insight provided by the model
+  \item \textbf{Other measures}: goodness of rules, decision-tree size, or compactness of classification rules
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Model Selection: A Practical Comparison}
+\small
+\begin{tabular}{p{0.25\textwidth} p{0.60\textwidth}}
+\toprule
+\textbf{Criterion} & \textbf{Question to ask}\\
+\midrule
+Accuracy & How often are class labels correctly predicted?\\
+Speed & How quickly can the model be trained and used?\\
+Robustness & Does performance remain reasonable with noise/missing values?\\
+Scalability & Can the method handle large, disk-resident datasets efficiently?\\
+Interpretability & Can users understand the model and its decisions?\\
+Compactness & Is the model/rule set/tree unnecessarily large?\\
+\bottomrule
+\end{tabular}
+\takeaway{Model selection is not necessarily based on one number; several practical criteria can matter.}
+\end{frame}
+
+\begin{frame}{Integrated Worked Example: From Data to Evaluation}
+\begin{enumerate}
+  \item Start with labeled records.
+  \item Construct a decision tree.
+  \item Choose test conditions based on attribute types.
+  \item Apply the tree to unseen/test records.
+  \item Build the confusion matrix.
+  \item Calculate accuracy, error rate, sensitivity, specificity, precision, recall and F1.
+  \item If the tree overfits, apply pre-pruning or post-pruning.
+  \item Use holdout, cross-validation or bootstrap to obtain more reliable performance estimates.
+  \item Compare models using accuracy and other practical criteria; ROC/AUC can support comparison.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Classroom Exercise 1 -- Decision Tree}
+\textbf{Task:} Using the following simplified records, propose a decision-tree classification rule.
+\begin{center}
+\begin{tabular}{c c c c}
+\toprule
+Refund & Marital Status & Income & Cheat\\
+\midrule
+Yes & Single & 125K & No\\
+No & Married & 100K & No\\
+No & Single & 70K & No\\
+No & Divorced & 95K & Yes\\
+No & Single & 85K & Yes\\
+No & Single & 90K & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item Identify the class attribute.
+  \item Identify categorical and continuous attributes.
+  \item Suggest a first split.
+  \item Classify: (Refund=No, Marital=Married, Income=80K).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Classroom Exercise 2 -- Confusion Matrix}
+A classifier produces:
+\begin{center}
+\begin{tabular}{c|cc}
+\toprule
+ & Predicted Positive & Predicted Negative\\
+\midrule
+Actual Positive & 80 & 20\\
+Actual Negative & 10 & 90\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Calculate:}
+\begin{enumerate}
+  \item Accuracy
+  \item Error rate
+  \item Sensitivity/Recall
+  \item Specificity
+  \item Precision
+  \item F1-score
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Classroom Exercise 3 -- Overfitting}
+\begin{itemize}
+  \item Model A: training accuracy = 99\%, test accuracy = 71\%
+  \item Model B: training accuracy = 92\%, test accuracy = 89\%
+\end{itemize}
+\textbf{Discuss:}
+\begin{enumerate}
+  \item Which model shows a larger gap between training and test performance?
+  \item What does the gap suggest about generalization?
+  \item How could pruning help a decision tree?
+  \item Which evaluation method could provide a more reliable estimate than one holdout split?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Summary of Week 5}
+\begin{itemize}
+  \item Classification learns a mapping from attributes to predefined categorical class labels.
+  \item Classification is a supervised-learning task.
+  \item Decision trees represent classification decisions as tests, branches and leaves.
+  \item Test conditions depend on nominal, ordinal and continuous attributes.
+  \item Decision boundaries and oblique trees provide different geometric representations.
+  \item Underfitting and overfitting affect generalization.
+  \item Pre-pruning and post-pruning control tree complexity.
+  \item Model evaluation requires suitable metrics and reliable estimation procedures.
+  \item Holdout, cross-validation, repeated subsampling and bootstrap provide evaluation alternatives.
+  \item Class imbalance can make accuracy misleading.
+  \item Confusion matrices support accuracy, error rate, sensitivity, specificity, precision, recall and F1.
+  \item ROC/AUC supports visual comparison of classification models.
+  \item Model selection also considers speed, robustness, scalability, interpretability and compactness.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Transition to Lab 5}
+\begin{block}{Lab Focus}
+Construct a Decision Tree and use it for classification on a sustainability-related dataset.
+\end{block}
+\begin{itemize}
+  \item Prepare/inspect the dataset.
+  \item Select features and target class.
+  \item Train a decision-tree classifier.
+  \item Visualize/interprete the tree.
+  \item Evaluate using a confusion matrix and appropriate metrics.
+  \item Discuss overfitting and possible pruning/refinement.
+\end{itemize}
+\takeaway{The lecture concepts should be visible in the lab: construction, prediction, evaluation, and refinement.}
+\end{frame}
+
+\begin{frame}{Reference Used in the Uploaded PowerPoint}
+\small
+Tan, Pang-Ning; Steinbach, Michael; Karpatne, Anuj; Kumar, Vipin.\\
+\textit{Introduction to Data Mining}, Second Edition, Pearson, 2019.\\[0.4cm]
+\textbf{Source basis for this lecture:} uploaded Week 5 PowerPoint, ``W5\_Classification Techniques.pptx''.\\[0.4cm]
+\textbf{Note:} Supporting diagrams and classroom examples were added to improve conceptual understanding; the substantive classification, decision-tree, overfitting, evaluation, metric, bootstrap, ROC and model-selection content follows the uploaded deck.
+\end{frame}
+
+\end{document}

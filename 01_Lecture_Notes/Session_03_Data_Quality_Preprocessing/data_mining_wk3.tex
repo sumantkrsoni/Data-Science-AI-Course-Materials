@@ -1,0 +1,2723 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{amsmath, mathrsfs, amssymb}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+%%% Present Graphics path
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT471]{\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}}
+\subtitle{Week 3--4: Data Quality Assessment and Data Preprocessing\\[6pt]
+	\small Lecture (2 Hours) + Lab (2 Hours)}
+
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+
+% ==================== Document ====================
+\begin{document}
+	
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+	
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\section*{Recap \& Roadmap}
+	
+	\begin{frame}{Recap of Week 2}
+		\begin{itemize}
+			\item Data mining is a \textbf{process}: understand $\rightarrow$ prepare
+			$\rightarrow$ mine $\rightarrow$ interpret $\rightarrow$ act (KDD, CRISP-DM).
+			\item Different \textbf{questions} need different \textbf{techniques}:
+			classification, regression, clustering, association, anomaly detection,
+			link analysis, exploratory analysis.
+			\item Preprocessing is a ``dirty work'' --- but often the most important step.
+		\end{itemize}
+		\vspace{0.5em}
+		\begin{block}{Today's key idea}
+			\centering
+			\textbf{Before we can mine data, we must understand it --- and clean it.}
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Today's Roadmap}
+		\begin{enumerate}\small
+			\item \textbf{Types of Data} -- numeric, categorical, set, ordered
+			sequences, graphs; attributes and measurement scales.
+			\item \textbf{Data Quality Assessment} -- quality dimensions;
+			precision, bias, accuracy; noise \& outliers, missing values,
+			inconsistencies, duplicates.
+			\item \textbf{Data Preprocessing} -- aggregation, sampling,
+			dimensionality reduction, feature selection/creation,
+			discretization, binarization, variable transformation.
+			\item \textbf{Sampling} -- random and stratified; how large
+			should a sample be?
+			\item \textbf{The preprocessing pipeline} -- data integration,
+			transformation, reduction, similarity of data; a look at
+			industry-standard tools.
+		\end{enumerate}
+		\vspace{0.4em}
+		\begin{block}{By the end of this lecture}
+			You can classify data by type and scale, diagnose quality problems,
+			and apply core preprocessing techniques with the right similarity
+			measure.
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% PART A -- TYPES OF DATA
+	% ============================================================
+	\section*{Part A: Types of Data}
+	
+	\begin{frame}{Data, Datasets, Features, and Observations}
+		\small
+		
+		\begin{itemize}
+			\item \textbf{Data:} Raw facts, measurements, or information
+			collected about objects, events, or phenomena.
+			
+			\item \textbf{Dataset:} A structured collection of data
+			organized for analysis, often in rows and columns.
+			
+			\item \textbf{Features (Attributes):} The variables or
+			properties describing each object; represented by columns.
+			
+			\item \textbf{Observations (Instances):} Individual records
+			or objects in a dataset; represented by rows.
+		\end{itemize}
+		
+		\vspace{2mm}
+		\textbf{Example: Campus Energy Consumption Dataset}
+		
+		\begin{center}
+			\scriptsize
+			\begin{tabular}{|c|c|c|c|}
+				\hline
+				\textbf{Building} &
+				\textbf{Area (m$^2$)} &
+				\textbf{Energy (kWh)} &
+				\textbf{Building Type} \\
+				\hline
+				A & 1000 & 500 & Academic \\
+				B & 1500 & 750 & Residential \\
+				C & 800 & 400 & Academic \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\begin{itemize}
+			\item \textbf{Dataset:} The complete table containing
+			energy consumption records.
+			\item \textbf{Features:} Area, energy consumption,
+			and building type.
+			\item \textbf{Observations:} Each row represents
+			one building (3 observations).
+		\end{itemize}
+		
+		\vspace{2mm}
+		\begin{block}{Key Idea}
+			A dataset can be viewed as a collection of observations,
+			where each observation is described by a set of features.
+		\end{block}
+	\end{frame}
+	
+	
+	\begin{frame}{Overview: Attributes and Measurement}
+		\small
+		
+		\textbf{Attributes (Features):} Properties or characteristics
+		describing an object or observation in a dataset.
+		Each attribute represents a variable, usually stored as a column.
+		
+		\textbf{Measurement:} The process of assigning values or labels
+		to attributes according to defined rules.
+		The measurement scale determines how these values can be
+		compared and analyzed.
+		
+		
+		
+		\vspace{2mm}
+		\textbf{Example: Campus Energy Consumption Dataset}
+		
+		\begin{center}
+			\scriptsize
+			\begin{tabular}{|c|c|c|c|c|}
+				\hline
+				\textbf{Building} &
+				\textbf{Type} &
+				\textbf{Area (m$^2$)} &
+				\textbf{Energy (kWh)} &
+				\textbf{Efficiency Grade} \\
+				\hline
+				A & Academic & 1000 & 500 & A \\
+				B & Residential & 1500 & 750 & B \\
+				C & Academic & 800 & 400 & C \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\vspace{1mm}
+		\textbf{Attributes and their measurement scales:}
+		
+		\begin{center}
+			\scriptsize
+			\begin{tabular}{|l|l|l|}
+				\hline
+				\textbf{Attribute} & \textbf{Scale} & \textbf{Reason} \\
+				\hline
+				Building Type & Nominal & Categories, no order \\
+				Area & Ratio & Meaningful zero, ratios \\
+				Energy Consumption & Ratio & Meaningful zero, ratios \\
+				Efficiency Grade & Ordinal & Ordered categories \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\textbf{Note:} An attribute describes an observation, while its
+		measurement scale determines which comparisons and operations
+		are meaningful.
+	\end{frame}
+	
+	
+	
+	
+	\begin{frame}[shrink=6]{Types of Attributes and Measurement Scales}
+		\scriptsize
+		
+		\begin{block}{}
+			Attributes describe the properties of objects. Their measurement scale determines which comparisons and statistical operations are meaningful.
+		\end{block}
+		
+		\renewcommand{\arraystretch}{1.12}
+		
+		\begin{center}
+			\begin{tabular}{|>{\raggedright\arraybackslash}p{1.5cm}
+					|>{\raggedright\arraybackslash}p{2.0cm}
+					|>{\raggedright\arraybackslash}p{2.8cm}
+					|>{\raggedright\arraybackslash}p{2.3cm}
+					|>{\raggedright\arraybackslash}p{4.0cm}|}
+				\hline
+				\textbf{Attribute Type} &
+				\textbf{Representation} &
+				\textbf{Meaning} &
+				\textbf{Examples} &
+				\textbf{Meaningful Operations / Statistics} \\
+				\hline
+				
+				\textbf{Nominal} &
+				\textcolor{red}{Qualitative} &
+				Values are names or labels used only to distinguish objects. No ordering exists. &
+				Zip codes, employee IDs, eye color, gender &
+				Mode, entropy, contingency tables, chi-square ($\chi^2$) test \\
+				\hline
+				
+				\textbf{Ordinal} &
+				\textcolor{red}{Qualitative} &
+				Values provide enough information to order objects, but differences between ranks are not necessarily meaningful. &
+				Mineral hardness, grades, $\{\text{good, better, best}\}$ &
+				Median, percentiles, rank correlation, run tests, sign tests \\
+				\hline
+				
+				\textbf{Interval} &
+				\textcolor{red}{Quantitative} &
+				Differences between values are meaningful; a unit of measurement exists, but zero is arbitrary. &
+				Temperature in Celsius or Fahrenheit, calendar dates &
+				Mean, standard deviation, differences, Pearson correlation, $t$- and $F$-tests \\
+				\hline
+				
+				\textbf{Ratio} &
+				\textcolor{red}{Quantitative} &
+				Both differences and ratios between values are meaningful; a meaningful zero exists. &
+				Temperature in Kelvin, monetary quantities, counts, age, mass, length, electrical current &
+				Geometric mean, harmonic mean, percent variation, and other arithmetic statistics \\
+				\hline
+				
+			\end{tabular}
+		\end{center}
+		
+		
+		\begin{alertblock}{Key Takeaway}
+			\centering
+			Nominal: distinguish \quad
+			Ordinal: order \quad
+			Interval: compare differences \quad
+			Ratio: compare differences and ratios.
+		\end{alertblock}
+		
+	\end{frame}
+	
+	
+	
+	
+	\begin{frame}{Types of Data: Definitions and Examples}
+		\small
+		
+		\begin{block}{}
+			Data can be represented in different ways depending on what we want to describe
+			and how the information is organized.
+		\end{block}
+		
+		\vspace{-2mm}
+		
+		%---------------- NUMERIC DATA ----------------
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.66\textwidth}
+				\textbf{1. Numeric Data}
+				
+				\begin{itemize}
+					\item \textit{Definition:} Data represented by numbers, where each
+					object is described by one or more numerical measurements.
+					
+					\item \textit{Example:} A building described by its area and
+					energy consumption.
+				\end{itemize}
+				
+				\[
+				\text{Building A} = (1000,\ 500)
+				\]
+				
+				\scriptsize
+				\textcolor{gray}{Area = 1000 m$^2$, Energy = 500 kWh}
+			\end{column}
+			
+			\begin{column}{0.34\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.75]
+					% Axes
+					\draw[-{Stealth}] (0,0) -- (3.2,0)
+					node[right,font=\scriptsize] {Area};
+					\draw[-{Stealth}] (0,0) -- (0,2.7)
+					node[above,font=\scriptsize] {Energy};
+					
+					% Data points
+					\fill[blue] (1,1) circle (3pt);
+					\fill[blue] (2,2) circle (3pt);
+					\fill[blue] (2.7,1.4) circle (3pt);
+					
+					% Labels
+					\node[font=\scriptsize,above right] at (1,1) {A};
+					\node[font=\scriptsize,above right] at (2,2) {B};
+					\node[font=\scriptsize,below right] at (2.7,1.4) {C};
+					
+					\node[font=\scriptsize] at (1.6,-0.55)
+					{Numerical points};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		
+		\vspace{1mm}
+		\hrule
+		\vspace{2mm}
+		
+		%---------------- CATEGORICAL DATA ----------------
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.66\textwidth}
+				\textbf{2. Categorical Data}
+				
+				\begin{itemize}
+					\item \textit{Definition:} Data represented by categories or labels
+					rather than numerical measurements.
+					
+					\item \textit{Example:} Building type:
+					\[
+					\{\text{Academic},\ \text{Residential},\ \text{Laboratory}\}
+					\]
+				\end{itemize}
+			\end{column}
+			
+			\begin{column}{0.34\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={
+						draw,
+						rounded corners,
+						minimum width=2.3cm,
+						minimum height=0.55cm,
+						align=center,
+						font=\scriptsize
+					}
+					]
+					\node[box,fill=blue!10] (a) {Academic};
+					\node[box,fill=green!10,below=0.25cm of a] (b)
+					{Residential};
+					\node[box,fill=orange!15,below=0.25cm of b] (c)
+					{Laboratory};
+					
+					\node[font=\scriptsize] at (0,-2.1)
+					{Categories (labels)};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	\begin{frame}{Types of Data: Definitions and Examples (Cont.)}
+		\footnotesize
+		
+		%---------------- SET DATA ----------------
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.66\textwidth}
+				\textbf{3. Set Data}
+				
+				\begin{itemize}
+					\item \textit{Definition:} Data in which each object is described
+					by a collection of items or values.
+					
+					\item \textit{Example:} Items used in a student's cafeteria meal:
+					\[
+					\{\text{Rice},\ \text{Salad},\ \text{Juice}\}
+					\]
+					{\scriptsize
+						\textcolor{gray}{Items may also be represented using counts.}}
+				\end{itemize}
+			\end{column}
+			
+			\begin{column}{0.34\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					item/.style={
+						draw,
+						rounded corners,
+						fill=green!10,
+						minimum width=1.8cm,
+						minimum height=0.45cm,
+						font=\scriptsize,
+						align=center
+					}
+					]
+					\draw[dashed,rounded corners]
+					(-1.15,-1.05) rectangle (1.15,1.05);
+					
+					\node[item] at (0,0.55) {Rice};
+					\node[item] at (0,0) {Salad};
+					\node[item] at (0,-0.55) {Juice};
+					
+					\node[font=\scriptsize] at (0,-1.35)
+					{Collection of items};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		
+		\vspace{0.5mm}
+		\hrule
+		\vspace{0.5mm}
+		
+		%---------------- ORDERED DATA ----------------
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.66\textwidth}
+				\textbf{4. Ordered Data}
+				
+				\begin{itemize}
+					\item \textit{Definition:} Data in which the order of values
+					or events is important.
+					
+					\item \textit{Example:} A student's course progress:
+					Register $\rightarrow$ Attend
+					$\rightarrow$ Submit $\rightarrow$ Grade
+				\end{itemize}
+			\end{column}
+			
+			\begin{column}{0.34\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					stepbox/.style={
+						draw,
+						rounded corners,
+						fill=blue!8,
+						minimum width=1.65cm,
+						minimum height=0.4cm,
+						font=\scriptsize,
+						align=center
+					},
+					flow/.style={-{Stealth},thick}
+					]
+					\node[stepbox] (a) {Register};
+					\node[stepbox,below=0.18cm of a] (b) {Attend};
+					\node[stepbox,below=0.18cm of b] (c) {Submit};
+					\node[stepbox,below=0.18cm of c] (d) {Grade};
+					
+					\draw[flow] (a) -- (b);
+					\draw[flow] (b) -- (c);
+					\draw[flow] (c) -- (d);
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		
+		\vspace{0.5mm}
+		\hrule
+		\vspace{0.5mm}
+		
+		%---------------- GRAPH DATA ----------------
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.66\textwidth}
+				\textbf{5. Graph Data}
+				
+				\begin{itemize}
+					\item \textit{Definition:} Data represented by objects (nodes)
+					and the relationships (links) between them.
+					
+					\item \textit{Example:} A university social network, where
+					students are nodes and friendship connections are links.
+				\end{itemize}
+			\end{column}
+			
+			\begin{column}{0.34\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					gnode/.style={
+						circle,
+						draw,
+						fill=orange!15,
+						minimum size=0.5cm,
+						inner sep=1pt,
+						font=\scriptsize
+					},
+					link/.style={thick}
+					]
+					\node[gnode] (a) at (0,0.8) {A};
+					\node[gnode] (b) at (-0.8,0) {B};
+					\node[gnode] (c) at (0.8,0) {C};
+					\node[gnode] (d) at (0,-0.8) {D};
+					
+					\draw[link] (a) -- (b);
+					\draw[link] (a) -- (c);
+					\draw[link] (b) -- (c);
+					\draw[link] (b) -- (d);
+					\draw[link] (c) -- (d);
+					
+					\node[font=\scriptsize] at (0,-1.25)
+					{Nodes and relationships};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	
+	\begin{frame}{Data mining, one more time}
+		\begin{block}{Definitions}
+			\small
+			``Data mining is the analysis of (often large) observational data sets to
+			find \textbf{unsuspected relationships} and to \textbf{summarize} the data
+			in novel ways that are both \textbf{understandable and useful}'' ---
+			Hand, Mannila \& Smyth.\\[3pt]
+			``Data mining is the discovery of \textbf{models} for data'' ---
+			Rajaraman \& Ullman.
+		\end{block}
+		\vspace{0.2em}
+		\textbf{Types of models:}
+		\begin{itemize}\small
+			\item models that \textbf{explain} the data (e.g., a single function)
+			\item models that \textbf{predict} future data instances
+			\item models that \textbf{summarize} the data
+			\item models that \textbf{extract the most prominent features} of the data
+		\end{itemize}
+	\end{frame}
+	
+	% ============================================================
+	% PART B -- DATA QUALITY
+	% ============================================================
+	\section*{Part B: Data Quality Assessment}
+	
+	\begin{frame}{What is Data Quality?}
+		\small
+		\textbf{Definition:} \textbf{Data quality} is the ability of data to serve its purpose:
+		\emph{fitness for use}. Poor quality in, poor quality out ---
+		``garbage in, garbage out''.
+		
+		
+		\vspace{0.3em}
+		
+		\textbf{Five Dimensions of Data Quality}
+		
+		\small
+		\begin{center}
+			\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}
+					>{\raggedright\arraybackslash}p{3.7cm}
+					>{\raggedright\arraybackslash}p{5.7cm}@{}}
+				\toprule
+				\textbf{Dimension} & \textbf{Question} & \textbf{Example problem} \\
+				\midrule
+				Accuracy & Is the recorded value close to the true value? &
+				24.0 logged, true 22.4 ($^\circ$C) \\
+				
+				Completeness & Are all values present? &
+				5\% of meter cells blank \\
+				
+				Consistency & Do values agree across sources? &
+				kW in one table, W in another \\
+				
+				Timeliness & Is the data current enough? &
+				Yesterday's prices for today's bids \\
+				
+				Believability & Is the data trusted? &
+				Implausible 90\% recycling rate \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.3em}
+		
+		\begin{alertblock}{Key Takeaway}
+			\centering
+			Typical quality problems: \textbf{noise and outliers},
+			\textbf{missing values}, \textbf{duplicate data},
+			and \textbf{inconsistencies}.
+		\end{alertblock}
+		
+	\end{frame}
+	
+	\begin{frame}{Data Quality in Practice: Campus Energy-Meter Data}
+		
+		\textbf{Example: Campus Energy-Meter Data}
+		
+		\begin{columns}[T,onlytextwidth]
+			
+			% LEFT: DATA TABLE
+			\begin{column}{0.57\textwidth}
+				\scriptsize
+				\begin{center}
+					\begin{tabular}{|c|c|c|c|}
+						\hline
+						\textbf{Building} & \textbf{Energy} & \textbf{Unit} &
+						\textbf{Time} \\
+						\hline
+						A & 500 & kWh & Today \\
+						\hline
+						B & \textcolor{red}{\textbf{---}} & kWh & Today \\
+						\hline
+						C & 750 & \textcolor{red}{\textbf{W}} & Today \\
+						\hline
+						D & \textcolor{red}{\textbf{9000}} & kWh & Today \\
+						\hline
+						E & 400 & kWh & \textcolor{red}{Yesterday} \\
+						\hline
+					\end{tabular}
+				\end{center}
+				
+				\vspace{0.4em}
+				
+				\textcolor{red}{\textbf{Potential issues:}}
+				\begin{itemize}
+					\item B: Missing value
+					\item C: Unit inconsistency
+					\item D: Possible outlier
+					\item E: Outdated reading
+				\end{itemize}
+			\end{column}
+			
+			% RIGHT: QUALITY ASSESSMENT DIAGRAM
+			\begin{column}{0.43\textwidth}
+				\centering
+				
+				\begin{tikzpicture}[
+					node distance=0.45cm,
+					qbox/.style={
+						draw,
+						rounded corners,
+						align=center,
+						minimum width=3.6cm,
+						minimum height=0.6cm,
+						font=\scriptsize
+					},
+					arrow/.style={-{Stealth},thick}
+					]
+					
+					\node[qbox,fill=blue!10] (data)
+					{\textbf{Collected Data}};
+					
+					\node[qbox,fill=orange!15,below=of data] (check)
+					{\textbf{Quality Assessment}};
+					
+					\node[qbox,fill=red!10,below=of check] (issues)
+					{Detect Missing Values,\\
+						Unit Errors, Outliers};
+					
+					\node[qbox,fill=green!10,below=of issues] (clean)
+					{\textbf{Reliable Data for Analysis}};
+					
+					\draw[arrow] (data) -- (check);
+					\draw[arrow] (check) -- (issues);
+					\draw[arrow] (issues) -- (clean);
+					
+				\end{tikzpicture}
+				
+			\end{column}
+		\end{columns}
+		
+		\vspace{0.3em}
+		
+		\begin{block}{Reading the example}
+			\small One flat table hides four different quality problems ---
+			each row violates a \emph{different} dimension (completeness,
+			consistency, accuracy/believability, timeliness).
+		\end{block}
+		
+	\end{frame}
+	
+	\begin{frame}{Precision, Bias, and Accuracy}
+		\small
+		
+		\textbf{Three Simple Ideas}
+		\begin{itemize}
+			\item \textbf{Accuracy:} How close is a measurement to the true value?
+			\item \textbf{Precision:} How close are repeated measurements to each other?
+			\item \textbf{Bias:} Is there a consistent tendency to overestimate
+			or underestimate the true value?
+		\end{itemize}
+		
+		
+		\vspace{0.2em}
+		
+		\begin{columns}[T,onlytextwidth]
+			
+			% LEFT: EXAMPLE
+			\begin{column}{0.55\textwidth}
+				\textbf{Example: Temperature Sensor}
+				
+				The true temperature is: $T_{\text{true}} = 20^\circ\text{C}$
+				
+				Sensor readings:
+				$
+				\{25.1,\ 25.0,\ 25.2\}^\circ\text{C}
+				$
+				
+				\begin{itemize}
+					\item Readings are close together
+					$\Rightarrow$ \textbf{high precision}.
+					\item Readings are consistently above $20^\circ$C
+					$\Rightarrow$ \textbf{positive bias}.
+					\item Readings are far from $20^\circ$C
+					$\Rightarrow$ \textbf{low accuracy}.
+				\end{itemize}
+				
+				\[
+				\text{Mean reading} = 25.1^\circ\text{C}
+				\]
+				\[
+				\text{Bias} = 25.1 - 20 = +5.1^\circ\text{C}
+				\]
+			\end{column}
+			
+			% RIGHT: TARGET DIAGRAM
+			\begin{column}{0.45\textwidth}
+				\centering
+				\textbf{Visual Interpretation}
+				
+				\begin{tikzpicture}[scale=0.85]
+					% Target rings
+					\draw[thick] (0,0) circle (1.65);
+					\draw (0,0) circle (1.1);
+					\draw (0,0) circle (0.55);
+					
+					% True value
+					\fill[green!60!black] (0,0) circle (3pt);
+					\node[font=\scriptsize,below left] at (0,0)
+					{True value};
+					
+					% Clustered sensor readings
+					\fill[red] (0.95,0.85) circle (3pt);
+					\fill[red] (1.05,0.95) circle (3pt);
+					\fill[red] (1.15,0.85) circle (3pt);
+					
+					% Mean reading
+					\fill[blue] (1.05,0.88) circle (3.5pt);
+					\draw[-{Stealth},blue,thick]
+					(0.15,0.15) -- (0.95,0.78);
+					
+					\node[font=\scriptsize,align=center] at (1.45,1.45)
+					{Readings\\cluster};
+					
+					\node[font=\scriptsize,align=center] at (0,-2.05)
+					{Precise, but biased\\and inaccurate};
+				\end{tikzpicture}
+				
+				\vspace{0.1em}
+				\scriptsize
+				\textcolor{gray}{Conceptual illustration; not to scale.}
+			\end{column}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	\begin{frame}{Computation Exercise: Mean, Bias, and Precision}
+		\small
+		
+		\begin{columns}[T,onlytextwidth]
+			
+			%================ LEFT COLUMN: EXAMPLE AND SOLUTION ================
+			\begin{column}{0.60\textwidth}
+				
+				\textbf{Given:}
+				\[
+				\mu=10,\qquad Y=\{7,9,8,8\}
+				\]
+				
+				\textbf{Try to calculate:}
+				\begin{enumerate}
+					\item Sample mean $\bar{y}$
+					\item Bias: $\bar{y}-\mu$
+					\item Sample variance: $s^2$
+				\end{enumerate}
+				
+				\vspace{0.2em}
+				\hrule
+				\vspace{0.3em}
+				
+				\textbf{Step 1: Sample Mean}
+				\[
+				\bar{y}=\frac{7+9+8+8}{4}
+				=\frac{32}{4}=8
+				\]
+				
+				\textbf{Step 2: Bias}
+				\[
+				\text{Bias}=\bar{y}-\mu=8-10=-2
+				\]
+				
+				\scriptsize
+				The predictions are, on average, 2 units below the true value.
+				\normalsize
+				
+				\vspace{0.3em}
+				
+				\textbf{Step 3: Sample Variance}
+				\scriptsize
+				\begin{align*}
+					s^2
+					&=\frac{(7-8)^2+(9-8)^2+(8-8)^2+(8-8)^2}{4-1} = 0.67
+				\end{align*}
+				\normalsize
+				
+			\end{column}
+			
+			%================ RIGHT COLUMN: TIKZ DIAGRAM ================
+			\begin{column}{0.40\textwidth}
+				\centering
+				
+				\textbf{Visual Interpretation}
+				
+				\vspace{0.5em}
+				
+				\begin{tikzpicture}[x=0.55cm,y=1cm]
+					
+					% Number line
+					\draw[-{Stealth},thick] (5.5,0) -- (11.5,0);
+					
+					% Tick marks and labels
+					\foreach \x in {6,7,8,9,10,11}
+					{
+						\draw (\x,0.08) -- (\x,-0.08);
+						\node[below,font=\scriptsize] at (\x,-0.08) {\x};
+					}
+					
+					% Predictions
+					\fill[blue] (7,0.35) circle (3pt);
+					\fill[blue] (8,0.35) circle (3pt);
+					\fill[blue] (8,0.55) circle (3pt);
+					\fill[blue] (9,0.35) circle (3pt);
+					
+					% Prediction label
+					\node[above,font=\scriptsize,blue] at (8,0.65)
+					{Predictions};
+					
+					% Mean
+					\draw[blue,thick] (8,0.15) -- (8,0.85);
+					\node[above,font=\scriptsize,blue] at (8,1.05)
+					{Mean = 8};
+					
+					% True value
+					\draw[red,thick,dashed] (10,0.15) -- (10,1.0);
+					\node[above,font=\scriptsize,red,align=center] at (10,1.05)
+					{True value\\$=10$};
+					
+					% Bias arrow
+					\draw[<->,thick,orange] (8,-0.65) -- (10,-0.65);
+					\node[below,font=\scriptsize,orange] at (9,-0.65)
+					{Bias = $-2$};
+					
+					% Caption
+					\node[font=\scriptsize,align=center] at (8.5,-1.25)
+					{Predictions lie below\\the true value};
+					
+				\end{tikzpicture}
+				
+				\vspace{1.2em}
+				
+				\begin{alertblock}{Final Results}
+					\centering
+					\scriptsize
+					Mean: $8$\\
+					Bias: $-2$\\
+					Sample variance: $0.67$
+				\end{alertblock}
+				
+			\end{column}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	%================================================
+	% Exercise: Mean, Bias, and Variance
+	%================================================
+	\begin{frame}{Exercise: Mean, Bias, and Variance}
+		\small
+		
+		\textbf{Given:}
+		\[
+		\mu = 25, \qquad Y = \{22, 24, 26, 24\}
+		\]
+		
+		\textbf{Calculate:}
+		
+		\begin{enumerate}
+			\item Mean of the predictions
+			\item Bias of the predictions
+			\item Sample variance
+		\end{enumerate}
+		
+		\vspace{0.4cm}
+		
+		\pause
+		\textbf{Solution:}
+		
+		\[
+		\bar{Y}=\frac{22+24+26+24}{4}=24
+		\]
+		
+		\[
+		\text{Bias}=\bar{Y}-\mu=24-25=-1
+		\]
+		
+		\[
+		s^2=\frac{(22-24)^2+(24-24)^2+(26-24)^2+(24-24)^2}{3}
+		=\frac{8}{3}\approx2.67
+		\]
+		
+		\textbf{Final Answer}
+		\[
+		\boxed{\bar{Y}=24,\quad \text{Bias}=-1,\quad s^2\approx2.67}
+		\]
+		
+		
+	\end{frame}
+	
+	
+	
+	
+	\begin{frame}{Noise and outliers}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\begin{block}{Definitions}
+					\small \textbf{Noise} = random error or modification of measured values.\\[3pt]
+					\textbf{Outlier} = a data point far from the rest --- may be noise
+					\emph{or} the most interesting object (fraud, fault).
+				\end{block}
+				\small\textbf{Numeric example -- smoothing (3-point moving average):}\\
+				data $4, 8, 6, 10, 7 \rightarrow$
+				$\frac{4+8+6}{3}=6$, \;
+				$\frac{8+6+10}{3}=8$, \;
+				$\frac{6+10+7}{3}=7.67$
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\centering
+				\includegraphics[width=0.98\textwidth]{fig_noise_outliers.png}
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		\small Outliers are treated properly in \textbf{Week 11 (anomaly detection)} ---
+		today we only \emph{detect} them for cleaning.
+	\end{frame}
+	
+	\begin{frame}{Missing values}
+		\begin{columns}[T]
+			\begin{column}{0.52\textwidth}
+				\textbf{Why values are missing:}
+				\begin{itemize}\small
+					\item sensor offline, transmission gap
+					\item question not answered
+					\item field not applicable
+				\end{itemize}
+				\textbf{How to handle:}
+				\begin{itemize}\small
+					\item \textbf{delete} record / attribute (if few / mostly empty)
+					\item \textbf{impute}: mean / median / mode
+				\end{itemize}
+				\small\textbf{Numeric example:} kWh readings $4, \;?,\; 6,\; 8$
+				$\Rightarrow$ impute mean $= \frac{4+6+8}{3} = 6$.\\
+				\textcolor{Accent}{\textbf{Warning:}} if missingness is
+				\emph{systematic} (e.g., sensors fail only on holidays), imputation
+				\textbf{biases} the analysis.
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\includegraphics[width=0.95\textwidth]{fig_missing_values.png}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	\begin{frame}{Inconsistencies and duplicates}
+		\begin{block}{Definition}
+			\small \textbf{Inconsistency}: values that disagree with each other or with
+			the expected format. \textbf{Duplicates}: the same real-world object
+			appearing multiple times.
+		\end{block}
+		\vspace{0.2em}
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lll@{}}
+				\toprule
+				\textbf{Problem} & \textbf{Example} & \textbf{Fix}\\
+				\midrule
+				Different units & 2500 W vs 2.5 kW vs 0.0025 MW & standardize to one unit\\
+				Different spelling & ``Abu Dhabi'', ``ABU DHABI'', ``AD'' & canonical name table\\
+				Different formats & 13/09/2026 vs 2026-09-13 & one date standard\\
+				Duplicate record & same meter logged twice & dedup on (meter, time)\\
+				Impossible value & efficiency $=$ 250\% & range validation rule\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.2em}
+	\small \textbf{Numeric example:} total energy must be
+	$2.5 + 1.25 = 3.75$~kWh --- mixing units gives $2500 + 1.25 = 2501.25$
+	(``kWh''), a 667$\times$ error. Always convert \emph{before} analysis.
+	\end{frame}
+	
+	\begin{frame}{Data Quality Assessment Workflow}
+		\small
+		\begin{enumerate}
+			\item \textbf{Inspect:} record dimensions, data types, and summary statistics.
+			\item \textbf{Check completeness:} count missing values and calculate percentages.
+			\item \textbf{Validate:} check ranges, formats, units, duplicate keys, and cross-field rules.
+			\item \textbf{Investigate unusual values:} distinguish errors from genuine outliers.
+			\item \textbf{Document:} record each change, its rationale, and affected records.
+		\end{enumerate}
+		\begin{block}{Key principle}
+			Assessment comes before treatment: do not automatically delete unusual or missing observations.
+		\end{block}
+	\end{frame}
+	
+	
+	% ============================================================
+	% PART C -- DATA PREPROCESSING (CORE TECHNIQUES)
+	% ============================================================
+	\section*{Part C: Data Preprocessing}
+	
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Overview}
+		\small
+		
+		\textbf{Objective:} Transform raw data into a suitable form for data mining.
+		
+		\begin{block}{Major Techniques}
+			\begin{enumerate}
+				\item Aggregation
+				\item Sampling
+				\item Dimensionality Reduction
+				\item Feature Subset Selection
+				\item Feature Creation
+				\item Discretization and Binarization
+				\item Variable Transformation
+			\end{enumerate}
+		\end{block}
+		
+		\centering
+		\begin{tikzpicture}[
+			node distance=0.35cm,
+			box/.style={draw, rounded corners, align=center,
+				minimum width=2.7cm, minimum height=0.7cm},
+			arr/.style={->, thick, >=Stealth}
+			]
+			\node[box] (raw) {Raw Data};
+			\node[box, right=of raw] (prep) {Preprocessing};
+			\node[box, right=of prep] (clean) {Prepared Data};
+			\node[box, right=of clean] (mine) {Data Mining};
+			
+			\draw[arr] (raw) -- (prep);
+			\draw[arr] (prep) -- (clean);
+			\draw[arr] (clean) -- (mine);
+		\end{tikzpicture}
+		
+	\end{frame}
+	
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Aggregation}
+		\small
+		
+		\textbf{Definition:}
+		Aggregation combines multiple data values or records into a
+		summarized form.
+		
+		\textbf{Example: Daily Energy Consumption}
+		\centering
+		\begin{tabular}{lc}
+			\hline
+			\textbf{Day} & \textbf{Energy (kWh)}\\
+			\hline
+			Monday & 120\\
+			Tuesday & 150\\
+			Wednesday & 130\\
+			Thursday & 100\\
+			Friday & 140\\
+			\hline
+		\end{tabular}
+		
+		\[
+		\text{Weekly Total}=120+150+130+100+140=640\text{ kWh}
+		\]
+		
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={draw,rounded corners,align=center,
+						minimum width=2.1cm},
+					arr/.style={->,thick,>=Stealth}
+					]
+					\node[box] (d) {Daily Values\\120, 150, 130, 100, 140};
+					\node[box, below=0.6cm of d] (w) {Weekly Total\\640 kWh};
+					\draw[arr] (d) -- (w);
+				\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item Daily values: 80, 90, 110, 120, 100 kWh.
+					\item Calculate the total and average daily consumption.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Sampling}
+		\small
+		
+		\textbf{Definition:}
+		Sampling selects a subset of records from a larger dataset
+		for analysis.
+		
+		\begin{block}{Example}
+			A dataset contains 1,000 student records.
+			Select 100 records randomly for preliminary analysis.
+			
+			\[
+			\text{Sampling Fraction}=\frac{100}{1000}=10\%
+			\]
+		\end{block}
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={draw,rounded corners,align=center,
+						minimum width=2.5cm,minimum height=0.8cm},
+					arr/.style={->,thick,>=Stealth}
+					]
+					\node[box] (all) {Population\\1,000 records};
+					\node[box, below=0.6cm of all] (sample) {Sample\\100 records};
+					\draw[arr] (all) -- node[right]{\scriptsize Select} (sample);
+				\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item A dataset contains 2,400 records.
+					\item A sample of 240 records is selected.
+					\item Calculate the sampling fraction as a percentage.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Dimensionality Reduction}
+		\small
+		
+		\textbf{Definition:}
+		Dimensionality reduction reduces the number of variables
+		while attempting to preserve useful information.
+		
+		\begin{block}{Example}
+			A dataset has 20 input features.
+			A dimensionality-reduction method represents the data using
+			5 new dimensions.
+			
+			\[
+			20\text{ dimensions}\longrightarrow5\text{ dimensions}
+			\]
+		\end{block}
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={draw,rounded corners,align=center,
+						minimum width=2.2cm,minimum height=0.8cm},
+					arr/.style={->,thick,>=Stealth}
+					]
+					\node[box] (high) {20 Features};
+					\node[box, below=0.6cm of high] (low) {5 Reduced Dimensions};
+					\draw[arr] (high) -- node[right]{\scriptsize Reduce} (low);
+				\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item A dataset contains 50 features.
+					\item After reduction, it contains 8 dimensions.
+					\item How many dimensions were removed?
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Feature Subset Selection}
+		\textbf{Distinction}
+			Feature selection keeps selected original attributes; dimensionality reduction may create a new, lower-dimensional representation.
+	
+		
+		\small
+		
+		\textbf{Definition:}
+		Feature subset selection chooses a subset of the original
+		features that are useful for the mining task.
+		
+		\textbf{Example: Student Performance}
+			Original features:
+			\[
+			\{\text{Study Hours, Attendance, Age, Student ID, Marks}\}
+			\]
+			
+			Selected features:
+			\[
+			\{\text{Study Hours, Attendance, Marks}\}
+			\]
+	
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={draw,rounded corners,align=center,
+						minimum width=2.7cm},
+					arr/.style={->,thick,>=Stealth}
+					]
+					\node[box] (all) {Original Features\\5 features};
+					\node[box, below=0.6cm of all] (sel) {Selected Features\\3 features};
+					\draw[arr] (all) -- node[right]{\scriptsize Select} (sel);
+				\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item Original features: Age, ID, Attendance,
+					Study Hours, Marks, Phone Number.
+					\item Select three potentially useful features
+					for predicting student marks.
+					\item Briefly justify your selection.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Feature Creation}
+		\small
+		
+		\textbf{Definition:}
+		Feature creation constructs new features from existing
+		variables to represent useful information.
+		
+		\begin{block}{Example: Student Performance}
+			Existing features:
+			\[
+			\text{Assignment Marks}=40,\quad
+			\text{Exam Marks}=50
+			\]
+			
+			Create a new feature:
+			\[
+			\text{Total Marks}=40+50=90
+			\]
+		\end{block}
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={draw,rounded corners,align=center,
+						minimum width=2.5cm},
+					arr/.style={->,thick,>=Stealth}
+					]
+					\node[box] (a) {Assignment Marks};
+					\node[box, below=0.35cm of a] (e) {Exam Marks};
+					\node[box, below=0.65cm of e] (t) {Total Marks};
+					\draw[arr] (a) -- (t);
+					\draw[arr] (e) -- (t);
+				\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item A student scores 35 in assignments and 55 in exams.
+					\item Create a feature for total marks.
+					\item If the maximum total is 100, calculate the percentage.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Discretization and Binarization}
+		\small
+		
+		\textbf{Discretization:}
+		Converts a continuous variable into intervals or categories.
+		
+		\textbf{Binarization:}
+		Converts a variable into two possible values, commonly 0 and 1.
+		
+		\textbf{Example: Student Marks}
+			\centering
+			\begin{tabular}{cc}
+				\hline
+				\textbf{Marks} & \textbf{Category}\\
+				\hline
+				35 & Low\\
+				65 & Medium\\
+				85 & High\\
+				\hline
+			\end{tabular}
+			
+			\vspace{0.2cm}
+			Binarization using a threshold of 50:
+			\[
+			\text{Pass}=
+			\begin{cases}
+				1, & \text{Marks}\geq 50\\
+				0, & \text{Marks}<50
+			\end{cases}
+			\]
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\textbf{Diagram}
+				\centering
+			\begin{tikzpicture}[
+				box/.style={draw,rounded corners,align=center,font=\scriptsize,
+					minimum width=2.2cm},
+				arr/.style={->,thick,>=Stealth}
+				]
+				\node[box] (x) {Numeric Marks};
+				\node[box, below left=0.6cm and 0.05cm of x] (d) {Low / Medium / High};
+				\node[box, below right=0.6cm and 0.05cm of x] (b) {Pass / Fail\\0 / 1};
+				\draw[arr] (x) -- (d);
+				\draw[arr] (x) -- (b);
+			\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item Discretize marks using:
+					Low: below 50; Medium: 50--79; High: 80 or above.
+					\item Binarize the marks using 60 as the pass threshold.
+					\item Find the category and binary value for marks = 75.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	%================================================
+	\begin{frame}{Data Preprocessing: Variable Transformation}
+		\small
+		
+		\textbf{Definition:}
+		Variable transformation applies a mathematical function
+		to data values to change their scale or representation.
+		
+		\textbf{Example: Min-Max Normalization}
+			Transform a value to the range $[0,1]$:
+			
+			\[
+			x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}
+			\]
+			
+			Given:
+			\[
+			x=70,\quad x_{\min}=50,\quad x_{\max}=100
+			\]
+			
+			\[
+			x'=\frac{70-50}{100-50}=\boxed{0.4}
+			\]
+	
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[
+					box/.style={draw,rounded corners,align=center,
+						minimum width=2.6cm},
+					arr/.style={->,thick,>=Stealth}
+					]
+					\node[box] (orig) {Original Value\\70};
+					\node[box, below=0.6cm of orig] (norm) {Normalized Value\\0.4};
+					\draw[arr] (orig) -- node[right]{\scriptsize Transform} (norm);
+				\end{tikzpicture}
+			\end{column}
+			
+			\begin{column}{0.50\textwidth}
+				\textbf{Exercise}
+				\begin{itemize}
+					\item Use min-max normalization to transform
+					$x=30$.
+					\item Given $x_{\min}=10$ and $x_{\max}=50$.
+					\item Calculate the normalized value.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	%================================================
+	\begin{frame}{Exercise: Data Preprocessing Techniques}
+		\small
+		
+		\textbf{Match each task with the appropriate technique.}
+		
+		\begin{enumerate}
+			\item Combine hourly electricity readings into daily totals.
+			\item Select 200 records from a dataset of 2,000 records.
+			\item Reduce 30 variables to 6 dimensions.
+			\item Keep only relevant variables for predicting student marks.
+			\item Create a new feature: total marks from assignment and exam marks.
+			\item Convert numerical ages into child, adult, and senior categories.
+			\item Scale numerical values to the range $[0,1]$.
+		\end{enumerate}
+		
+		\vspace{0.3cm}
+		
+		\begin{block}{Techniques}
+			Aggregation \quad Sampling \quad Dimensionality Reduction
+			
+			Feature Subset Selection \quad Feature Creation
+			
+			Discretization \quad Variable Transformation
+		\end{block}
+		
+	\end{frame}
+	
+	
+	% ============================================================
+	% PART D -- SAMPLING
+	% ============================================================
+	\section*{Part D: Sampling}
+
+	\begin{frame}{Sampling of Data}
+		\begin{itemize}\small
+			\item \textbf{Sampling} is the main technique for \textbf{data selection} ---
+			used for both preliminary exploration and final analysis.
+			\item \textbf{Statisticians} sample because \emph{obtaining} the entire data
+			is too expensive or slow.
+			\item \textbf{Data miners} sample because \emph{processing} the entire data
+			is too expensive or slow.
+		\end{itemize}
+		\vspace{0.4em}
+		\begin{block}{Key principle}
+			\centering
+			A sample works almost as well as the full data set \textbf{if the sample is
+				representative} --- i.e., it has approximately the same property of interest
+			as the original data.
+		\end{block}
+	\end{frame}
+	
+	
+	
+	
+	\begin{frame}{Types of sampling}
+		\begin{itemize}\small
+			\item \textbf{Simple random sampling}: equal probability of selecting any
+			particular item.
+			\begin{itemize}
+				\item \emph{without replacement}: selected items are removed from the
+				population;
+				\item \emph{with replacement}: items stay --- the same object can be
+				picked more than once.
+			\end{itemize}
+			\item \textbf{Stratified sampling}: split the data into partitions
+			(``strata''), then draw random samples from each.
+		\end{itemize}
+		\vspace{0.4em}
+		\begin{block}{Numeric example -- stratified sampling}
+			\small Campus buildings: 60\% academic, 30\% residential, 10\% services.
+			For a representative sample of 20 buildings, take
+			$0.6\times20=\mathbf{12}$, $0.3\times20=\mathbf{6}$,
+			$0.1\times20=\mathbf{2}$ --- not simply 20 random picks.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{How large should a sample be?}
+		\begin{center}
+			\includegraphics[width=0.92\textwidth]{fig_sample_size.png}
+		\end{center}
+		\vspace{0.2em}
+		\begin{itemize}\small
+			\item The 8000, 2000 and 500-point samples show \textbf{the same structure}
+			--- for many tasks, 500 points already suffice.
+			\item Sample size must grow with \textbf{dimensionality} and \textbf{rarity}
+			of the pattern: ``what sample size gives at least one object from each of
+			10 rare groups?'' --- small samples miss small groups.
+		\end{itemize}
+	\end{frame}
+%	
+%	\begin{frame}{Challenge: reservoir sampling}
+%		\begin{block}{Problem}
+%			\small You read a \textbf{stream} of integers and want to sample
+%			\textbf{one} integer uniformly at random --- but you do \textbf{not} know
+%			the stream length $N$ in advance, and you may keep only a
+%			\textbf{constant} amount of memory. How do you sample?
+%		\end{block}
+%		\vspace{0.3em}
+%		\begin{itemize}\small
+%			\item Hint: the last integer should have probability $1/N$ of being selected.
+%			\item Standard interview question (Google, Microsoft, \dots) and a genuine
+%			data-mining challenge for streams (clicks, sensor feeds).
+%		\end{itemize}
+%		\vspace{0.2em}
+%		\begin{block}{Answer (idea)}
+%			\small Keep the $i$-th arriving item with probability $1/i$ --- then
+%			\emph{every} item has final probability exactly $1/N$. (Try to prove it
+%			by induction for $N=3$.)
+%		\end{block}
+%	\end{frame}
+	% ============================================================
+	% PART E -- WEEK 3 EXERCISES
+	% ============================================================
+	\section*{Part E: Week 3 Exercises (with Answers)}
+	
+	\begin{frame}{Exercise 1: attribute scales}
+		\small
+		\textbf{Classify each attribute of a campus energy dataset by scale}
+		(nominal / ordinal / interval / ratio):
+		\begin{enumerate}
+			\item Building code (B-107)
+			\item Efficiency grade (A--E)
+			\item Noon temperature ($^\circ$C)
+			\item Daily consumption (kWh)
+			\item Day of week (Mon--Sun)
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: \textbf{nominal} (label only) \quad
+			2: \textbf{ordinal} (ordered, unequal steps)\\
+			3: \textbf{interval} (no true zero; ratios meaningless) \quad
+			4: \textbf{ratio} (0 = none; ``twice'' is meaningful)\\
+			5: \textbf{ordinal at best} --- commonly treated as categorical; means of
+			day-numbers (Mon=1, Sun=7) are \textbf{not} meaningful.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 2: missing values}
+		\small
+		\textbf{Hourly kW readings:} \; 4.2, \; ?, \; 5.8, \; 6.0, \; ?, \; 5.0
+		\begin{enumerate}
+			\item Impute the missing values with the mean of the observed values.
+			\item A sensor fails only during peak hours (12:00--15:00), so missingness
+			is systematic. Why is mean imputation dangerous here?
+			\item Give one alternative fix.
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: observed mean $= \frac{4.2+5.8+6.0+5.0}{4} = 5.25 \Rightarrow$
+			impute 5.25 twice.\\
+			2: peaks are systematically removed $\Rightarrow$ imputed (average) values
+			\underline{understate} peak load $\Rightarrow$ biased forecasts.\\
+			3: e.g.\ impute from the \emph{same hour} of comparable days
+			(time-aware imputation), or model the sensor, or flag and analyze
+			missingness itself.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 3: diagnose the quality problem}
+		\small
+		\textbf{Name the problem and suggest a fix:}
+		\begin{enumerate}
+			\item Temperature logged as 24.0; the reference sensor says 22.4.
+			\item 5\% of the cells in the meter table are empty.
+			\item The same meter reading appears twice with different spellings of
+			``Building A'' / ``building a''.
+			\item One table stores power in kW, another in W.
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: \textbf{accuracy} problem (error 1.6$^\circ$C) --- calibrate / use the
+			reference sensor.\\
+			2: \textbf{completeness} problem --- impute or investigate the gap cause.\\
+			3: \textbf{duplicate + inconsistency} --- canonical-name table, dedup on
+			(meter, timestamp).\\
+			4: \textbf{inconsistency (units)} --- standardize (e.g.\ all kW) before any
+			aggregation.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 4: sampling design}
+		\small
+		\textbf{A city has 3 district types:} residential (50\%), commercial (40\%),
+		industrial (10\%). You need a sample of 40 smart meters that reflects the city.
+		\begin{enumerate}
+			\item How many meters per district type (stratified sampling)?
+			\item Why is simple random sampling risky here?
+			\item You stream 1M readings but may store 10. Which sampling idea applies?
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: $0.5\times40=\mathbf{20}$, $0.4\times40=\mathbf{16}$,
+			$0.1\times40=\mathbf{4}$.\\
+			2: by chance, industrial meters (rare group) may be missed or
+			under-represented $\Rightarrow$ wrong conclusions for that group.\\
+			3: \textbf{reservoir sampling} --- keep item $i$ with probability
+			$10/i$ (keeps 10 items, each with final probability $10/10^6$).
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% READING / NEXT
+	% ============================================================
+
+	
+%	\begin{frame}{Integrated Week 3--4 takeaways}
+%		\begin{columns}[T]
+%			\begin{column}{0.48\textwidth}
+%				\textbf{Data types}
+%				\begin{itemize}\small
+%					\item numeric, categorical, set, sequence, graph
+%					\item scales: nominal / ordinal / interval / ratio
+%				\end{itemize}
+%				\textbf{Data quality}
+%				\begin{itemize}\small
+%					\item accuracy, completeness, consistency, timeliness
+%					\item noise $\neq$ outlier
+%				\end{itemize}
+%			\end{column}
+%			\begin{column}{0.48\textwidth}
+%				\textbf{Fixes}
+%				\begin{itemize}\small
+%					\item smoothing, imputation, standardization, dedup
+%				\end{itemize}
+%				\textbf{Sampling \& scale}
+%				\begin{itemize}\small
+%					\item representative samples; random / stratified; reservoir
+%					\item Bonferroni: chance patterns are common at scale
+%				\end{itemize}
+%			\end{column}
+%		\end{columns}
+%		\vspace{0.4em}
+%		\begin{block}{Most important idea}
+%			\centering
+%			\Large \textbf{Good mining starts with good data.}
+%		\end{block}
+%	\end{frame}
+%	
+	
+	
+	% ============================================================
+	% PART F -- THE PREPROCESSING PIPELINE
+	% ============================================================
+	\section*{Part F: The Preprocessing Pipeline}
+	
+	\begin{frame}{The preprocessing pipeline}
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.35cm and 0.35cm,
+				box/.style={rectangle, rounded corners=2pt, draw=Primary, very thick,
+					fill=Primary!10, minimum height=1.2cm, minimum width=2.05cm,
+					align=center, font=\scriptsize}]
+				\node[box] (raw) {\textbf{Raw data}\\ noisy, missing,\\ inconsistent};
+				\node[box, right=of raw] (clean) {\textbf{1. Cleaning}\\ impute, smooth,\\ deduplicate};
+				\node[box, right=of clean] (int) {\textbf{2. Integration}\\ merge multiple\\ sources};
+				\node[box, right=of int] (trans) {\textbf{3. Transformation}\\ normalize,\\ discretize};
+				\node[box, right=of trans] (red) {\textbf{4. Reduction}\\ PCA, feature\\ selection};
+				\node[box, right=of red, draw=Green, fill=Green!12] (mine) {\textbf{Mine!}\\ classify, cluster,\\ associate};
+				\draw[-{Stealth}, very thick, Primary] (raw) -- (clean);
+				\draw[-{Stealth}, very thick, Primary] (clean) -- (int);
+				\draw[-{Stealth}, very thick, Primary] (int) -- (trans);
+				\draw[-{Stealth}, very thick, Primary] (trans) -- (red);
+				\draw[-{Stealth}, very thick, Green] (red) -- (mine);
+			\end{tikzpicture}
+		\end{center}
+		\vspace{0.4em}
+		\begin{itemize}\small
+			\item Preprocessing is \textbf{iterative}, not a one-way street ---
+			after mining (or evaluating), we often loop back.
+			\item Typical effort split in practice: \textbf{60--80\% of a data
+				mining project is spent here}.
+		\end{itemize}
+	\end{frame}
+	
+	
+	
+	
+	% ============================================================
+	% BREAK (Week 4)
+	% ============================================================
+%	\begin{frame}
+%		\begin{center}
+%			{\Huge \textbf{BREAK}}\\[12pt]
+%			{\Large 10 minutes}\\[12pt]
+%			{\small When we return: Data transformation --- normalization,
+%				discretization, binarization}
+%		\end{center}
+%	\end{frame}
+%	
+	% ============================================================
+	% PART G -- DATA INTEGRATION
+	% ============================================================
+	\section*{Part G: Data Integration}
+	
+	\begin{frame}{What is data integration?}
+		\begin{block}{Definition}
+			\small \textbf{Data integration} combines data from multiple
+			sources (databases, data cubes, files) into one coherent store.
+		\end{block}
+		\vspace{0.2em}
+		\textbf{Example:} merge the utility's meter database, the billing
+		spreadsheet and the weather feed. Three classic problems:
+		\begin{enumerate}\small
+			\item \textbf{Schema integration}: the same concept under
+			different names --- \texttt{A.cust-id} vs \texttt{B.cust-\#}.
+			Resolve by integrating \emph{metadata}.
+			\item \textbf{Entity identification problem}: recognize that
+			different strings denote the \emph{same real-world entity} ---
+			``Bill Clinton'' = ``William Clinton''; ``Bldg A'' = ``building
+			a'' (recall Week 3 dedup!).
+			\item \textbf{Data value conflicts}: for the same entity, sources
+			disagree --- different representations or scales, e.g.\ metric
+			vs.\ British units, $^\circ$C vs.\ $^\circ$F, AED vs.\ USD.
+		\end{enumerate}
+	\end{frame}
+	
+	\begin{frame}{Handling redundancy in integration}
+		\begin{itemize}\small
+			\item \textbf{Redundant data} arise often when integrating: the
+			same attribute or object under different names, or one attribute
+			\emph{derivable} from another (annual revenue = sum of monthly
+			revenue).
+			\item Some redundancies can be detected by \textbf{correlation
+				analysis} (numeric attributes) and the \textbf{$\chi^2$ (chi-square)
+				test} (nominal attributes).
+		\end{itemize}
+		\vspace{0.2em}
+		\begin{block}{Worked mini-example (correlation)}
+			\small After merging weather + energy tables,
+			$\mathrm{corr}(\text{temp } ^\circ\mathrm{C},\, \text{temp }
+			^\circ\mathrm{F}) = 1.0$ --- perfectly redundant $\Rightarrow$ drop
+			one. But $\mathrm{corr}(\text{temp}, \text{kWh}) = 0.7$
+			$\Rightarrow$ \emph{informative} relationship --- keep both!
+		\end{block}
+		\vspace{0.2em}
+		\small \textbf{Careful integration} reduces redundancy and
+		inconsistencies \emph{before} mining --- improving both mining
+		\textbf{speed} and \textbf{quality}.
+	\end{frame}
+	
+	% ============================================================
+	% PART H -- DATA TRANSFORMATION
+	% ============================================================
+	\section*{Part H: Data Transformation}
+	
+	\begin{frame}{What is data transformation?}
+		\begin{block}{Definition}
+			\small \textbf{Data transformation} converts data into appropriate
+			forms (scales, codes, distributions) for the mining algorithm.
+		\end{block}
+		\vspace{0.2em}
+		\begin{itemize}\small
+			\item \textbf{Normalization / standardization}: re-scale numeric
+			attributes to a common range (min-max, z-score, decimal scaling).
+			\item \textbf{Discretization}: continuous $\rightarrow$ categorical
+			(bins); equal-width, equal-frequency, cluster-based.
+			\item \textbf{Binarization}: continuous or categorical
+			$\rightarrow$ 0/1 (thresholding).
+			\item \textbf{(Re)distribution transforms}: e.g.\ log transform for
+			heavy-skewed data such as energy or income.
+		\end{itemize}
+		\vspace{0.2em}
+		\small \textbf{Why care?} Distance-based methods (KNN, K-means, SVM)
+		are scale-sensitive: one attribute measured in kWh can dominate one
+		measured in $^\circ$C.
+	\end{frame}
+	
+	\begin{frame}{Min-max normalization -- worked example}
+		\begin{block}{Formula}
+			\small Map value $v$ from range $[\min, \max]$ to a new range
+			$[\min', \max']$ (commonly $[0,1]$):
+			\[
+			v' \;=\; \frac{v - \min}{\max - \min}\,(\max' - \min') + \min'
+			\]
+		\end{block}
+		\vspace{0.2em}
+		\textbf{Data (kW):} 4, 8, 6, 10, 7 \quad ($\min = 4$, $\max = 10$,
+		range $= 6$), map to $[0,1]$:
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lccccc@{}}
+				\toprule
+				$v$ & 4 & 8 & 6 & 10 & 7\\
+				\midrule
+				$v' = \frac{v-4}{6}$ & 0 & 0.667 & 0.333 & 1 & 0.5\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.2em}
+		\begin{itemize}\small
+			\item \textbf{Pro}: keeps the original shape; bounds output exactly
+			to $[0,1]$ (good for neural nets).
+			\item \textbf{Con}: a \emph{new} value can fall outside $[0,1]$
+			(e.g.\ a later reading of 11 gives $7/6 = 1.167$), and it is
+			\textbf{sensitive to outliers} (one extreme stretches the range).
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Z-score standardization -- worked example}
+		\begin{block}{Formula}
+			\small Subtract the mean, divide by the standard deviation ---
+			result: mean 0, std 1:
+			\[
+			v' \;=\; \frac{v - \mu}{\sigma}
+			\]
+		\end{block}
+		\vspace{0.2em}
+		\textbf{Data (kW):} 4, 8, 6, 10, 7 \quad $\mu = 7$, \; $\sigma =
+		\sqrt{\frac{(-3)^2+1^2+(-1)^2+3^2+0^2}{5}} = \sqrt{4} = 2$
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lccccc@{}}
+				\toprule
+				$v$ & 4 & 8 & 6 & 10 & 7\\
+				\midrule
+				$v' = \frac{v-7}{2}$ & $-1.5$ & $0.5$ & $-0.5$ & $1.5$ & $0$\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.1em}
+		\begin{itemize}\small
+			\item \textbf{Pro}: no fixed bounds (handles new extremes gracefully),
+			less distorted by outliers --- the \textbf{default choice} for
+			distance-based mining.
+			\item \textbf{Con}: output not confined to $[0,1]$.
+			\item \textbf{Decimal scaling} (variant): $v' = v / 10^{j}$, with
+			$j$ the smallest integer so that $\max|v'| < 1$; e.g.\ 456
+			$\rightarrow$ 0.456, 903 $\rightarrow$ 0.903.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Why normalize? One picture}
+		\begin{center}
+			\includegraphics[width=0.95\textwidth]{fig_normalization.png}
+		\end{center}
+		\vspace{0.1em}
+		\begin{itemize}\small
+			\item Raw: energy (200--720 kWh) vs.\ temperature (24--29
+			$^\circ$C) --- any distance is essentially ``just energy''.
+			\item After min-max: both attributes contribute equally to
+			distances, KNN / K-means / PCA behave sensibly.
+			\item \textbf{Careful:} normalization uses \emph{training-set}
+			statistics --- apply the \emph{same} $\min$, $\max$ (or $\mu$,
+			$\sigma$) to test data (no peeking at the test set!).
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Discretization: equal-width vs.\ equal-frequency}
+		\begin{block}{Definition}
+			\small \textbf{Discretization} converts a continuous attribute into
+			an ordinal categorical attribute (bins / intervals).
+		\end{block}
+		\vspace{0.2em}
+		\textbf{Worked example (noon temperatures, $k=3$ bins):} 24.0, 24.5,
+		25.0, 25.5, 26.0, 26.5, 27.0, 27.5, 28.0
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lll@{}}
+				\toprule
+				& \textbf{Equal-width} & \textbf{Equal-frequency}\\
+				\midrule
+				Idea & width $= \frac{\max-\min}{k} = \frac{28-24}{3} = 1.33$ & quantiles: split at ranks 3 and 6\\
+				Bins & [24, 25.33), [25.33, 26.67), [26.67, 28] & \{24.0, 24.5, 25.0\}, \{25.5, 26.0, 26.5\}, \{27.0, 27.5, 28.0\}\\
+				Note & same width, counts vary with skew & same count (3), widths adapt\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.1em}
+		\small \textbf{How to choose?} skewed data $\rightarrow$ equal-frequency
+		(quantiles); evenly spread data $\rightarrow$ equal-width (simpler to
+		explain). Unsupervised = these two; supervised alternatives (e.g.\
+		binning by class purity) come later.
+	\end{frame}
+	
+	\begin{frame}{Discretization, visually}
+		\begin{center}
+			\includegraphics[width=0.95\textwidth]{fig_binning.png}
+		\end{center}
+		\vspace{0.1em}
+		\begin{itemize}\small
+			\item Same (skewed) data: \textbf{equal-width} leaves some bins
+			crowded and others nearly empty --- rare bins lose information.
+			\item \textbf{Equal-frequency} guarantees mass in every bin ---
+			better for skewed sensor / energy data.
+			\item Typical uses: rule induction, Naive Bayes with bins,
+			histograms, dashboards (``low / medium / high'' consumption).
+		\end{itemize}
+	\end{frame}
+	
+%	\begin{frame}{Discretization methods: a taxonomy}
+%		\small Discretization: divide the range of a continuous attribute into
+%		intervals; interval labels replace actual values. Two design axes:
+%		\begin{center}
+%			\small
+%			\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}
+%					>{\raggedright\arraybackslash}p{2.7cm}
+%					>{\raggedright\arraybackslash}p{2.1cm}
+%					>{\raggedright\arraybackslash}p{4.1cm}@{}}
+%				\toprule
+%				\textbf{Method} & \textbf{Supervised?} & \textbf{Direction} & \textbf{Idea}\\
+%				\midrule
+%				Binning & no (unsupervised) & top-down split & sort + partition\\
+%				Histogram analysis & no (unsupervised) & top-down split & equal-width / equal-depth buckets\\
+%				Clustering & no (unsupervised) & split \emph{or} merge & natural groups of values\\
+%				Decision-tree analysis & \textcolor{Accent}{\textbf{yes}} & top-down split & split where classes separate best\\
+%				$\chi^2$ (chi-square) analysis & no (unsupervised) & \textcolor{Accent}{bottom-up merge} & merge adjacent intervals with similar distributions\\
+%				\bottomrule
+%			\end{tabular}
+%		\end{center}
+%		\vspace{0.2em}
+%		\begin{itemize}\small
+%			\item All methods can be applied \textbf{recursively}, refining
+%			intervals further and further.
+%			\item Supervised methods (decision tree) produce bins that are
+%			\emph{pure} with respect to the class --- often better for
+%			\textbf{classification} (Week 5).
+%		\end{itemize}
+%	\end{frame}
+	
+	\begin{frame}{Binarization and other transforms}
+		\textbf{Binarization (thresholding):} map a value to 0/1.
+		\small
+		\[
+		v' = \begin{cases} 1 & v \ge t \\ 0 & v < t \end{cases}
+		\qquad \text{e.g.\ kWh} \ge 5 \Rightarrow \text{``peak''}=1
+		\]
+		\begin{itemize}\small
+			\item Needed for \textbf{asymmetric binary similarity} (Jaccard,
+			Part J) and for some market-basket representations.
+			\item \textbf{Log transform}: $\log(1+v)$ tames heavy right-skew
+			(e.g.\ household energy, city populations) --- distances stop being
+			dominated by a few giants.
+			\item \textbf{Feature construction}: build new attributes that make
+			patterns explicit, e.g.\ $\text{temp diff} = T_{\text{in}} -
+			T_{\text{out}}$; weekday/weekend flag; kWh per occupant.
+		\end{itemize}
+	\end{frame}
+	
+%	\begin{frame}{Concept hierarchy generation}
+%		\begin{block}{Definition}
+%			\small A \textbf{concept hierarchy} organizes attribute values
+%			hierarchically from specific to general --- e.g.\ numeric
+%			\emph{age} $\rightarrow$ \emph{youth, adult, senior}; or
+%			\emph{street} $\rightarrow$ \emph{city} $\rightarrow$
+%			\emph{province} $\rightarrow$ \emph{country}.
+%		\end{block}
+%		\vspace{0.2em}
+%		\begin{itemize}\small
+%			\item Formation: recursively replace \textbf{low-level concepts}
+%			(numeric values) by \textbf{higher-level concepts} (youth /
+%			adult / senior) --- discretization with meaning.
+%			\item Purpose in warehouses: supports \textbf{drill-down}
+%			(summer $\rightarrow$ July $\rightarrow$ days) and \textbf{roll-up}
+%			(hours $\rightarrow$ days $\rightarrow$ months) at multiple
+%			granularity.
+%			\item Hierarchies can be \textbf{specified explicitly} by domain
+%			experts / designers --- or \textbf{generated automatically} for
+%			both numeric (discretization) and nominal data.
+%		\end{itemize}
+%	\end{frame}
+%	
+%	\begin{frame}{Automatic concept hierarchy generation}
+%		\begin{itemize}\small
+%			\item Rule of thumb: \textbf{the attribute with the most distinct
+%				values sits at the lowest level} of the hierarchy.
+%		\end{itemize}
+%		\vspace{0.2em}
+%		\begin{center}
+%			\begin{tikzpicture}[
+%				every node/.style={font=\scriptsize, align=center},
+%				lvl/.style={rectangle, rounded corners=2pt, draw=Primary, very thick,
+%					fill=Primary!10, minimum height=0.85cm, minimum width=2.9cm}]
+%				\node[lvl] (country) {\textbf{country}\\ \textcolor{Accent}{15 distinct values}};
+%				\node[lvl, below=0.5cm of country] (province) {\textbf{province\_or\_state}\\ \textcolor{Accent}{365 distinct values}};
+%				\node[lvl, below=0.5cm of province] (city) {\textbf{city}\\ \textcolor{Accent}{3{,}567 distinct values}};
+%				\node[lvl, below=0.5cm of city] (street) {\textbf{street}\\ \textcolor{Accent}{674{,}339 distinct values}};
+%				\draw[-{Stealth}, very thick, Primary] (country) -- (province);
+%				\draw[-{Stealth}, very thick, Primary] (province) -- (city);
+%				\draw[-{Stealth}, very thick, Primary] (city) -- (street);
+%				\node[right=0.7cm of city, font=\scriptsize, Secondary, align=left]
+%				{fewest distinct\\ = highest level\\ (most general)};
+%			\end{tikzpicture}
+%		\end{center}
+%		\vspace{0.1em}
+%		\small \textbf{Exceptions}: date attributes (weekday, month, quarter,
+%		year) have a \emph{known} hierarchy --- use it, do not count distinct
+%		values.
+%	\end{frame}
+%	
+	% ============================================================
+	% PART I -- DATA REDUCTION
+	% ============================================================
+	\section*{Part I: Data Reduction}
+	
+	\begin{frame}{What is data reduction?}
+		\begin{block}{Definition}
+			\small \textbf{Data reduction} obtains a reduced representation of
+			the data that is much smaller in volume, yet yields (almost) the
+			same analytical results.
+		\end{block}
+		\vspace{0.2em}
+		\textbf{Why reduce?} storage + computation cost, the curse of
+		dimensionality (distances lose meaning in high dimensions), noise and
+		redundant attributes hurt models.\\[4pt]
+		\textbf{Four strategy families:}
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lll@{}}
+				\toprule
+				\textbf{Strategy} & \textbf{Reduces} & \textbf{Examples}\\
+				\midrule
+				Dimensionality reduction & \# attributes & PCA, wavelet transforms, feature subset selection\\
+				Numerosity reduction & \# objects & regression, log-linear, histograms, clustering, sampling\\
+				Aggregation (data cubes) & granularity & quarter-hours $\rightarrow$ days\\
+				Data compression & encoding & \textbf{lossless}: string/zip --- \textbf{lossy}: audio/video\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+	\end{frame}
+	
+	\begin{frame}{Dimensionality reduction: PCA}
+		\begin{block}{Definition}
+			\small \textbf{Principal Component Analysis (PCA)} finds a
+			projection that captures the largest amount of variation in the
+			data --- the \textbf{eigenvectors of the covariance matrix} define
+			the new (smaller) space; the data are projected onto them.
+		\end{block}
+		\vspace{0.1em}
+		\begin{center}
+			\includegraphics[width=0.70\textwidth]{fig_pca.png}
+		\end{center}
+		\vspace{0.1em}
+		\begin{itemize}\scriptsize
+			\item Smart-meter example: kW, kVA and current are strongly
+			correlated --- PC1 alone explains $>92\%$ of variance $\Rightarrow$
+			keep 1 component instead of 3 attributes.
+			\item PCA = \textbf{unsupervised}; components are linear
+			combinations --- less interpretable. \textbf{Standardize first!}
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Feature subset selection}
+		\begin{block}{Definition}
+			\small \textbf{Feature subset selection} keeps only the attributes
+			that are relevant and non-redundant for the task.
+		\end{block}
+		\vspace{0.1em}
+		\textbf{Worked example:} predict house energy consumption from 20
+		attributes $\rightarrow$
+		\begin{itemize}\small
+			\item \textbf{Relevant}: floor area, insulation grade, occupants,
+			AC setpoint, location $\rightarrow$ \textbf{keep} (5).
+			\item \textbf{Redundant}: temperature in $^\circ$C \emph{and}
+			$^\circ$F $\rightarrow$ keep one.
+			\item \textbf{Irrelevant}: owner name, meter serial
+			ID $\rightarrow$ drop.
+		\end{itemize}
+		\vspace{0.2em}
+		\textbf{Three approaches:}
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lll@{}}
+				\toprule
+				\textbf{Filter} & score features independently of the model & correlation, information gain\\
+				\textbf{Wrapper} & try subsets \emph{with} a model & forward/backward selection\\
+				\textbf{Embedded} & selection built into the model & decision-tree importance, LASSO\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+	\end{frame}
+	
+	\begin{frame}{Numerosity reduction: parametric vs.\ non-parametric}
+		\begin{block}{Definition}
+			\small \textbf{Numerosity reduction} replaces the data by a
+			smaller \emph{representation} while keeping (almost) the same
+			analytical results.
+		\end{block}
+		\vspace{0.1em}
+		\begin{columns}[T]
+			\begin{column}{0.52\textwidth}
+				\textbf{\textcolor{Primary}{Parametric}} --- assume a model,
+				store \emph{parameters} only (discard data, keep outliers!):
+				\begin{itemize}\small
+					\item \textbf{Linear regression}: $Y = wX + b$; fit $w, b$
+					by \emph{least squares}
+					\item \textbf{Multiple regression}:
+					$Y = b_0 + b_1 X_1 + b_2 X_2$
+					\item \textbf{Log-linear models}: approximate discrete
+					multidimensional probability distributions --- useful for
+					reduction \emph{and} smoothing
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.44\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.5]
+					\draw[->] (0,0) -- (7,0) node[right, font=\scriptsize] {$x$};
+					\draw[->] (0,0) -- (0,7) node[above, font=\scriptsize] {$y$};
+					\draw[Accent, very thick, domain=0:5.6] plot (\x,{\x+1});
+					\foreach \p in {(1,2.6),(2,3.4),(3,3.6),(3.9,5.5),(4.7,5.3),(5.4,6.7)}
+					\filldraw[Primary] \p circle (5pt);
+					\draw[dashed, Secondary] (3.9,5.5) -- (3.9,4.9);
+					\node[font=\tiny, Secondary, right] at (4.0,5.2) {residual};
+				\end{tikzpicture}\\[2pt]
+				{\scriptsize store the \textcolor{Accent}{line} ($w, b$),
+					not the points}
+			\end{column}
+		\end{columns}
+		\vspace{0.1em}
+		\small \textbf{\textcolor{Green}{Non-parametric}} --- no model
+		assumption: \textbf{histograms}, \textbf{clustering}, \textbf{sampling}
+		(next slide). Many nonlinear functions transform into linear ones
+		(e.g.\ $\log Y = \log wX + b$).
+	\end{frame}
+	
+%	\begin{frame}{Aggregation and non-parametric numerosity reduction}
+%		\textbf{Aggregation (data cube):} combine values into coarser
+%		granularity.
+%		\begin{itemize}\small
+%			\item 96 quarter-hourly readings $\rightarrow$ 24 hourly values
+%			$\rightarrow$ 1 daily total: smaller, smoother (noise averaged
+%			out), trends clearer.
+%			\item \textcolor{Accent}{\textbf{Price paid:}} detail lost ---
+%			daily totals \emph{hide the peak hours} (recall Exercise 2 of
+%			Week 3: peaks matter for grid planning!).
+%		\end{itemize}
+%		\vspace{0.3em}
+%		\textbf{Non-parametric reduction} (no model assumed):
+%		\begin{itemize}\small
+%			\item \textbf{Histograms}: divide data into buckets, store only the
+%			average (or sum) per bucket --- equal-width or equal-depth
+%			(same partitioning rules as binning!).
+%			\item \textbf{Clustering}: partition by similarity, store only
+%			cluster \emph{representatives} (centroid, diameter) --- very
+%			effective if data is clustered, weak if data is ``smeared''
+%			(preview of Week 10).
+%			\item \textbf{Sampling}: Week 3 (random, stratified, reservoir).
+%			\item (Parametric alternative --- regression / log-linear ---
+%			previous slide.)
+%		\end{itemize}
+%	\end{frame}
+%	
+	% ============================================================
+	% PART J -- SIMILARITY OF DATA
+	% ============================================================
+	\section*{Part J: Similarity of Data}
+	
+	\begin{frame}{Similarity and dissimilarity: definitions}
+		\begin{block}{Definitions}
+			\small \textbf{Similarity} $s(x,y) \in [0,1]$: larger means more
+			similar; $s(x,x) = 1$; symmetric.\\[3pt]
+			\textbf{Dissimilarity (distance)} $d(x,y) \ge 0$: smaller means more
+			similar; $d(x,x)=0$; symmetric; triangle inequality for true
+			metrics.
+		\end{block}
+		\vspace{0.2em}
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lll@{}}
+				\toprule
+				\textbf{Data type} & \textbf{Typical measures} & \textbf{Used by}\\
+				\midrule
+				Numeric vectors & Euclidean, Manhattan, Minkowski, cosine & KNN, K-means\\
+				Binary vectors & SMC, Jaccard & purchase data, fraud flags\\
+				Sets / baskets & Jaccard, overlap & association analysis (Week 8)\\
+				Sequences, graphs & edit distance, (Week 10+) & bioinformatics, links\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.2em}
+		\small Choosing the measure is as important as choosing the algorithm
+		--- \textbf{same measure + different scale = wrong answer}.
+	\end{frame}
+	
+	\begin{frame}{Numeric data: the Minkowski family}
+		\begin{columns}[T]
+			\begin{column}{0.46\textwidth}
+				\begin{block}{Minkowski distance ($r$-norm)}
+					\small
+					\[
+					d(x,y) = \Big( \sum_{k=1}^{n} |x_k - y_k|^r
+					\Big)^{1/r}
+					\]
+					$r=1$: \textbf{Manhattan} (city-block)\\
+					$r=2$: \textbf{Euclidean} (straight line)\\
+					$r \to \infty$: \textbf{supremum} $= \max_k |x_k - y_k|$
+				\end{block}
+				\small\textbf{Example:} $P=(1,1)$, $Q=(4,4)$\\
+				Manhattan $= 3+3 = \mathbf{6}$\\
+				Euclidean $= \sqrt{9+9} = \mathbf{4.24}$\\
+				Supremum $= \max(3,3) = \mathbf{3}$
+			\end{column}
+			\begin{column}{0.50\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.78]
+					\draw[very thin, Secondary!35] (0,0) grid (5,5);
+					\draw[->] (0,0) -- (5.3,0) node[right, font=\scriptsize] {$x_1$};
+					\draw[->] (0,0) -- (0,5.3) node[above, font=\scriptsize] {$x_2$};
+					\fill[Accent] (1,1) circle (3.5pt);
+					\node[font=\scriptsize, below left] at (0.95,0.95) {$P$};
+					\fill[Accent] (4,4) circle (3.5pt);
+					\node[font=\scriptsize, above right] at (4.05,4.05) {$Q$};
+					\draw[Accent, very thick] (1,1) -- (4,4);
+					\draw[Primary, very thick] (1,1) -- (4,1) -- (4,4);
+					\node[font=\scriptsize, Accent, rotate=45] at (1.9,2.95) {Euclidean};
+					\node[font=\scriptsize, Primary] at (2.5,1.3) {Manhattan};
+				\end{tikzpicture}\\[2pt]
+				{\scriptsize \textcolor{Accent}{red straight} = Euclidean;
+					\textcolor{Primary}{blue staircase} = Manhattan}
+			\end{column}
+		\end{columns}
+		\vspace{0.1em}
+		\small \textbf{Golden rule:} standardize attributes first ($z$-score) if
+		scales differ --- otherwise the largest-scale attribute decides the
+		distance.
+	\end{frame}
+	
+%	\begin{frame}{Binary data: SMC vs.\ Jaccard}
+%		\textbf{For binary vectors, count the matches:} M11, M10, M01, M00
+%		(joint counts of 1s and 0s).
+%		\[
+%		\text{SMC} = \frac{\text{M11} + \text{M00}}{\text{M11} +
+%			\text{M10} + \text{M01} + \text{M00}}
+%		\qquad
+%		\text{Jaccard} = \frac{\text{M11}}{\text{M11} + \text{M10} + \text{M01}}
+%		\]
+%		\textbf{Worked example (10 product categories, 1 = bought):}\\
+%		$x = (1,0,0,0,0,0,0,0,0,0)$ \quad $y = (0,0,0,0,0,0,1,0,0,1)$ \quad
+%		$\Rightarrow$ M11$=0$, M10$=1$, M01$=2$, M00$=7$
+%		\begin{itemize}\small
+%			\item $\text{SMC} = (0+7)/10 = \mathbf{0.7}$ --- ``70\% similar''
+%			(!), because \emph{shared zeros} count.
+%			\item $\text{Jaccard} = 0/(0+1+2) = \mathbf{0}$ --- no common
+%			purchase at all.
+%		\end{itemize}
+%		\vspace{0.2em}
+%		\begin{block}{When to use which}
+%			\small \textbf{Symmetric} attributes (gender: M/F equally
+%			informative) $\rightarrow$ SMC. \quad \textbf{Asymmetric} attributes
+%			(buying vs.\ not buying: shared 1s are informative, shared 0s are
+%			not) $\rightarrow$ \textbf{Jaccard} --- the default in market-basket
+%			analysis.
+%		\end{block}
+%	\end{frame}
+%	
+%	\begin{frame}{Similarity for Mixed-Type Data}
+%		\small
+%		Real datasets often combine numeric, nominal, ordinal, and binary attributes.
+%		\begin{center}
+%			\begin{tabular}{@{}lll@{}}
+%				\toprule
+%				\textbf{Attribute} & \textbf{Type} & \textbf{Possible treatment}\\
+%				\midrule
+%				Energy consumption & Numeric & Scale before distance calculations\\
+%				Building type & Nominal & Categorical matching / one-hot encoding\\
+%				Efficiency grade & Ordinal & Preserve meaningful order\\
+%				Solar installation & Binary & Jaccard for asymmetric presence/absence\\
+%				\bottomrule
+%			\end{tabular}
+%		\end{center}
+%		\begin{block}{Encoding caution}
+%			One-hot encode nominal categories. Use ordinal codes only when categories have a meaningful order; arbitrary integer codes can imply false distances.
+%		\end{block}
+%	\end{frame}
+	
+	\begin{frame}{Cosine similarity}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\begin{block}{Definition}
+					\small Ignores magnitude, measures the \textbf{angle}
+					between vectors --- ideal for sparse data (documents,
+					baskets):
+					\[
+					\cos\theta = \frac{\mathbf{x} \cdot \mathbf{y}}
+					{\|\mathbf{x}\| \, \|\mathbf{y}\|}
+					\]
+					$\cos\theta = 1$: same direction \quad $0$: orthogonal
+					\quad $-1$: opposite. For nonnegative binary vectors,
+					orthogonality means no shared active features. Cosine similarity
+					is undefined if either vector has zero norm.
+				\end{block}
+				\small\textbf{Worked example:}\\
+				$x = (1,1,0)$, $y = (1,0,1)$:\\
+				$\mathbf{x}\cdot\mathbf{y} = 1$; \; $\|\mathbf{x}\| = \sqrt{2}$,
+				$\|\mathbf{y}\| = \sqrt{2}$\\
+				$\cos\theta = \frac{1}{\sqrt{2}\sqrt{2}} = \frac{1}{2} =
+				\mathbf{0.5}$
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=1.35]
+					\draw[->, very thick, Primary] (0,0) -- (2.1,0.9)
+					node[right, font=\scriptsize] {$\mathbf{x}$};
+					\draw[->, very thick, Green] (0,0) -- (0.9,2.1)
+					node[above, font=\scriptsize] {$\mathbf{y}$};
+					\draw[Accent, thick] (0.6,0) arc (0:66:0.6);
+					\node[Accent, font=\scriptsize] at (0.85,0.28) {$\theta$};
+					\draw[thin, Secondary!50] (-0.4,0) -- (2.6,0);
+					\draw[thin, Secondary!50] (0,-0.4) -- (0,2.6);
+				\end{tikzpicture}\\[4pt]
+				{\scriptsize \textbf{Jaccard for sets:} baskets
+					$A=\{$bread, milk, diapers$\}$, $B=\{$bread, milk, beer$\}$:
+					$J = \frac{|A \cap B|}{|A \cup B|} = \frac{2}{4} = \mathbf{0.5}$}
+			\end{column}
+		\end{columns}
+		\vspace{0.1em}
+		\small \textbf{Correlation} ($r \in [-1,1]$) plays the same role for
+		\emph{trends}: two buildings with differently scaled but synchronized
+		loads have high correlation, high cosine, but large Euclidean distance.
+	\end{frame}
+	
+	% ============================================================
+	% PART K -- TOOLS
+	% ============================================================
+	\section*{Part K: Industry-Standard Tools}
+	
+	\begin{frame}{Tools of the trade (lab discussion)}
+		\begin{center}
+			\scriptsize
+			\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm}
+					>{\raggedright\arraybackslash}p{3.1cm}
+					>{\raggedright\arraybackslash}p{3.3cm}
+					>{\raggedright\arraybackslash}p{4.6cm}@{}}
+				\toprule
+				\textbf{Tool} & \textbf{Type} & \textbf{Best for} & \textbf{Notes}\\
+				\midrule
+				\textbf{RapidMiner} & visual ML platform & end-to-end pipelines (ETL $\rightarrow$ model) & drag-and-drop operators; commercial + free tier\\
+				\textbf{KNIME} & open-source analytics & modular workflows, teaching & nodes for cleaning, mining; Python/R/Weka integration\\
+				\textbf{Tableau} & visualization / BI & interactive dashboards & Tableau Prep for cleaning; visual exploration first\\
+				\textbf{Power BI} & Microsoft BI & corporate reporting & Power Query cleaning; AutoML; \textcolor{Accent}{Copilot} support\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.2em}
+		\begin{itemize}\small
+			\item \textbf{In lab} we code preprocessing in Python (pandas,
+			scikit-learn) --- the \emph{concepts} map 1-to-1 onto the GUI tools
+			(min-max scaler $\leftrightarrow$ ``Normalize'' operator).
+			\item \textbf{Lab 4 task:} perform the same normalization +
+			discretization + feature selection in Python \emph{and} one GUI tool
+			--- compare results and convenience.
+		\end{itemize}
+	\end{frame}
+	
+	% ============================================================
+	% PART L -- WEEK 4 EXERCISES
+	% ============================================================
+	\section*{Part L: Week 4 Exercises (with Answers)}
+	
+	\begin{frame}{Exercise 5: normalization}
+		\small
+		\textbf{Data (kWh):} 2, 4, 6, 8
+		\begin{enumerate}
+			\item Min-max normalize to $[0,1]$.
+			\item Standardize with z-score (population $\sigma$).
+			\item A new reading of 9 arrives. Which method maps it outside
+			$[0,1]$, and why?
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: range $=6$: \; 0, \; $\tfrac{2}{6}=0.333$, \;
+			$\tfrac{4}{6}=0.667$, \; 1.\\
+			2: $\mu = 5$, $\sigma = \sqrt{5} \approx 2.236$: \; $\tfrac{-3}{2.236}
+			= -1.34$, \; $-0.45$, \; $0.45$, \; $1.34$.\\
+			3: \textbf{min-max}: $(9-2)/6 = 1.167 > 1$ --- bounds come from the
+			\emph{old} min/max; z-score is unbounded by design ($9
+			\rightarrow +1.79$).
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 6: smoothing by binning}
+		\small
+		\textbf{Sorted data (kW):} 3, 7, 12, 14, 17, 22, 25, 29, 34.
+		Partition into \textbf{3 equal-frequency bins}; smooth by
+		\textbf{bin means} and by \textbf{bin boundaries}.
+		\begin{block}{Answer}
+			\small
+			Bins: \{3,7,12\}, \{14,17,22\}, \{25,29,34\}.\\
+			\textbf{Means} ($\bar{b}_1 = 22/3 \approx 7.3$,
+			$\bar{b}_2 = 53/3 \approx 17.7$, $\bar{b}_3 = 88/3 \approx 29.3$):
+			\; 7.3, 7.3, 7.3 \,|\, 17.7, 17.7, 17.7 \,|\, 29.3, 29.3, 29.3.\\
+			\textbf{Boundaries}: 7 $\rightarrow$ 3 ($|7-3|{<}|7-12|$),
+			17 $\rightarrow$ 14 ($|17-14|{<}|17-22|$), 29 $\rightarrow$ 25
+			($|29-25|{<}|29-34|$):\\
+			\; 3, 3, 12 \,|\, 14, 14, 22 \,|\, 25, 25, 34.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 7: discretization}
+		\small
+		\textbf{Daily consumption (kWh):} 120, 130, 150, 170, 180, 200, 220,
+		230, 250. Discretize into \textbf{3 equal-width bins}. Which bin has
+		the most values? Would equal-frequency give the same bins?
+		\begin{block}{Answer}
+			\small
+			Width $= (250-120)/3 \approx 43.3$: \;
+			B1 $[120, 163.3)$: 120, 130, 150 \;
+			B2 $[163.3, 206.7)$: 170, 180, 200 \;
+			B3 $[206.7, 250]$: 220, 230, 250.\\
+			Every bin has exactly 3 values (data are almost uniform here).
+			\textbf{Equal-frequency} (split at ranks 3 and 6) gives
+			\{120,130,150\}, \{170,180,200\}, \{220,230,250\} --- the
+			\emph{same} result, because counts are already balanced. The two
+			methods differ on \textbf{skewed} data (see figure).
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 8: distances and scaling}
+		\small
+		Smart-meter readings $x = (24^\circ\mathrm{C},\, 5.2\,\mathrm{kWh})$,
+		$y = (22^\circ\mathrm{C},\, 6.0\,\mathrm{kWh})$:
+		\begin{enumerate}
+			\item Manhattan and Euclidean distances?
+			\item The same meters now report energy in Wh (5200, 6000).
+			Recompute Manhattan. What went wrong?
+			\item Give the fix.
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: Manhattan $= |24-22| + |5.2-6.0| = 2.8$; \; Euclidean
+			$= \sqrt{2^2 + 0.8^2} = \sqrt{4.64} \approx 2.15$.\\
+			2: Manhattan $= 2 + 800 = \mathbf{802}$ --- the energy attribute
+			now dominates; the distance measures \emph{units}, not
+			\emph{similarity}.\\
+			3: \textbf{standardize / normalize attributes first} (z-score or
+			min-max) --- then both attributes contribute comparably.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 9: SMC, Jaccard, cosine}
+		\small
+		\textbf{(a)} Purchases over 10 categories:
+		$x = (1,1,0,0,0,0,0,0,0,0)$, $y = (1,0,0,0,0,0,0,0,0,1)$.
+		Compute SMC and Jaccard. Which is more sensible here?\\
+		\textbf{(b)} Compute the cosine similarity of $x = (0,1,1,1)$ and
+		$y = (1,0,1,1)$.
+		\begin{block}{Answer}
+			\small
+			(a) M11$=1$, M10$=1$, M01$=1$, M00$=7$: \; SMC $= 8/10 = 0.8$;
+			Jaccard $= 1/3 \approx 0.333$. \textbf{Jaccard} --- purchases are
+			asymmetric: shared \emph{zeros} (both did \emph{not} buy) carry no
+			information.\\
+			(b) $\mathbf{x}\cdot\mathbf{y} = 2$; $\|\mathbf{x}\| =
+			\|\mathbf{y}\| = \sqrt{3}$; \; $\cos\theta = 2/3 \approx
+			\mathbf{0.667}$.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exercise 10: integration and missing data}
+		\small
+		A utility merges its billing database $A$ with a CRM database $B$
+		(key attributes: \texttt{cust\_id} / \texttt{cust\_no} and
+		\texttt{revenue\_aed} / \texttt{revenue\_usd}):
+		\begin{enumerate}
+			\item \texttt{A.cust\_id} vs.\ \texttt{B.cust\_no}; and
+			``S.\ Kumar'' vs.\ ``Kumar, Sumant'': name the two integration
+			problems.
+			\item Revenue is stored in AED in $A$, USD in $B$. What is this
+			called and what is the fix?
+			\item After merging, income is missing for 30\% of customers.
+			Propose two \emph{smart} strategies (not ``ignore'' or ``fill
+			manually'').
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: \textbf{schema integration} (same concept, different names ---
+			resolve via metadata) and \textbf{entity identification} (same
+			real-world entity, different strings).\\
+			2: \textbf{data value conflict} (different scales/units) ---
+			convert to one currency before any aggregation.\\
+			3: e.g.\ \textbf{class-conditional mean} (mean income of the same
+			customer segment) and \textbf{most probable value} (predict income
+			with regression / decision tree). A global constant (``Unknown'')
+			is legal but may be ``learned'' as a pattern.
+		\end{block}
+	\end{frame}
+	
+	
+	% ============================================================
+	% LAB (WEEKS 3--4) -- DATA PREPROCESSING IN PRACTICE
+	% ============================================================
+	\section*{Lab (Weeks 3--4): Data Preprocessing in Practice}
+	
+	\begin{frame}{Lab: Objectives, Tools, and Datasets}
+		\begin{block}{Learning objectives (CLO1)}
+			{\footnotesize After completing this lab, you can:}
+			\begin{enumerate}\scriptsize\itemsep1pt
+				\item \textbf{load and inspect} real environmental and energy datasets;
+				\item \textbf{detect and treat} missing values, noise, and outliers;
+				\item \textbf{apply} min-max / z-score normalization and discretization;
+				\item \textbf{select relevant features} and remove redundant ones;
+				\item \textbf{compute} distance and similarity measures correctly;
+				\item \textbf{compare} Python results with an industry GUI tool.
+			\end{enumerate}
+		\end{block}
+		\vspace{0.1em}
+		{\footnotesize \textbf{Tools:} Python 3 (pandas, numpy, scikit-learn,
+		matplotlib) in Jupyter Notebook or Google Colab.}
+		\vspace{0.1em}
+		\begin{center}
+			\scriptsize
+			\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}
+				>{\raggedright\arraybackslash}p{5.4cm}
+				>{\raggedright\arraybackslash}p{5.7cm}@{}}
+				\toprule
+				\textbf{Dataset (UCI ML Repository)} & \textbf{Download link} & \textbf{Used for}\\
+				\midrule
+				Air Quality (ID 360)\newline 9{,}358 rows $\times$ 15 cols, hourly & \url{https://archive.ics.uci.edu/dataset/360/air+quality} & Tasks 1--3: missing values (tagged $-200$), noise, outliers\\
+				Appliances Energy (ID 374)\newline 19{,}735 rows $\times$ 28 cols, 10-min & \url{https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction} & Tasks 4--7: normalization, discretization, feature selection, similarity\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.1em}
+		{\scriptsize Both datasets are CC BY 4.0 licensed (download links verified). Load via
+			the CSV files or \texttt{ucimlrepo} (\texttt{fetch\_ucirepo(id=360)}).}
+	\end{frame}
+	
+	\begin{frame}{Lab Exercises I: Data Quality and Cleaning (Tasks 1--3)}
+		\small
+		\textbf{Dataset: Air Quality} (UCI ID 360) --- air-quality measurements from a
+		multi-sensor device; \textcolor{Accent}{missing values are tagged with $-200$}.
+		\vspace{0.2em}
+		
+		\textbf{Task 1 -- Inspect.} Load \texttt{AirQualityUCI.csv}; report shape, data
+		types, and summary statistics (\texttt{df.info()}, \texttt{df.describe()}).
+		Classify each attribute by its measurement scale
+		(nominal / ordinal / interval / ratio).
+		\vspace{0.2em}
+		
+		\textbf{Task 2 -- Missing values.}
+		\begin{itemize}\scriptsize
+			\item Replace every $-200$ with \texttt{NaN}; compute the \% of missing
+			values per column. Which column is (almost) empty?
+			\item Choose a treatment \emph{and justify it}: delete the column, delete
+			the rows, impute the global mean, or impute the \textbf{same-hour mean}
+			from other days. Which is most appropriate for hourly sensor data?
+		\end{itemize}
+		\vspace{0.2em}
+		
+		\textbf{Task 3 -- Noise and outliers.}
+		\begin{itemize}\scriptsize
+			\item Apply a \textbf{3-point moving average} to the CO concentration
+			column and plot before/after.
+			\item Detect outliers in Temperature with the \textbf{IQR rule}
+			($x < Q_1 - 1.5\,\text{IQR}$ or $x > Q_3 + 1.5\,\text{IQR}$). Keep,
+			cap, or remove? Justify your decision.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Lab Exercises II: Transformation and Reduction (Tasks 4--6)}
+		\small
+		\textbf{Dataset: Appliances Energy} (UCI ID 374) --- energy use of a
+		low-energy house with temperature/humidity sensors.
+		\vspace{0.2em}
+		
+		\textbf{Task 4 -- Normalization.} Apply \textbf{min-max} $[0,1]$ and
+		\textbf{z-score} standardization to \texttt{T1} (kitchen temperature) and
+		\texttt{Appliances} (energy, Wh). Verify: min/max $=$ 0/1 and mean $=$ 0,
+		std $=$ 1 respectively. Why do the two attributes need normalization before
+		any distance computation?
+		\vspace{0.2em}
+		
+		\textbf{Task 5 -- Discretization.} Convert \texttt{Appliances} into
+		\textbf{Low / Medium / High} using (a) equal-width and (b) equal-frequency
+		binning (3 bins each). Report the bin counts. Which method balances the
+		classes better, and why?
+		\vspace{0.2em}
+		
+		\textbf{Task 6 -- Feature selection.}
+		\begin{itemize}\scriptsize
+			\item Compute the correlation matrix of all 28 attributes against the
+			target \texttt{Appliances}.
+			\item The dataset deliberately contains two \textbf{random variables}
+			\texttt{rv1}, \texttt{rv2} --- what correlation do they show, and why
+			should they be dropped?
+			\item Identify \textbf{redundant} attributes (e.g., strongly correlated
+			room temperatures) and propose your final feature set with one
+			sentence of justification per drop.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Lab Exercises III: Similarity, Tools, and Deliverables}
+		\small
+		\textbf{Task 7 -- Similarity of data.} Using two full days from the
+		Appliances dataset (24-hour profiles):
+		\begin{itemize}\scriptsize
+			\item \textbf{Euclidean + Manhattan} distance between the two daily
+			energy profiles, computed (a) on raw values and (b) after z-score
+			standardization --- compare and comment.
+			\item \textbf{Jaccard}: sets of hours in which lights were ON
+			(\texttt{lights} $> 0$) for each day; report $J = |A \cap B|/|A \cup B|$.
+			\item \textbf{Cosine} similarity between the two daily 24-dim profiles.
+		\end{itemize}
+		\vspace{0.2em}
+		\textbf{Task 8 -- Industry comparison (bonus).} Repeat Task 4 or 5 in one
+		GUI tool (\textbf{RapidMiner / KNIME / Tableau / Power BI}); attach a
+		screenshot and compare results and convenience with Python.
+		\vspace{0.2em}
+		\begin{block}{Deliverables (submit on the course learning platform)}
+			\scriptsize
+			(1) Jupyter notebook with code and markdown justifications per task;\quad
+			(2) a one-page summary table: \emph{technique $\rightarrow$ before
+			$\rightarrow$ after $\rightarrow$ reason};\quad
+			(3) bonus screenshot (Task 8).
+		\end{block}
+		\vspace{0.2em}
+		\begin{block}{Industry enhancement (Netways)}
+			\small \textbf{Microsoft Copilot} assists in data transformation and
+			feature selection for improved model performance.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{What's Next?}
+		\begin{block}{Week 5}
+			\textbf{Classification Techniques:} basic concepts, decision trees,
+			overfitting, model selection, evaluation metrics, refinement.\\
+			Lab 5: construct a decision tree; classify renewable energy sources
+			and predict sustainability indicators.
+		\end{block}
+		\vspace{0.4em}
+		\begin{block}{Remember}
+			\centering
+			\Large \textbf{Similarity and distance come back next week:\\ the KNN classifier is ``nothing but'' a distance vote.}
+		\end{block}
+	\end{frame}
+	
+		\begin{frame}{Reading \& Resources}
+		\begin{block}{This week's reading}
+			Tan, P.-N., Steinbach, M., Karpatne, A., \& Kumar, V.\\
+			\textit{Introduction to Data Mining}, 2nd ed., Pearson, 2019.\\
+			\textbf{Chapter 2} (types of data, quality, sampling, Bonferroni;
+			preprocessing: cleaning, normalization, discretization, PCA;
+			similarity and distance measures)
+		\end{block}
+		\begin{itemize}\small
+			\item Course textbook: Shmueli et al., Chs.\ 2--3 (data exploration \&
+			preprocessing).
+			\item Reference: Kantardzic, \textit{Data Mining: Concepts, Models,
+				Methods and Algorithms}, 3rd ed., Wiley-IEEE, 2019.
+			\item Slides, lab sheets and datasets: \textbf{the course learning platform}.
+			
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad \\[4pt]
+				Next lecture: Week 5 -- Classification: Decision Trees}
+		\end{center}
+	\end{frame}
+	
+\end{document}

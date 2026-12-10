@@ -1,0 +1,2267 @@
+%=====================================================================
+%  CIT470/471 -- Fundamentals of Data Mining
+%  Lab Manual -- Fall 2026
+%  Professional edition with Question and Solution boxes
+%=====================================================================
+\documentclass[11pt,a4paper]{article}
+
+%---------------------------------------------------------------------
+% Page geometry and fonts
+%---------------------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2cm,right=2cm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+%---------------------------------------------------------------------
+% Core packages
+%---------------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+%---------------------------------------------------------------------
+% Section titles and headers
+%---------------------------------------------------------------------
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{CIT470/471 -- Fundamentals of Data Mining}}
+\fancyhead[R]{\small Lab Manual -- Fall 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}
+{\Large\bfseries\color{primary}}
+{\thesection}{0.6em}{}
+\titleformat{\subsection}
+{\large\bfseries\color{primary!80!black}}
+{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+{\normalsize\bfseries\color{primary!70!black}}
+{\thesubsubsection}{0.4em}{}
+
+%---------------------------------------------------------------------
+% Colors
+%---------------------------------------------------------------------
+\definecolor{primary}{RGB}{0,82,155}      % university blue
+\definecolor{secondary}{RGB}{0,131,108}   % teal green
+\definecolor{accent}{RGB}{190,45,45}      % warning red
+\definecolor{solgreen}{RGB}{0,120,80}     % solution green
+\definecolor{softgray}{RGB}{246,246,248}
+\definecolor{codebg}{RGB}{248,248,250}
+\definecolor{codekw}{RGB}{0,90,160}
+\definecolor{codestr}{RGB}{160,60,40}
+\definecolor{codecmt}{RGB}{110,110,110}
+
+%---------------------------------------------------------------------
+% tcolorbox for exercises, tasks and solutions
+%---------------------------------------------------------------------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{exercisebox}[1][]{
+	enhanced, breakable,
+	colback=primary!4, colframe=primary,
+	boxrule=0.6pt, arc=2mm,
+	left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\color{white},
+	coltitle=white, colbacktitle=primary,
+	title={#1}
+}
+
+\newtcolorbox{taskbox}[1][]{
+	enhanced, breakable,
+	colback=softgray, colframe=primary!60,
+	boxrule=0.4pt, arc=1.5mm,
+	left=8pt, right=8pt, top=5pt, bottom=5pt,
+	fonttitle=\bfseries\color{primary},
+	coltitle=primary, colbacktitle=primary!12,
+	title={#1}
+}
+
+\newtcolorbox{solutionbox}[1][]{
+	enhanced, breakable,
+	colback=solgreen!4, colframe=solgreen,
+	boxrule=0.6pt, arc=2mm,
+	left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\color{white},
+	coltitle=white, colbacktitle=solgreen,
+	title={#1}
+}
+
+\newtcolorbox{notebox}[1][]{
+	enhanced, breakable,
+	colback=accent!5, colframe=accent,
+	boxrule=0.5pt, arc=1.5mm,
+	left=8pt, right=8pt, top=5pt, bottom=5pt,
+	fonttitle=\bfseries\color{white},
+	coltitle=white, colbacktitle=accent,
+	title={#1}
+}
+
+%---------------------------------------------------------------------
+% Code listings
+%---------------------------------------------------------------------
+\usepackage{listings}
+\lstset{
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{codekw}\bfseries,
+	commentstyle=\color{codecmt}\itshape,
+	stringstyle=\color{codestr},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	numbersep=8pt,
+	frame=single,
+	rulecolor=\color{primary!40},
+	framesep=5pt,
+	breaklines=true,
+	showstringspaces=false,
+	backgroundcolor=\color{codebg},
+	captionpos=b,
+	xleftmargin=10pt,
+	language=Python
+}
+
+%---------------------------------------------------------------------
+% Hyperref setup
+%---------------------------------------------------------------------
+\hypersetup{
+	colorlinks=true,
+	linkcolor=primary,
+	urlcolor=primary!80!black,
+	citecolor=primary,
+	bookmarksnumbered=true
+}
+
+%---------------------------------------------------------------------
+% Title
+%---------------------------------------------------------------------
+\title{\vspace{-1.5cm}\textbf{\color{primary}CIT470/471 -- Fundamentals of Data Mining}\\[2pt]
+	\large Lab Manual -- Fall 2026}
+\author{Dr. Sumant Kumar}
+\date{}
+
+%=====================================================================
+\begin{document}
+	\maketitle
+	\thispagestyle{empty}
+	
+	\begin{center}
+		\vspace{-0.5cm}
+		\begin{tcolorbox}[width=0.9\textwidth, colback=primary!5, colframe=primary, arc=2mm]
+			\centering
+			\textbf{How to use this manual.} Each lab is organised into three
+			difficulty levels. Within every exercise you will find a
+			\textcolor{primary}{\textbf{Questions / Tasks}} box listing exactly what
+			to hand in, followed at the end of the lab by a
+			\textcolor{solgreen}{\textbf{Solution Session}} box that shows the
+			expected answers or model outputs.
+		\end{tcolorbox}
+	\end{center}
+	
+	\vspace{0.5cm}
+	\tableofcontents
+	\clearpage
+	
+	%=====================================================================
+	% LAB 1
+	%=====================================================================
+	\section{Lab 1 -- Data Mining for Sustainability}
+	
+	\noindent\textbf{Week:} 1 \quad\textbf{CLO:} 1 \quad\textbf{Duration:} 2 hours
+	\quad\textbf{Tools:} WEKA Explorer, Python (pandas, matplotlib)
+	
+	\subsection*{Learning outcomes}
+	By the end of the lab, students should be able to:
+	\begin{enumerate}[noitemsep]
+		\item install WEKA and the Python stack and load real datasets;
+		\item identify observations, attributes and target variables;
+		\item navigate the main WEKA Explorer functions;
+		\item describe basic distributions of energy and waste data;
+		\item formulate useful data-mining questions from real datasets.
+	\end{enumerate}
+	
+	\subsection*{Outline}
+	\begin{enumerate}[noitemsep]
+		\item Problem briefing: energy and waste management at a university
+		\item Instructor demo: WEKA Explorer tour + first Python cell
+		\item \textbf{Level 1:} install check, load data, record structure
+		\item \textbf{Level 2:} distributions, questions, energy indicator in Python
+		\item \textbf{Level 3:} top consumers, hourly profile, waste-dataset question
+		\item Submission check, discussion, exit question
+	\end{enumerate}
+	
+	\subsection*{Datasets}
+	\begin{itemize}
+		\item \textbf{Primary: UCI Appliances Energy Prediction.} 19{,}735 observations
+		and 28 features from a low-energy building.\\
+		\url{https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction}
+		\item \textbf{Waste context: World Bank What a Waste Global Database.}
+		Use the instructor's small CSV extract.\\
+		\url{https://datacatalog.worldbank.org/search/dataset/0039597/what-a-waste-global-database}
+	\end{itemize}
+	
+	\subsection*{Real-world problem}
+	A university wants to reduce electricity consumption and improve waste
+	management without reducing student services. Before building any
+	predictive model, the sustainability team must first understand the data.
+	The lab uses a curated extract of the UCI \emph{Appliances Energy
+		Prediction} dataset and a small extract of the World Bank waste database.
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 1 -- Easy Exercises}
+	
+	\begin{exercisebox}[Exercise 1.1 -- Install and explore WEKA]
+		Download and install WEKA from the official page:
+		\url{https://waikato.github.io/weka-site/}.
+		Open WEKA Explorer and identify the tabs: \textbf{Preprocess},
+		\textbf{Classify}, \textbf{Cluster}, \textbf{Associate},
+		\textbf{Select attributes}, \textbf{Visualize}.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Which WEKA and Java versions did you install?
+			\item List the six WEKA Explorer tabs and one sentence on what each does.
+			\item Which tab loads a CSV file?
+			\item Which tab shows summary statistics (min / max / mean)?
+			\item Which tab shows scatter plots?
+			\item Which tab is used for attribute selection?
+			\item Which tab is used for clustering?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 1.2 -- Load the energy dataset]
+		Load \texttt{energydata\_complete.csv} into WEKA
+		(\texttt{Open file} $\rightarrow$ Files of type: CSV) and record the
+		number of instances, number of attributes, attribute types, and the
+		minimum, maximum and mean of the main energy variable \texttt{Appliances}.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item How many instances does the dataset have?
+			\item How many attributes does the dataset have?
+			\item Which attributes are numeric, nominal, string or date?
+			\item What are the min, max and mean of \texttt{Appliances}?
+			\item What is the median of \texttt{Appliances}?
+			\item Is the distribution symmetric or right-skewed? Justify using mean and median.
+			\item Are there missing values shown by WEKA?
+			\item State which file or extract you used.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 1.3 -- First Python look]
+		Run the following snippet on the downloaded file:
+		\begin{lstlisting}
+			import pandas as pd
+			df = pd.read_csv("energydata_complete.csv")
+			print(df.head())
+			print(df.shape)
+			print(df.dtypes)
+			print(df.describe(numeric_only=True))
+			print(df.isna().sum())
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item What is the output of \texttt{df.shape}?
+			\item What are the data types of the columns?
+			\item Which statistics does \texttt{df.describe()} show?
+			\item Which columns contain missing values, and how many?
+			\item Which column is the likely target variable? Why?
+			\item Does \texttt{date} need to be converted to datetime? Why?
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 2 -- Applied analysis (medium)}
+	
+	\begin{exercisebox}[Exercise 1.4 -- Ask questions before selecting a technique]
+		Inspect WEKA \textbf{Visualize} plots of energy against temperature,
+		humidity, lights and time-of-day.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item When does energy use appear highest? Support with a plot.
+			\item Which variables might be useful predictors of \texttt{Appliances}?
+			\item Are there observations that look unusual? Which ones?
+			\item As a manager, what would you want to know from this data?
+			\item For each answer, name the columns and the plot used.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 1.5 -- Create a simple sustainability indicator]
+		Create a new column \texttt{energy\_level} with values \texttt{Low} and
+		\texttt{High} using the median of \texttt{Appliances} as the threshold.
+		Report the number and percentage of observations in each class.
+		\begin{lstlisting}
+			median_energy = df["Appliances"].median()
+			df["energy_level"] = df["Appliances"].apply(
+			lambda x: "High" if x >= median_energy else "Low")
+			print(df["energy_level"].value_counts())
+			print(df["Appliances"].describe())
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item What is the median of \texttt{Appliances}?
+			\item How many observations are \texttt{Low}? How many are \texttt{High}?
+			\item What percentage falls into each class?
+			\item Are the classes approximately balanced? Why?
+			\item Why can ties make the counts slightly unequal?
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 3 -- Challenge task (hard)}
+	
+	\begin{exercisebox}[Exercise 1.6 -- Energy summary and top consumers]
+		Write Python code to:
+		\begin{itemize}[noitemsep]
+			\item calculate mean, median, min and max of \texttt{Appliances};
+			\item calculate the percentage of observations above the median;
+			\item print the five observations with the highest consumption;
+			\item write one classification, one regression and one clustering question.
+		\end{itemize}
+		\begin{lstlisting}
+			print(df["Appliances"].agg(["mean","median","min","max"]))
+			med = df["Appliances"].median()
+			pct_high = (df["Appliances"] >= med).mean() * 100
+			print(f"At or above median: {pct_high:.1f}%")
+			top5 = df.nlargest(5, "Appliances")[
+			["date","Appliances","T1","RH_1","lights"]]
+			print(top5)
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Report the mean, median, min and max.
+			\item Report the percentage at or above the median.
+			\item Print the five highest-consumption rows.
+			\item Do those five rows share any conditions (time of day, temperature)?
+			\item Write one classification question.
+			\item Write one regression question.
+			\item Write one clustering question.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 1.7 -- Waste-management question]
+		Using the instructor's \texttt{waste\_countries.csv} extract (columns
+		include \texttt{country}, \texttt{income\_group},
+		\texttt{waste\_kg\_pc\_day}, \texttt{recycling\_percent}), state one
+		data-mining question about recycling rates that a university sustainability
+		office could ask.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item State one data-mining question about recycling rates.
+			\item Which columns are needed to answer it?
+			\item Is it a classification, regression, clustering or association task?
+			\item What decision could the university make from the answer?
+			\item State one limitation of the data.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{matplotlib visualization exercises}
+	Create the following figures with titles, axis labels and units.
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Scatter plot of \texttt{lights} versus \texttt{Appliances}.
+			\item Line plot of average appliance energy by hour of day.
+			\item Histogram of \texttt{Appliances} with the median marked.
+			\item Describe the hourly pattern.
+			\item Describe the relationship in the scatter plot.
+			\item Is the histogram symmetric, right-skewed or left-skewed?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{lstlisting}
+		import matplotlib.pyplot as plt
+		df["date"] = pd.to_datetime(df["date"])
+		df["hour"] = df["date"].dt.hour
+		
+		plt.figure(figsize=(7,4))
+		plt.scatter(df["lights"], df["Appliances"], alpha=0.35)
+		plt.xlabel("Lights energy (Wh)")
+		plt.ylabel("Appliance energy (Wh)")
+		plt.title("Lights versus appliance energy")
+		plt.show()
+		
+		hourly = df.groupby("hour")["Appliances"].mean()
+		plt.figure(figsize=(7,4))
+		plt.plot(hourly.index, hourly.values, marker="o")
+		plt.xlabel("Hour of day")
+		plt.ylabel("Mean appliance energy (Wh)")
+		plt.title("Average appliance energy by hour")
+		plt.xticks(range(0,24,2))
+		plt.show()
+		
+		plt.figure(figsize=(7,4))
+		plt.hist(df["Appliances"], bins=30)
+		plt.axvline(df["Appliances"].median(), color="red", label="median")
+		plt.xlabel("Appliance energy (Wh)")
+		plt.ylabel("Frequency")
+		plt.title("Distribution of appliance energy")
+		plt.legend()
+		plt.show()
+	\end{lstlisting}
+	
+	%---------------------------------------------------------------------
+	\subsection*{Submission checklist}
+	\begin{enumerate}[noitemsep]
+		\item\textbf{ }Outputs of Exercises 1.1--1.3 (WEKA screenshots and Python log).
+		\item Answers to the four Visualize questions (Exercise 1.4).
+		\item The \texttt{energy\_level} class counts (Exercise 1.5).
+		\item The three-question answers for Exercise 1.6.
+		\item The waste-management question and its required columns (Exercise 1.7).
+		\item The three matplotlib figures.
+	\end{enumerate}
+	
+	%=====================================================================
+	% SOLUTION SESSION FOR LAB 1
+	%=====================================================================
+	\clearpage
+	\section*{Solution Session -- Lab 1}
+	\addcontentsline{toc}{section}{Solution Session -- Lab 1}
+	
+	\begin{solutionbox}[Solution 1.1 -- WEKA tour]
+		Answers vary by installation. Expected:
+		\textbf{Preprocess} (load / clean), \textbf{Classify} (supervised
+		learning), \textbf{Cluster} (unsupervised), \textbf{Associate}
+		(association rules), \textbf{Select attributes} (feature selection),
+		\textbf{Visualize} (scatter matrices). CSV is loaded in
+		\textbf{Preprocess}; summary statistics also in \textbf{Preprocess};
+		scatter plots in \textbf{Visualize}; attribute selection in
+		\textbf{Select attributes}; clustering in \textbf{Cluster}.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 1.2 -- Energy dataset in WEKA]
+		With the full UCI file: \textbf{19{,}735 instances}, \textbf{28
+			attributes} (27 numeric plus the \texttt{date} field). Most attributes
+		are numeric; one is non-numeric. The distribution of \texttt{Appliances}
+		is right-skewed: mean $\approx 97$~Wh, median $\approx 60$~Wh. Values
+		from a different extract are acceptable if the extract is stated.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 1.3 -- First Python look]
+		\texttt{df.shape} $\to$ \texttt{(19735, 28)}. \texttt{date} is a string
+		and must be converted to datetime for time-based work.
+		\texttt{df.describe()} reports count, mean, std, min, quartiles and max
+		for numeric columns. The dataset is complete for most columns; check
+		\texttt{isna().sum()} on your own file. \texttt{Appliances} is the
+		target because the UCI description calls it appliance energy use.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 1.4 -- Visualization questions]
+		\begin{enumerate}[noitemsep]
+			\item Highest use is in the evening (typically 18:00--22:00) when
+			occupants are active.
+			\item Strong candidates: \texttt{T1}, \texttt{RH\_1},
+			\texttt{T\_out}, \texttt{lights}, hour of day.
+			\item Unusual observations: a handful of very high consumption rows
+			that combine cool outdoor temperature and evening hours.
+			\item A manager wants to know: when peaks occur, which zones drive
+			demand, and whether lighting predicts consumption.
+		\end{enumerate}
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 1.5 -- Energy indicator]
+		The median is the requested threshold. With the median split the classes
+		are approximately balanced (about 50\,\% each). Ties at the median can
+		push the counts slightly above or below half.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 1.6 -- Summary and top consumers]
+		\begin{enumerate}[noitemsep]
+			\item The distribution is strongly right-skewed: the median lies far
+			below the maximum, so a few 10-minute intervals carry very high
+			consumption.
+			\item The top five rows should be inspected for shared conditions,
+			usually evening hours and cool outdoor temperatures.
+			\item Question examples:
+			\emph{classification} -- ``Will the next interval be High or Low
+			demand?''; \emph{regression} -- ``How many Wh will the appliances
+			use next interval?''; \emph{clustering} -- ``Which intervals have
+			similar temperature/humidity/energy profiles?''
+		\end{enumerate}
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 1.7 -- Waste-management question]
+		Example question: ``Which income groups have the lowest recycling
+		rates, and how large is the gap to the highest group?'' Answering it
+		needs the columns \texttt{income\_group} and \texttt{recycling\_percent}.
+		A second valid question: ``Do countries with higher per-capita waste
+		generation recycle a smaller share?'' which needs
+		\texttt{waste\_kg\_pc\_day} and \texttt{recycling\_percent} and a scatter
+		plot. The key skill is mapping a management question onto named columns
+		\emph{before} any algorithm is chosen.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution -- Lab 1 matplotlib figures]
+		The hourly line plot peaks in the evening (bell-shaped daytime curve is
+		\emph{not} expected for a residence). The \texttt{lights} versus
+		\texttt{Appliances} scatter shows a weak-to-moderate positive
+		relationship with many zero-light observations. The \texttt{Appliances}
+		histogram is strongly right-skewed with a long right tail; the median
+		line sits well left of the mean.
+	\end{solutionbox}
+	
+	%=====================================================================
+	% LAB 2
+	%=====================================================================
+	\clearpage
+	\section{Lab 2 -- Data Representation: ARFF, CSV and Sustainable Data Formats}
+	
+	\noindent\textbf{Week:} 2 \quad\textbf{CLO:} 1 \quad\textbf{Duration:} 2 hours
+	\quad\textbf{Tools:} WEKA, text editor, Python (pandas, matplotlib)
+	
+	\subsection*{Learning outcomes}
+	\begin{enumerate}[noitemsep]
+		\item Understand how sustainability data is represented in CSV and ARFF.
+		\item Create an ARFF dataset, convert between formats in WEKA, inspect
+		attribute types, and explore real solar-energy, carbon-emissions
+		and recycling-rate datasets.
+	\end{enumerate}
+	
+	\subsection*{Outline}
+	\begin{enumerate}[noitemsep]
+		\item Briefing: why file formats and attribute types matter
+		\item Demo: ARFF header vs CSV in a text editor
+		\item \textbf{Level 1:} inspect and create ARFF; load in WEKA
+		\item \textbf{Level 2:} convert formats; solar dataset exploration
+		\item \textbf{Level 3:} CO$_2$ and recycling analysis in Python
+		\item Submission check, discussion, exit question
+	\end{enumerate}
+	
+	\subsection*{Datasets}
+	\begin{itemize}
+		\item \textbf{Solar: Kaggle Solar Power Generation Data.}
+		34 days of 15-minute inverter-level data for two plants.\\
+		\url{https://www.kaggle.com/datasets/anikannal/solar-power-generation-data}
+		\item \textbf{Carbon: Our World in Data CO$_2$ dataset.}\\
+		\url{https://github.com/owid/co2-data}
+		\item \textbf{Recycling: World Bank What a Waste.}
+		Use the instructor extract \texttt{waste\_countries.csv}.\\
+		\url{https://datacatalog.worldbank.org/search/dataset/0039597/what-a-waste-global-database}
+	\end{itemize}
+	
+	\subsection*{Problem}
+	A sustainability analyst receives data from different systems (solar
+	plants export CSV, carbon data arrives as a large open CSV, WEKA
+	projects use ARFF). Attributes must be represented correctly before
+	mining, otherwise category codes can be mistaken for numbers.
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 1 -- Practice}
+	
+	\begin{exercisebox}[Exercise 2.1 -- Inspect an ARFF file]
+		Open the following ARFF in a text editor and identify its structure,
+		then load it in WEKA.
+		\begin{lstlisting}[language={}]
+			@relation campus_energy_status
+			@attribute building {Admin,Library,Engineering,Residence}
+			@attribute occupancy numeric
+			@attribute temperature numeric
+			@attribute energy_kwh numeric
+			@attribute demand_class {Low,High}
+			
+			@data
+			Admin,80,27,32,Low
+			Library,180,26,55,High
+			Engineering,220,28,72,High
+			Residence,300,26,85,High
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item What is the relation name?
+			\item List every \texttt{@attribute} and its type.
+			\item Which attributes are numeric? Which are nominal?
+			\item Where does the \texttt{@data} section begin?
+			\item After loading in WEKA, do the attribute types match the header?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 2.2 -- Compare ARFF and CSV]
+		Save the same dataset as CSV (WEKA: \texttt{Save} in Preprocess, or by
+		hand) and open both files in a text editor.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item State two differences between ARFF and CSV.
+			\item Which format explicitly stores attribute types?
+			\item Why must \texttt{building} not be treated as a numeric measurement?
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 2 -- Applied analysis}
+	
+	\begin{exercisebox}[Exercise 2.3 -- Convert a real dataset between formats]
+		Load \textbf{Tetuan City power consumption.csv} from
+		\url{https://archive.ics.uci.edu/dataset/849/power+consumption+of+tetouan+city}
+		into WEKA as CSV, then save it as ARFF. Open the saved ARFF in a text
+		editor.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item How did WEKA represent the \texttt{DateTime} attribute?
+			\item Which variables are measurements? Which are targets?
+			\item Why is it risky to leave a full timestamp inside a
+			distance-based mining algorithm?
+			\item Which time-derived features would you create instead?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 2.4 -- Explore solar-generation structure in Python]
+		\begin{lstlisting}
+			import pandas as pd
+			gen = pd.read_csv("Plant_1_Generation.csv")
+			wx  = pd.read_csv("Plant_1_Weather_Sensor_Data.csv")
+			print(gen.head()); print(gen.shape); print(gen.dtypes)
+			gen["DATE_TIME"] = pd.to_datetime(gen["DATE_TIME"])
+			gen["hour"] = gen["DATE_TIME"].dt.hour
+			hourly_dc = gen.groupby("hour")["DC_POWER"].mean()
+			print(hourly_dc)
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Which columns are identifiers (e.g.\ \texttt{SOURCE\_KEY},
+			\texttt{PLANT\_ID})?
+			\item Which columns are measurements? Which are generation targets?
+			\item Report the mean DC power at 09:00, 12:00 and 15:00.
+			\item Explain the pattern you expect across the day.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 3 -- Challenge task}
+	
+	\begin{exercisebox}[Exercise 2.5 -- Carbon-emissions exploration]
+		Read the Our World in Data CO$_2$ CSV directly from the web, keep the
+		latest year, exclude aggregated regions (rows with missing
+		\texttt{iso\_code}) and find the ten largest national emitters.
+		\begin{lstlisting}
+			co2 = pd.read_csv(
+			"https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv")
+			latest = co2[co2["year"] == co2["year"].max()].copy()
+			latest = latest[latest["iso_code"].notna()]
+			top10 = latest.nlargest(10, "co2")[["country","co2"]]
+			print(top10)
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item What is the latest year in the live file?
+			\item Why must rows with missing \texttt{iso\_code} be removed?
+			\item List the top ten national emitters.
+			\item Produce a bar chart of the top ten.
+			\item State the download date.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 2.6 -- Recycling rates by income group]
+		Using \texttt{waste\_countries.csv}, compute the mean
+		\texttt{recycling\_percent} for each \texttt{income\_group} and produce
+		a bar chart.
+		\begin{lstlisting}
+			waste = pd.read_csv("waste_countries.csv")
+			group_means = waste.groupby("income_group")["recycling_percent"].mean()
+			print(group_means.sort_values(ascending=False))
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Which income group has the highest mean recycling rate?
+			\item Which has the lowest?
+			\item Produce a bar chart of group means.
+			\item State one limitation of comparing recycling percentages
+			across countries.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{matplotlib visualization exercises}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Line plot of mean DC power by hour of day (with axis labels).
+			\item Merge generation and weather files on \texttt{DATE\_TIME}.
+			\item Scatter plot of \texttt{IRRADIATION} versus \texttt{DC\_POWER}.
+			\item Describe the hourly DC power pattern.
+			\item Describe the relationship in the scatter plot.
+			\item What other factors explain spread in the scatter plot?
+			\item Why should you not claim causation outside the observed range?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{lstlisting}
+		plt.figure(figsize=(7,4))
+		plt.plot(hourly_dc.index, hourly_dc.values, marker="o")
+		plt.xlabel("Hour of day"); plt.ylabel("Mean DC power")
+		plt.title("Solar plant 1: mean DC power by hour"); plt.show()
+		
+		wx["DATE_TIME"] = pd.to_datetime(wx["DATE_TIME"])
+		merged = gen.merge(wx, on="DATE_TIME")
+		plt.figure(figsize=(7,4))
+		plt.scatter(merged["IRRADIATION"], merged["DC_POWER"], alpha=0.3)
+		plt.xlabel("Irradiation"); plt.ylabel("DC power")
+		plt.title("Irradiation versus DC power"); plt.show()
+	\end{lstlisting}
+	
+	%---------------------------------------------------------------------
+	\subsection*{Submission checklist}
+	\begin{enumerate}[noitemsep]
+		\item Relation name and attribute lists for Exercise 2.1.
+		\item CSV--ARFF conversion evidence for the Tetuan dataset.
+		\item Two differences between ARFF and CSV (Exercise 2.2).
+		\item Explanation for \texttt{building} / \texttt{SOURCE\_KEY}.
+		\item Three required matplotlib figures with dataset URLs.
+		\item One new record added to \texttt{campus\_energy\_status.arff}
+		with a manual Low/High prediction.
+	\end{enumerate}
+	
+	%=====================================================================
+	% SOLUTION SESSION FOR LAB 2
+	%=====================================================================
+	\clearpage
+	\section*{Solution Session -- Lab 2}
+	\addcontentsline{toc}{section}{Solution Session -- Lab 2}
+	
+	\begin{solutionbox}[Solution 2.1 -- ARFF inspection]
+		Relation: \texttt{campus\_energy\_status}. Numeric:
+		\texttt{occupancy}, \texttt{temperature}, \texttt{energy\_kwh}. Nominal:
+		\texttt{building}, \texttt{demand\_class}. The \texttt{@data} section
+		starts after the last \texttt{@attribute}. WEKA should show the same
+		attribute types as the header.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 2.2 -- ARFF vs CSV]
+		\begin{enumerate}[noitemsep]
+			\item ARFF stores attribute types and the relation name in a header;
+			CSV usually stores values only.
+			\item ARFF makes nominal versus numeric explicit; CSV leaves the
+			interpretation to the reader.
+			\item \texttt{building} is a category, not a quantity: arithmetic
+			such as ``Residence $>$ Library'' is meaningless.
+		\end{enumerate}
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 2.3 -- Format conversion]
+		\begin{enumerate}[noitemsep]
+			\item WEKA typically converts \texttt{DateTime} to a numeric attribute
+			(or treats it as a string). Check the saved ARFF header.
+			\item Measurements: \texttt{Temperature}, \texttt{Humidity},
+			\texttt{Wind Speed}, \texttt{General\_Diffuse\_Flows}.
+			Targets: the three \texttt{Zone ... Power Consumption} columns.
+			\item A raw timestamp encodes to a very large number, so a
+			distance-based algorithm would treat ``closeness in time'' as a
+			dominant feature and overshadow every other variable. The correct
+			practice is to derive features such as \texttt{hour} or
+			\texttt{day\_of\_week} first.
+		\end{enumerate}
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 2.4 -- Solar dataset structure]
+		Identifiers: \texttt{SOURCE\_KEY}, \texttt{PLANT\_ID}. Measurements:
+		\texttt{DC\_POWER}, \texttt{AC\_POWER}, \texttt{DAILY\_YIELD},
+		\texttt{TOTAL\_YIELD}, \texttt{AMBIENT\_TEMPERATURE},
+		\texttt{MODULE\_TEMPERATURE}, \texttt{IRRADIATION}. Target: the power
+		generation columns. Mean DC power should peak near midday because solar
+		irradiation drives production; \texttt{SOURCE\_KEY} must not be treated
+		as a numeric feature.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 2.5 -- CO$_2$ exploration]
+		Filtering with \texttt{iso\_code.notna()} removes world and continental
+		aggregates. The exact top-ten list depends on the latest year in the
+		live file; students must report their own output and download date.
+		Typical result: China, United States, India, Russia, Japan, Iran,
+		Germany, South Korea, Saudi Arabia, Indonesia.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 2.6 -- Recycling by income group]
+		High-income countries usually show the highest mean recycling rate,
+		followed by upper-middle, lower-middle and low-income groups.
+		A valid limitation: countries define and measure recycling differently
+		(collection versus final recycling), so percentages are not strictly
+		comparable.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution -- Lab 2 matplotlib figures]
+		The hourly DC power line is a bell-shaped daytime curve; night hours are
+		zero. The irradiation scatter shows a strong positive relationship with
+		some spread caused by module temperature and inverter efficiency. Do not
+		claim causation outside the observed range.
+	\end{solutionbox}
+	
+	%=====================================================================
+	% LAB 3
+	%=====================================================================
+	\clearpage
+	\section{Lab 3 -- Preprocessing Environmental Data: Cleaning Air, Weather and Water}
+	
+	\noindent\textbf{Week:} 3 \quad\textbf{CLO:} 1 \quad\textbf{Duration:} 2 hours
+	\quad\textbf{Tools:} WEKA filters, Python (pandas, matplotlib), Microsoft Copilot
+	
+	\subsection*{Learning outcomes}
+	Detect data-quality problems (missing values, noise, inconsistencies,
+	duplicates) and apply cleaning, transformation and reduction operations
+	to environmental measurements, comparing WEKA processing with a Python
+	workflow.
+	
+	\subsection*{Outline}
+	\begin{enumerate}[noitemsep]
+		\item Sample of polluted data: dirty sensors, dirty decisions
+		\item Demo: the \texttt{-200} trap in WEKA and pandas
+		\item \textbf{Level 1:} data-quality audit
+		\item \textbf{Level 2:} imputation and comparison of strategies
+		\item \textbf{Level 3:} outliers, water extension, Copilot
+		\item Submission check, discussion, exit question
+	\end{enumerate}
+	
+	\subsection*{Datasets}
+	\begin{itemize}
+		\item \textbf{UCI Air Quality.} 9{,}358 hourly observations; uses the
+		special missing-value code \texttt{-200}.\\
+		\url{https://archive.ics.uci.edu/dataset/387/air+quality}
+		\item \textbf{Kaggle Water Potability.} Missing values in \texttt{ph},
+		\texttt{Sulfate} and \texttt{Trihalomethanes}.\\
+		\url{https://www.kaggle.com/datasets/adityakadiwal/water-potability}
+	\end{itemize}
+	
+	\subsection*{Problem}
+	Environmental sensors may contain missing readings, inconsistent scales,
+	duplicate observations and extreme values. Prepare weather, air-quality
+	and water data before mining: a model trained on unprocessed sensor noise
+	produces unreliable sustainability decisions.
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 1 -- Guided warm-up (easy): data-quality audit}
+	
+	\begin{exercisebox}[Exercise 3.1 -- Audit in WEKA]
+		Load \textbf{AirQualityUCI.csv} into WEKA, inspect the number of missing
+		values per attribute, identify attributes with very different numeric
+		scales, and inspect extreme observations.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item How many missing values does each attribute have?
+			\item Did WEKA recognise the \texttt{-200} code as missing? Explain.
+			\item Which attributes have very different numeric scales?
+			\item Which observations look extreme?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 3.2 -- Audit in Python]
+		\begin{lstlisting}
+			import pandas as pd
+			df = pd.read_csv("AirQualityUCI.csv", sep=";", decimal=",")
+			df = df.replace(-200, pd.NA)
+			print(df.isna().sum())
+			df = df.drop_duplicates()
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Count the \texttt{-200} codes before replacement.
+			\item Replace \texttt{-200} with a missing marker.
+			\item Count missing values after replacement.
+			\item How many duplicate rows are present?
+			\item Explain why \texttt{-200} must not be treated as a real
+			temperature or pollution measurement.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 2 -- Applied analysis (medium): cleaning and imputation}
+	
+	\begin{exercisebox}[Exercise 3.3 -- Clean in WEKA]
+		Apply \texttt{ReplaceMissingValues} to the numeric attributes, remove
+		clearly irrelevant identifier columns, and check for duplicates.
+		Produce a before/after missing-value table.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Produce the before/after missing-value table.
+			\item State one caveat of mean imputation in WEKA.
+			\item Does removing duplicates remove systematic sensor gaps? Explain.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 3.4 -- Compare imputation strategies in Python]
+		\begin{lstlisting}
+			numeric_col = "T"
+			df[numeric_col] = pd.to_numeric(df[numeric_col], errors="coerce")
+			mean_version   = df[numeric_col].fillna(df[numeric_col].mean())
+			median_version = df[numeric_col].fillna(df[numeric_col].median())
+			print("Mean imputation:",   mean_version.mean(),   mean_version.std())
+			print("Median imputation:", median_version.mean(), median_version.std())
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Compare mean, median and standard deviation of both versions.
+			\item Which strategy is less sensitive to extreme values?
+			\item State which strategy you used and why.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 3 -- Challenge task}
+	
+	\begin{exercisebox}[Exercise 3.5 -- Detect potential outliers]
+		For \texttt{NO2(GT)} calculate Q1, Q3 and the IQR; flag values outside
+		$1.5 \times IQR$ limits and report the number of flagged observations.
+		\begin{lstlisting}
+			col = "NO2(GT)"
+			s = pd.to_numeric(df[col], errors="coerce")
+			q1, q3 = s.quantile([0.25, 0.75])
+			iqr = q3 - q1
+			low, high = q1 - 1.5*iqr, q3 + 1.5*iqr
+			outliers = s[(s < low) | (s > high)]
+			print("IQR limits:", low, high)
+			print("Flagged values:", len(outliers))
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Report Q1, Q3 and the IQR.
+			\item Report the lower and upper IQR limits.
+			\item How many values are flagged?
+			\item Should flagged values be deleted automatically? Explain.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 3.6 -- Water-usage extension]
+		Load \textbf{water\_potability.csv}, report missing values per column,
+		impute \texttt{ph} and \texttt{Sulfate} with the median, and state how
+		many rows would be lost by listwise deletion.
+		\begin{lstlisting}
+			water = pd.read_csv("water_potability.csv")
+			print(water.isna().sum())
+			rows_before = len(water)
+			water["ph"]     = water["ph"].fillna(water["ph"].median())
+			water["Sulfate"] = water["Sulfate"].fillna(water["Sulfate"].median())
+			print("Remaining NaN:", int(water.isna().sum().sum()))
+			complete = water.dropna()
+			lost = rows_before - len(complete)
+			print(f"Rows lost: {lost} ({lost/rows_before:.1%})")
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Report missing values per column.
+			\item How many rows are lost by listwise deletion?
+			\item What fraction of the dataset is that?
+			\item Why is median imputation preferred here?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{notebox}[Copilot prompt -- industry enhancement]
+		Use Microsoft Copilot only as an assistant. Ask it to load
+		\texttt{air\_quality.csv}, report missing values and duplicates, impute
+		numeric missing values with the median and save
+		\texttt{air\_quality\_clean.csv}. Run and verify the code yourself and
+		record the prompt, the output and one correction you made.
+	\end{notebox}
+	
+	%---------------------------------------------------------------------
+	\subsection{matplotlib visualization exercises}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Line plot of temperature over a selected continuous period.
+			\item Scatter plot of temperature versus relative humidity.
+			\item Box plot of a cleaned pollutant variable.
+			\item Histograms of one variable before and after imputation.
+			\item Describe the temporal pattern in temperature.
+			\item Describe any relationship between temperature and humidity.
+			\item Identify the median, spread and possible extreme values in the
+			box plot.
+			\item Compare the before/after histograms.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{lstlisting}
+		import matplotlib.pyplot as plt
+		plot_df = df.copy()
+		plot_df["DateTime"] = pd.to_datetime(
+		plot_df["Date"].astype(str) + " " + plot_df["Time"].astype(str),
+		dayfirst=True, errors="coerce")
+		plot_df["T"]  = pd.to_numeric(plot_df["T"],  errors="coerce")
+		plot_df["RH"] = pd.to_numeric(plot_df["RH"], errors="coerce")
+		
+		plt.figure(figsize=(8,4))
+		plt.plot(plot_df["DateTime"], plot_df["T"], linewidth=0.8)
+		plt.xlabel("Time"); plt.ylabel("Temperature (C)")
+		plt.title("Air temperature over time")
+		plt.xticks(rotation=45); plt.tight_layout(); plt.show()
+		
+		plt.figure(figsize=(7,4))
+		plt.scatter(plot_df["T"], plot_df["RH"], alpha=0.25)
+		plt.xlabel("Temperature (C)"); plt.ylabel("Relative humidity (%)")
+		plt.title("Temperature versus relative humidity"); plt.show()
+		
+		plt.figure(figsize=(5,4))
+		plt.boxplot(plot_df["NO2(GT)"].dropna())
+		plt.ylabel("NO2 concentration")
+		plt.title("NO2 distribution after cleaning"); plt.show()
+	\end{lstlisting}
+	
+	%---------------------------------------------------------------------
+	\subsection*{Submission checklist}
+	\begin{enumerate}[noitemsep]
+		\item Before/after missing-value table.
+		\item One attribute requiring transformation and the chosen strategy.
+		\item Number of IQR-flagged outliers for \texttt{NO2(GT)} and why
+		they should be investigated.
+		\item Comparison of WEKA and Python results.
+		\item Four required figures with interpretations.
+		\item Copilot prompt and one correction.
+	\end{enumerate}
+	
+	%=====================================================================
+	% SOLUTION SESSION FOR LAB 3
+	%=====================================================================
+	\clearpage
+	\section*{Solution Session -- Lab 3}
+	\addcontentsline{toc}{section}{Solution Session -- Lab 3}
+	
+	\begin{solutionbox}[Solution 3.1 -- WEKA audit]
+		WEKA shows ``?'' values only if the missing code is recognised;
+		otherwise \texttt{-200} readings are silently counted as real values
+		(the trap this lab teaches). With the code handled,
+		\texttt{NO2(GT)}, \texttt{NOx(GT)} and several sensor columns carry
+		hundreds to thousands of missing entries, while temperature and humidity
+		are nearly complete. Scales differ by two orders of magnitude
+		(e.g.\ \texttt{T} roughly 0--45 versus \texttt{PT08.S1(CO.)} in the
+		hundreds to thousands), which is why normalization appears in Lab 4.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 3.2 -- Python audit]
+		In the UCI Air Quality dataset \texttt{-200} is a missing-value code.
+		Replacing it with a missing marker prevents the invalid value from
+		distorting means, minima and distances. Duplicate rows must be checked
+		after replacement.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 3.3 -- WEKA cleaning]
+		The before/after table should list every attribute with its missing
+		count before the filter (all \texttt{-200} codes identified in
+		Exercise 3.2) and 0 afterwards. Caveats: \texttt{ReplaceMissingValues}
+		imputes the available-data mean, which drags the distribution towards
+		the mean of retained values; removing duplicate rows does not remove
+		systematic sensor gaps, so imputation remains necessary.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 3.4 -- Imputation comparison]
+		After \texttt{ReplaceMissingValues}, missing numeric values are replaced
+		by the attribute's available-data mean in the standard WEKA filter. If
+		Python uses the median while WEKA uses the mean, numerical results
+		differ. Both are legitimate strategies; students must state which one
+		was used. Median imputation is less sensitive to extreme values than
+		mean imputation.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 3.5 -- IQR outliers]
+		A sensor spike may be a fault, but it may also represent a genuine
+		pollution episode. IQR-based flags are candidate unusual observations,
+		not automatically erroneous measurements; investigate the context
+		before deleting.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 3.6 -- Water potability]
+		In the published Kaggle file (3{,}276 rows), \texttt{ph} has 491,
+		\texttt{Sulfate} 781 and \texttt{Trihalomethanes} 162 missing values.
+		Listwise deletion keeps 2{,}011 complete rows and discards 1{,}265
+		rows -- about 38.6\,\% of the dataset -- which is why median imputation
+		is preferred here; dropping almost four rows in ten would bias the
+		sample towards well-instrumented measurements.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution -- Lab 3 matplotlib figures]
+		The temperature line plot shows a seasonal warming pattern. The
+		temperature versus humidity scatter typically shows an inverse
+		relationship, stronger in cold periods. The \texttt{NO2(GT)} box plot
+		has a long upper whisker with several candidate extreme values above
+		the upper IQR limit; the median and IQR should be reported. Before/after
+		imputation histograms show the shape is preserved while the mean line
+		shifts toward the retained-data mean.
+	\end{solutionbox}
+	
+	%=====================================================================
+	% LAB 4
+	%=====================================================================
+	\clearpage
+	
+	
+	%=====================================================================
+	% LAB 4  --  Data Transformation and Feature Selection
+	%             From Clicks to Pipelines
+	%=====================================================================
+	\clearpage
+	\section{Lab 4 -- Data Transformation and Feature Selection: From Clicks to Pipelines}
+	
+	\noindent\textbf{Week:} 4 \quad\textbf{CLO:} 1 \quad\textbf{Duration:} 2 hours
+	\quad\textbf{Tools:} WEKA filters + Knowledge Flow, Python
+	(scikit-learn, matplotlib), Microsoft Copilot
+	
+	\subsection*{Learning outcomes}
+	\begin{enumerate}[noitemsep]
+		\item Apply normalization and discretization to sustainability
+		datasets in WEKA and Python.
+		\item Perform feature selection using information gain / mutual
+		information and interpret the ranking.
+		\item Build a reproducible data-preparation pipeline in WEKA
+		Knowledge Flow.
+		\item Compare laboratory tools with industry-standard platforms
+		(RapidMiner, KNIME, Tableau, Power BI, Python).
+		\item Justify a tool choice for a real sustainability scenario using
+		explicit selection criteria.
+	\end{enumerate}
+	
+	\subsection*{Outline}
+	\begin{enumerate}[noitemsep]
+		\item Briefing: same data, same recipe, every week
+		\item Demo: Normalize / Discretize / InfoGain in WEKA
+		\item \textbf{Level 1:} transformations in WEKA
+		\item \textbf{Level 2:} Python equivalents and feature selection
+		\item \textbf{Level 3:} Knowledge Flow pipeline + industry-tool
+		discussion and exercises
+		\item Submission check, discussion, exit question
+	\end{enumerate}
+	
+	\subsection*{Datasets}
+	\begin{itemize}
+		\item \textbf{Primary: UCI Energy Efficiency.} 768 building samples
+		with eight design features (\texttt{X1}--\texttt{X8}) and
+		heating/cooling load targets (\texttt{Y1}, \texttt{Y2}).\\
+		\url{https://archive.ics.uci.edu/dataset/242/energy+efficiency}
+		\item \textbf{Pipeline: UCI Individual Household Electric Power
+			Consumption.} Use the instructor-provided sample
+		\texttt{household\_power\_sample.csv}.\\
+		\url{https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption}
+	\end{itemize}
+	
+	\subsection*{Problem}
+	A university sustainability analyst wants the same preprocessing
+	sequence applied every time new energy data arrives. Manual clicking is
+	error-prone. This lab trains the three core transformations
+	(normalization, discretization, feature selection) and then assembles
+	them into a reproducible pipeline. The final part of the lab compares
+	the tools used in class with the platforms used in industry, so you can
+	choose the right tool for the right context.
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 1 -- Transformations in WEKA}
+	
+	\begin{exercisebox}[Exercise 4.1 -- Normalize]
+		Load \textbf{energy\_efficiency.csv} in WEKA and apply the
+		\texttt{Normalize} filter
+		(\texttt{Preprocess} $\rightarrow$ \texttt{Choose} $\rightarrow$
+		\texttt{filters} $\rightarrow$ \texttt{unsupervised} $\rightarrow$
+		\texttt{attribute}) to \texttt{X1}--\texttt{X8}.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Record the new minimum, maximum and mean of one attribute.
+			\item Explain why normalization matters before distance-based
+			clustering.
+			\item What happens if one variable has a much larger scale than the
+			others?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 4.2 -- Discretize]
+		Apply \texttt{Discretize} (unsupervised, 2 bins) to \texttt{Y1}.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item How many observations fall into each bin?
+			\item What information is lost when a continuous heating load
+			becomes a binary attribute?
+			\item Why can bin boundaries be arbitrary relative to the physics of
+			the building?
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 2 -- Applied analysis (medium): Python equivalents}
+	
+	\begin{exercisebox}[Exercise 4.3 -- Scaling methods compared]
+		\begin{lstlisting}
+			import pandas as pd
+			from sklearn.preprocessing import (MinMaxScaler, StandardScaler,
+			KBinsDiscretizer)
+			
+			df = pd.read_csv("energy_efficiency.csv")
+			X  = df[["X1","X2","X3","X4","X5","X6","X7","X8"]]
+			
+			minmax   = MinMaxScaler().fit_transform(X)
+			standard = StandardScaler().fit_transform(X)
+			print("Min-Max first row:\n", minmax[0])
+			print("Standard first row:\n", standard[0])
+			
+			kbins  = KBinsDiscretizer(n_bins=2, encode="ordinal",
+			strategy="quantile")
+			y1_bin = kbins.fit_transform(df[["Y1"]])
+			print("Bin counts:", pd.Series(y1_bin.ravel()).value_counts())
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Explain the difference between Min-Max and Standard scaling.
+			\item Report the bin counts after 2-bin quantile discretization.
+			\item How does this relate to a median split?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 4.4 -- Feature selection]
+		In WEKA, use \textbf{Select attributes} $\rightarrow$
+		\texttt{InfoGainAttributeEval} with \texttt{Ranker} (with the
+		discretized \texttt{Y1} as class), then rank the same features in
+		Python.
+		\begin{lstlisting}
+			from sklearn.feature_selection import mutual_info_classif
+			y  = (df["Y1"] >= df["Y1"].median()).astype(int)
+			mi = pd.Series(mutual_info_classif(X, y, random_state=42),
+			index=X.columns)
+			print(mi.sort_values(ascending=False))
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Record the WEKA attribute ranking.
+			\item Record the Python mutual-information ranking.
+			\item Compare the two rankings.
+			\item Which features rank highest?
+			\item Why can small order differences occur?
+			\item Does a high-ranking feature prove causation? Explain.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 3 -- Challenge task (hard): pipeline and industry tools}
+	
+	\begin{exercisebox}[Exercise 4.5 -- Reproducible pipeline in WEKA Knowledge Flow]
+		Construct the flow
+		\[
+		\text{CSV/ARFF Loader}
+		\rightarrow \text{Replace Missing Values}
+		\rightarrow \text{Normalize}
+		\rightarrow \text{Attribute Selection}
+		\rightarrow \text{Saver}
+		\]
+		using \textbf{household\_power\_sample.csv} or
+		\textbf{tetouan\_energy.arff}. Run it, reopen the output in Explorer,
+		and verify the transformations occurred.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Run the flow and reopen the output in Explorer.
+			\item Verify: missing values replaced, attributes normalized to
+			$[0,1]$, only selected attributes retained.
+			\item Add a \texttt{Discretize} component and explain what changes.
+			\item What happens if \texttt{Discretize} is placed before
+			\texttt{Normalize}?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 4.6 -- Reproduce the pipeline in Python]
+		\begin{lstlisting}
+			from sklearn.preprocessing import MinMaxScaler
+			
+			def prepare_power_data(path):
+			data = pd.read_csv(path)
+			cols = ["Global_active_power", "Global_intensity", "Voltage"]
+			X = data[cols].apply(pd.to_numeric, errors="coerce").dropna()
+			return X
+			
+			Xp = prepare_power_data("household_power_sample.csv")
+			X_scaled = MinMaxScaler().fit_transform(Xp)
+			print(X_scaled[:5])
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Print the first five normalized rows.
+			\item Compare them with the WEKA Knowledge Flow output.
+			\item Explain any differences.
+			\item State which columns were used and whether the workflow is
+			reproducible.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Discussion -- Industry-standard data-mining and analytics tools}
+	
+	The tools you have used so far (WEKA and Python) are
+	\emph{teaching platforms}: free, well-documented and designed to expose
+	every step of the pipeline. In industry, the same concepts are
+	delivered through platforms that add scale, collaboration, governance,
+	deployment and integration with existing systems. This discussion
+	prepares you to recognise where each tool fits and to justify a tool
+	choice the way a consultant or analyst would.
+	
+	\subsubsection*{Three families of tools}
+	
+	\begin{enumerate}[noitemsep]
+		\item \textbf{Visual pipeline platforms.}
+		\emph{KNIME Analytics Platform} and \emph{RapidMiner} let you
+		drag operators onto a canvas and connect them into
+		reproducible workflows. They combine data access, cleaning,
+		transformation, feature selection and machine learning in one
+		environment, with built-in versioning, scheduling and
+		deployment.
+		\item \textbf{Business-intelligence (BI) and visual-analytics tools.}
+		\emph{Tableau} and \emph{Microsoft Power BI} specialise in
+		interactive dashboards and reporting. They are strong on
+		visualisation, data blending and governance, but weaker than
+		pipeline platforms on modelling.
+		\item \textbf{Code-first environments.}
+		\emph{Python} (scikit-learn, pandas, PyCaret) and \emph{R}
+		offer the greatest flexibility and reproducibility through
+		notebooks and version control. They are the default in
+		research and in production ML, but require engineering
+		discipline to stay reproducible.
+	\end{enumerate}
+	
+	\subsubsection*{Tool overview}
+	
+	\begin{center}
+		\small
+		\begin{tabular}{@{}p{0.12\textwidth}p{0.15\textwidth}p{0.25\textwidth}p{0.22\textwidth}p{0.16\textwidth}@{}}
+			\toprule
+			\textbf{Tool} & \textbf{Category} & \textbf{Strengths} &
+			\textbf{Limits} & \textbf{Typical role}\\
+			\midrule
+			WEKA & Teaching / research & Full mining suite, transparent, free &
+			GUI-bound, weak governance, poor scalability &
+			Classroom, rapid prototyping\\
+			KNIME & Visual pipelines & Open source, node reproducibility, ETL + ML
+			+ reporting, KNIME Hub & Steeper learning curve, heavy GUI &
+			Analytics engineering, regulated pipelines\\
+			RapidMiner & Visual pipelines & Strong AutoML, enterprise deployment,
+			model management & Free tier is limited, licensing at scale &
+			Enterprise data-science teams\\
+			Tableau & BI / dashboards & Best-in-class interactivity, large visual
+			library, Tableau Public free & Limited preprocessing and modelling &
+			Management dashboards, exploratory BI\\
+			Power BI & BI / dashboards & Tight Microsoft stack integration, Power
+			Query, DAX, Purview governance & Modelling limited to R/Python
+			visuals, DAX learning curve & Corporate BI, KPI reporting\\
+			Python / R & Code-first & Maximum flexibility, open source, version
+			control, API deployment & Requires engineering discipline for
+			reproducibility & Research, production ML, custom analytics\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\subsubsection*{Criteria for choosing a tool}
+	
+	When justifying a tool choice, address at least five of the following:
+	
+	\begin{enumerate}[noitemsep]
+		\item \textbf{Preprocessing breadth} -- how many cleaning,
+		transformation and feature-engineering operations are built in?
+		\item \textbf{Pipeline reproducibility} -- can the same recipe be
+		re-run on new data with one click or one command?
+		\item \textbf{Visualisation} -- can the tool produce the interactive
+		dashboards your stakeholders expect?
+		\item \textbf{Deployment} -- can the trained model be pushed into
+		production (API, scheduled batch, embedded)?
+		\item \textbf{Governance and lineage} -- does the tool log who
+		changed what, and can it prove the pipeline was run on
+		approved data?
+		\item \textbf{Licensing and total cost of ownership} -- free,
+		per-seat, per-core, or cloud-metered?
+		\item \textbf{Integration} -- does it connect to your databases,
+		cloud storage, ticketing and identity systems?
+		\item \textbf{Learning curve and hiring} -- how quickly can a new
+		team member be productive?
+	\end{enumerate}
+	
+	\begin{notebox}[Why this matters for sustainability projects]
+		A university sustainability office rarely has a data-engineering team.
+		A dashboard that updates itself every month (Power BI or Tableau)
+		often delivers more value than a marginally more accurate model that
+		nobody can re-run. The correct tool is the one that matches the team,
+		the governance context and the decision cycle -- not the one with the
+		highest benchmark score.
+	\end{notebox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 3 (continued) -- Industry-tool exercises}
+	
+	\begin{exercisebox}[Exercise 4.7 -- Tool landscape and selection scenarios]
+		For each scenario below, select the most suitable tool or tool
+		combination from \{\,WEKA, KNIME, RapidMiner, Tableau, Power BI,
+		Python\,\} and justify your choice with at least three criteria from
+		the discussion above.
+		\begin{enumerate}[noitemsep]
+			\item A retail bank needs an auditable credit-scoring pipeline that
+			regulators can inspect end-to-end.
+			\item A university sustainability office needs monthly energy
+			dashboards for the estate committee, refreshed from a database.
+			\item A health-tech startup needs to ship a churn-prediction model
+			into its web application and retrain it weekly.
+			\item A research lab needs a reproducible analysis of a public
+			air-quality dataset for a peer-reviewed paper.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Fill in a 4-row table: scenario / chosen tool(s) / three
+			justifying criteria.
+			\item For each scenario, name one criterion you deliberately
+			\emph{did not} prioritise, and explain why.
+			\item For scenario (b), explain why a mining tool such as WEKA is a
+			poor fit even though it can read the data.
+			\item For scenario (d), explain how version control (Git)
+			complements the chosen tool.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 4.8 -- Hands-on: rebuild the Lab 4 pipeline in KNIME or RapidMiner (Community Edition)]
+		Install either \textbf{KNIME Analytics Platform}
+		(\url{https://www.knime.com/}) or \textbf{RapidMiner}
+		(\url{https://rapidminer.com/}). Using
+		\textbf{energy\_efficiency.csv}, rebuild the pipeline you built in
+		WEKA Knowledge Flow:
+		\[
+		\text{CSV Reader}
+		\rightarrow \text{Missing Value}
+		\rightarrow \text{Normalizer}
+		\rightarrow \text{Decision Tree}
+		\rightarrow \text{Scorer}
+		\rightarrow \text{Output}
+		\]
+		Save the workflow and export a screenshot.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Paste the workflow screenshot with every node labelled.
+			\item Report the accuracy shown by the Scorer node.
+			\item Compare with the WEKA J48 accuracy from Lab 5 (or Lab 4 if
+			already run).
+			\item Explain any difference (e.g.\ default imputation, default tree
+			depth).
+			\item Export the workflow file and state its size and format.
+			\item Reopen the saved workflow on a different machine (or after a
+			restart) and confirm it still runs. What does this tell you
+			about reproducibility?
+			\item Which single feature of this tool would you miss most if you
+			went back to WEKA? Why?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{notebox}[Time budget]
+		If the community-edition installation is slow, complete the workflow
+		in class and export the screenshot at home. Record the installation
+		time in your log -- this is itself a criterion in Exercise 4.10.
+	\end{notebox}
+	
+	\begin{exercisebox}[Exercise 4.9 -- Dashboard design in Tableau Public or Power BI Desktop]
+		Using \textbf{Tableau Public} (free,
+		\url{https://public.tableau.com/}) or \textbf{Power BI Desktop}
+		(free, \url{https://powerbi.microsoft.com/desktop/}), build a
+		one-page dashboard from \textbf{energy\_efficiency.csv} (or the
+		Appliances dataset from Lab 1) containing:
+		\begin{itemize}[noitemsep]
+			\item a KPI card showing average heating load (\texttt{Y1});
+			\item a line or bar chart of load by building category (or hour,
+			for the Appliances dataset);
+			\item one interactive filter (e.g.\ by \texttt{X1} range or hour of
+			day);
+			\item one highlighted visual that responds to the filter.
+		\end{itemize}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Paste a screenshot of the finished dashboard.
+			\item List every field used and its data type as Tableau / Power BI
+			interpreted it.
+			\item Did the tool misclassify any field (e.g.\ numeric treated as
+			category)? How did you fix it?
+			\item State one insight a manager could act on from your dashboard.
+			\item In two sentences, explain the difference between \emph{a
+				dashboard} and \emph{a data-mining model}.
+			\item If your dashboard must refresh automatically each month, what
+			additional setup is required in each tool?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 4.10 -- Reproducibility, governance and deployment audit]
+		Score each of the six tools (WEKA, KNIME, RapidMiner, Tableau, Power
+		BI, Python) from 1 (weak) to 5 (strong) on the following six criteria:
+		\begin{enumerate}[noitemsep]
+			\item preprocessing breadth;
+			\item pipeline reproducibility;
+			\item visualization;
+			\item deployment to production;
+			\item governance and lineage;
+			\item learning curve (5 = easiest).
+		\end{enumerate}
+		Then write a one-page recommendation memo for a fictional university
+		sustainability office that has one analyst, no engineering team, and a
+		compliance requirement to justify every decision it makes.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Paste the completed $6\times6$ score table.
+			\item Identify the top-scoring tool for each criterion.
+			\item Write the one-page memo: recommendation, three reasons, one
+			risk, one mitigation.
+			\item State one criterion that is \emph{not} in the list but should
+			be, and justify it.
+			\item Reflect: which of these six criteria are most relevant to your
+			final group project? Why?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{notebox}[Copilot prompt -- industry enhancement]
+		Ask Copilot: ``Produce a comparison memo recommending a data-mining
+		and dashboarding tool stack for a small university sustainability
+		office (one analyst, GDPR obligations, monthly reporting). Compare
+		KNIME, RapidMiner, Tableau, Power BI and Python on preprocessing,
+		reproducibility, visualization, deployment and cost. Justify one
+		recommendation in 200 words.'' Then shorten and correct the output.
+		Record the prompt, the corrected memo, and one factual error you found
+		in Copilot's output.
+	\end{notebox}
+	
+	%---------------------------------------------------------------------
+	\subsection{matplotlib visualization exercises}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Histograms of one feature before and after normalization
+			(shape is preserved, scale changes).
+			\item Bar chart of class counts after discretizing \texttt{Y1}.
+			\item Horizontal bar chart of the information-gain / MI ranking.
+			\item Does the histogram shape change or only the scale?
+			\item Is the class balance after discretization acceptable?
+			\item Which features are most useful? Why is this not causation?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{lstlisting}
+		import matplotlib.pyplot as plt
+		
+		fig, axes = plt.subplots(1, 2, figsize=(10,4))
+		axes[0].hist(df["X1"], bins=20)
+		axes[0].set_title("X1 before normalization")
+		axes[0].set_xlabel("Relative compactness")
+		axes[0].set_ylabel("Frequency")
+		axes[1].hist(minmax[:,0], bins=20)
+		axes[1].set_title("X1 after Min-Max normalization")
+		axes[1].set_xlabel("Scaled value"); axes[1].set_ylabel("Frequency")
+		plt.tight_layout(); plt.show()
+		
+		plt.figure(figsize=(6,4))
+		pd.Series(y1_bin.ravel()).value_counts().sort_index().plot(kind="bar")
+		plt.xlabel("Discretized Y1 bin"); plt.ylabel("Number of buildings")
+		plt.title("Class balance after discretization")
+		plt.tight_layout(); plt.show()
+		
+		plt.figure(figsize=(6,4))
+		mi.sort_values().plot(kind="barh")
+		plt.xlabel("Mutual information with Low/High heating load")
+		plt.title("Feature ranking for energy classification")
+		plt.tight_layout(); plt.show()
+	\end{lstlisting}
+	
+	%---------------------------------------------------------------------
+	\subsection*{Submission checklist}
+	\begin{enumerate}[noitemsep]
+		\item Normalization result and one sentence on why it matters.
+		\item Discretization bin counts and information-loss statement.
+		\item Min-Max and Standard first-row outputs with explanation.
+		\item WEKA and Python feature rankings with comparison.
+		\item Knowledge Flow pipeline screenshot and \texttt{Discretize}
+		discussion.
+		\item Scenario table and justifications (Exercise 4.7).
+		\item KNIME/RapidMiner workflow screenshot, accuracy and comparison
+		(Exercise 4.8).
+		\item Dashboard screenshot and one managerial insight (Exercise 4.9).
+		\item $6\times6$ tool score table and one-page recommendation memo
+		(Exercise 4.10).
+		\item Three required matplotlib figures with interpretations.
+		\item Copilot prompt and one correction.
+	\end{enumerate}
+	
+	%=====================================================================
+	% SOLUTION SESSION FOR LAB 4
+	%=====================================================================
+	\clearpage
+	\section*{Solution Session -- Lab 4}
+	\addcontentsline{toc}{section}{Solution Session -- Lab 4}
+	
+	\begin{solutionbox}[Solution 4.1 -- Normalize]
+		Normalization puts variables on comparable scales; otherwise a
+		large-scale variable dominates distance calculations. After
+		normalization the min is 0, the max is 1, and the mean is between 0
+		and 1, typically close to 0.5 for a roughly symmetric feature.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.2 -- Discretize]
+		Discretization converts a continuous load into two bins: all variation
+		inside a bin is lost, and bin boundaries can be arbitrary relative to
+		the physics of the building. The two bins are approximately balanced
+		when WEKA uses equal-frequency discretization.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.3 -- Scaling comparison]
+		Min-Max scaling maps each feature into $[0,1]$; Standard scaling
+		centres each feature at zero with unit standard deviation. A 2-bin
+		quantile discretization reproduces an (almost) median split of
+		\texttt{Y1}, matching the class used in Lab 5.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.4 -- Feature selection]
+		Both rankings estimate how much information each feature carries about
+		the class. Small order differences are expected because the estimators
+		differ. A feature useful for prediction is not automatically a causal
+		driver. In the energy-efficiency dataset \texttt{X1} (relative
+		compactness) and \texttt{X2} (surface area) usually rank highest.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.5 -- Knowledge Flow pipeline]
+		Verification: reopening the saved output shows (a) no missing values
+		(\texttt{ReplaceMissingValues}), (b) all selected numeric attributes
+		in $[0,1]$ (\texttt{Normalize}), and (c) only the attributes kept by
+		the attribute-selection evaluator. Adding \texttt{Discretize}
+		converts the chosen numeric attributes into nominal bins, so downstream
+		components receive nominal attributes: distance- and variance-based
+		steps now operate on bins, and the saved file's header declares the bin
+		labels. Order matters -- placing \texttt{Discretize} before
+		\texttt{Normalize} would attempt to normalize a nominal attribute and
+		fail.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.6 -- Python pipeline]
+		Both workflows should produce values on the chosen normalized scale.
+		Small differences can arise from different missing-value handling or
+		selected columns; the important point is that the same input columns
+		and transformation rule were used and the workflow is reproducible.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.7 -- Tool selection scenarios]
+		\begin{enumerate}[noitemsep]
+			\item \textbf{Bank credit scoring.} KNIME or RapidMiner (auditable
+			visual pipelines, versioning, model governance); Python for
+			the model itself if a bespoke algorithm is required.
+			Justifying criteria: governance and lineage, pipeline
+			reproducibility, integration.
+			\item \textbf{University sustainability dashboards.} Power BI or
+			Tableau. Justifying criteria: visualization, integration with
+			the university's data warehouse, learning curve for a single
+			analyst. A mining tool such as WEKA is a poor fit because it
+			has no native dashboard refresh, no scheduled publishing, and
+			no role-based sharing.
+			\item \textbf{Health-tech startup churn model.} Python
+			(scikit-learn) plus a cloud ML platform for retraining and
+			deployment. Justifying criteria: deployment, integration with
+			web stack, reproducibility via Git.
+			\item \textbf{Research lab reproducibility.} Python notebooks under
+			version control, or KNIME for a mixed team. Justifying
+			criteria: reproducibility, transparency, cost.
+		\end{enumerate}
+		A typical answer also states which criterion was \emph{not}
+		prioritised: for scenario (b), for example, \emph{modelling power} is
+		less important than dashboard refresh and access control.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.8 -- Rebuild the Lab 4 pipeline in KNIME or RapidMiner]
+		The workflow should contain the six nodes in order: CSV Reader,
+		Missing Value, Normalizer, Decision Tree Learner, Scorer, Output.
+		Accuracy on the energy-efficiency dataset is usually 88--95\,\%,
+		within a few points of WEKA J48. Differences arise from:
+		\begin{itemize}[noitemsep]
+			\item default missing-value handling (KNIME uses column mean by
+			default, same as WEKA's \texttt{ReplaceMissingValues});
+			\item default tree depth / minimum split (KNIME's Decision Tree
+			Learner uses a different stopping rule than J48's pruning);
+			\item default normalization range (KNIME Normalizer defaults to
+			$[0,1]$, matching WEKA's default).
+		\end{itemize}
+		Reopening the saved workflow file (a \texttt{.knwf} for KNIME, a
+		\texttt{.rmp} for RapidMiner) on another machine and re-running it
+		without changes demonstrates reproducibility: the workflow is a
+		portable recipe, not a sequence of clicks. Students typically miss
+		WEKA's side-by-side \textbf{Visualize} scatter matrix, which no
+		pipeline platform matches exactly.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.9 -- Dashboard design]
+		A valid dashboard shows one KPI (average \texttt{Y1}), one time or
+		category chart, one interactive filter, and one highlighted visual.
+		Common pitfalls:
+		\begin{itemize}[noitemsep]
+			\item numeric \texttt{X1}--\texttt{X8} sometimes read as text if the
+			CSV uses a locale-specific decimal separator;
+			\item category labels with no natural order get sorted
+			alphabetically;
+			\item filters that do not propagate to all visuals.
+		\end{itemize}
+		Managerial insight example: ``High compactness
+		(\texttt{X1} $> 0.75$) is associated with a 15\,\% lower average
+		heating load.'' The distinction between \emph{dashboard} and
+		\emph{model}: a dashboard \emph{describes} what is happening; a model
+		\emph{predicts} what will happen. Dashboards refresh on a schedule;
+		models must be retrained and monitored. Auto-refresh requires a
+		published data source (Tableau Server / Tableau Cloud, or a Power BI
+		gateway in a workspace).
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 4.10 -- Reproducibility, governance and deployment audit]
+		Indicative scoring (students' scores may vary by $\pm 1$ if justified):
+		
+		\begin{center}
+			\small
+			\begin{tabular}{@{}lcccccc@{}}
+				\toprule
+				\textbf{Criterion} & \textbf{WEKA} & \textbf{KNIME} &
+				\textbf{RapidMiner} & \textbf{Tableau} & \textbf{Power BI} &
+				\textbf{Python}\\
+				\midrule
+				Preprocessing breadth     & 3 & 5 & 5 & 2 & 3 & 5\\
+				Pipeline reproducibility  & 3 & 5 & 5 & 3 & 3 & 5\\
+				Visualization             & 2 & 4 & 4 & 5 & 5 & 4\\
+				Deployment to production  & 1 & 4 & 5 & 2 & 3 & 5\\
+				Governance and lineage    & 2 & 4 & 5 & 4 & 5 & 3\\
+				Learning curve (5 = easy) & 5 & 3 & 4 & 5 & 5 & 3\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		Top-scoring tools by criterion:
+		\begin{itemize}[noitemsep]
+			\item preprocessing: KNIME, RapidMiner, Python (tie);
+			\item reproducibility: KNIME, RapidMiner, Python (tie);
+			\item visualization: Tableau, Power BI (tie);
+			\item deployment: RapidMiner, Python (tie);
+			\item governance and lineage: RapidMiner, Power BI (tie);
+			\item learning curve: WEKA, Tableau, Power BI (tie).
+		\end{itemize}
+		Model memo: recommend \textbf{Power BI} for the dashboard layer and
+		\textbf{KNIME} (or a Python notebook under Git) for the analytical
+		layer. Three reasons: (1) the analyst already needs interactive
+		reporting; (2) KNIME's workflows are portable and auditable, which
+		satisfies the compliance requirement; (3) both have viable free tiers
+		or academic licensing. Risk: two-tool stacks add hand-off friction;
+		mitigation: publish a single cleaned dataset from KNIME and have
+		Power BI read from it. A commonly missing criterion is \emph{cost
+			scaling with team size}, which often dominates in public-sector
+		procurement.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution -- Lab 4 matplotlib figures]
+		The before/after histograms show that Min-Max normalization changes
+		the axis scale, not the distribution shape -- a common student
+		misconception. The discretization bar chart is approximately balanced
+		for equal-frequency bins. The MI chart should be read as predictive
+		usefulness for this class definition, not as evidence of causation.
+	\end{solutionbox}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	%=====================================================================
+	% LAB 5
+	%=====================================================================
+	\clearpage
+	\section{Lab 5 -- Classification with Decision Trees: WEKA and Python}
+	
+	\noindent\textbf{Week:} 5 \quad\textbf{CLO:} 2 \quad\textbf{Duration:} 2 hours
+	\quad\textbf{Tools:} WEKA (J48), Python (scikit-learn, pandas, matplotlib),
+	Microsoft Copilot
+	
+	\subsection*{Learning outcomes}
+	By the end of the lab, students should be able to:
+	\begin{enumerate}[noitemsep]
+		\item construct a decision-tree classifier in WEKA (J48) and in Python
+		(\texttt{DecisionTreeClassifier});
+		\item read a decision tree and classify a new record by tracing it
+		from root to leaf;
+		\item evaluate a classifier with a confusion matrix, accuracy,
+		precision, recall and F1-score;
+		\item diagnose overfitting through the train--test error gap and
+		control it with pre-pruning (\texttt{max\_depth});
+		\item obtain reliable performance estimates with stratified
+		cross-validation and compare models with ROC/AUC;
+		\item apply decision trees to classify a renewable-energy grid and to
+		predict a sustainability indicator.
+	\end{enumerate}
+	
+	\subsection*{Outline}
+	\begin{enumerate}[noitemsep]
+		\item Briefing: from cleaned data (Lab 4) to prediction
+		\item Demo: first J48 tree in WEKA + first sklearn tree in Python
+		\item \textbf{Level 1:} first decision tree in WEKA; reading the
+		confusion matrix
+		\item \textbf{Level 2:} Python decision tree, evaluation metrics,
+		tree interpretation
+		\item \textbf{Level 3:} overfitting and pruning, cross-validation,
+		ROC/AUC
+		\item Submission check, discussion, exit question
+	\end{enumerate}
+	
+	\subsection*{Datasets}
+	\begin{itemize}
+	\item \textbf{Primary: UCI Electrical Grid Stability Simulated Data.}
+	10{,}000 simulated readings of a 4-node smart grid with distributed
+	(renewable) producers; 12 features \texttt{tau1--tau4}, \texttt{p1--p4},
+	\texttt{g1--g4} and class \texttt{stabf}, with labels \texttt{stable}
+	or \texttt{unstable}.\\
+		\url{https://archive.ics.uci.edu/dataset/471/electrical+grid+stability+simulated+data}
+		\item \textbf{Sustainability indicator: UCI Energy Efficiency} (from
+		Lab 4). 768 buildings; features \texttt{X1}--\texttt{X8}; class =
+		\texttt{Y1} split at the median into \texttt{Low}/\texttt{High}
+		heating load.\\
+		\url{https://archive.ics.uci.edu/dataset/242/energy+efficiency}
+	\end{itemize}
+	
+	\subsection*{Real-world problem}
+	A campus microgrid mixes electricity from solar panels, a wind
+	partner and the public grid. The operations team must know
+	\emph{in advance} whether the current operating point
+	(reaction times, power flows, price elasticities) will keep the grid
+	\textbf{stable} or drive it \textbf{unstable}. In parallel, the
+	sustainability office wants to predict whether a planned building
+	design will have \textbf{High} heating load before construction.
+	Both are \emph{classification} problems -- and the decision tree is
+	the first model we reach for, because engineers can read it.
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 1 -- Guided warm-up (easy): first decision tree in WEKA}
+	
+	\begin{exercisebox}[Exercise 5.1 -- J48 and the confusion matrix in WEKA]
+		Download \textbf{Data\_for\_UCI\_named.csv} from the UCI page and load
+		it in WEKA. First remove the attribute \texttt{stab} (it computes the
+		class and would leak the answer: \texttt{stabf} is derived from it).
+		Then run: \textbf{Classify} $\rightarrow$ \texttt{Choose}
+		$\rightarrow$ \texttt{trees} $\rightarrow$ \texttt{J48}, keep the
+		default \textbf{10-fold cross-validation}, and set \texttt{stabf} as
+		the class attribute.
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item How many \texttt{stable} and \texttt{unstable} records are
+			there? Are the classes balanced?
+			\item Why must \texttt{stab} be removed before training?
+			\item Report the cross-validation accuracy of J48.
+			\item How many leaves and how many nodes does the tree have?
+			\item Copy the confusion matrix and label TP, TN, FP, FN.
+			\item Which attribute does the root of the tree test?
+			\item Accuracy is very high here. Which single metric would you
+			\emph{not} trust if the classes were 99:1 imbalanced?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 5.2 -- Trace a record through the tree]
+		Right-click the result list $\rightarrow$ \texttt{Visualize tree}.
+		Now classify this new operating point by hand:
+		\begin{center}
+			\small
+			\begin{tabular}{lcccc}
+				\toprule
+				\texttt{tau1} & \texttt{tau2} & \texttt{tau3} & \texttt{tau4} &
+				\texttt{p1}\\
+				\midrule
+				8.1 & 3.9 & 1.4 & 2.6 & 3.6\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		(further attributes: \texttt{p2} $=-1.2$, \texttt{p3} $=-1.5$,
+		\texttt{p4} $=-0.9$, \texttt{g1} $=0.35$, \texttt{g2} $=0.26$,
+		\texttt{g3} $=0.51$, \texttt{g4} $=0.72$).
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Write down the path from the root to the leaf
+			(attribute test $\rightarrow$ branch, for every level).
+			\item What class does the leaf predict?
+			\item Does a slow producer reaction time (\texttt{tau1} $=8.1$s)
+			push the grid towards stable or unstable? Use your tree as
+			evidence.
+			\item Verify your trace: save the record as a one-line CSV with
+			unknown class, and let WEKA (\texttt{Supplied test set}) or
+			Python \texttt{clf.predict} confirm it.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 2 -- Applied analysis (medium): Python tree and metrics}
+	
+	\begin{exercisebox}[Exercise 5.3 -- Predict a sustainability indicator]
+		Rebuild the Lab-4 Low/High heating-load class and train a decision
+		tree in Python:
+		\begin{lstlisting}
+			import pandas as pd
+			from sklearn.model_selection import train_test_split
+			from sklearn.tree import DecisionTreeClassifier
+			from sklearn.metrics import (confusion_matrix, accuracy_score,
+			precision_score, recall_score, f1_score)
+			
+			df = pd.read_csv("energy_efficiency.csv")
+			X = df[["X1","X2","X3","X4","X5","X6","X7","X8"]]
+			y = (df["Y1"] >= df["Y1"].median()).astype(int)  # 1 = High load
+			
+			Xtr, Xte, ytr, yte = train_test_split(
+			X, y, test_size=1/3, random_state=42, stratify=y)
+			clf = DecisionTreeClassifier(random_state=42).fit(Xtr, ytr)
+			pred = clf.predict(Xte)
+			
+			print(confusion_matrix(yte, pred))
+			for name, fn in [("accuracy", accuracy_score),
+			("precision", precision_score), ("recall", recall_score),
+			("F1", f1_score)]:
+			print(f"{name:9s}: {fn(yte, pred):.3f}")
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Report the confusion matrix with TP/TN/FP/FN labels.
+			\item Report accuracy, precision, recall and F1.
+			\item Compare the accuracy with the J48 accuracy you recorded in
+			Lab 4, Exercise 4.8. Are they within a few points?
+			\item If \texttt{High} means an inefficient building, which error
+			is more expensive: FP or FN? Which metric tracks it?
+			\item Why did we pass \texttt{stratify=y} to the split?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 5.4 -- Read the tree]
+		\begin{lstlisting}
+			from sklearn.tree import export_text
+			print(export_text(clf, feature_names=list(X.columns),
+			max_depth=2))
+			imp = pd.Series(clf.feature_importances_, index=X.columns)
+			print(imp.sort_values(ascending=False).head(3))
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Which attribute is tested at the root? What is the
+			threshold?
+			\item List the top-3 features by importance.
+			\item Compare this ranking with the InfoGain / mutual-information
+			ranking from Lab 4, Exercise 4.4.
+			\item A high importance means the tree \emph{uses} a feature.
+			Does that prove it \emph{causes} high load? Explain.
+		\end{enumerate}
+	\end{taskbox}
+	
+	%---------------------------------------------------------------------
+	\subsection{Level 3 -- Challenge task (hard): overfitting, pruning, CV, ROC}
+	
+	\begin{exercisebox}[Exercise 5.5 -- Overfitting and pre-pruning]
+		Compare training and test accuracy for increasing tree depth:
+		\begin{lstlisting}
+			results = []
+			for d in [2, 4, 6, 8, 10, 12, None]:
+			m = DecisionTreeClassifier(max_depth=d,
+			random_state=42).fit(Xtr, ytr)
+			results.append((d, m.score(Xtr, ytr), m.score(Xte, yte)))
+			for d, tr, te in results:
+			print(f"depth={str(d):4s} train={tr:.3f} test={te:.3f}")
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Copy the depth/train/test table.
+			\item Which depth has the largest train--test gap? What is the
+			gap?
+			\item Which depth gives the best \emph{test} accuracy?
+			\item Relate \texttt{max\_depth} to the pre-pruning
+			(early-stopping) rules from the Week-5 lecture.
+			\item \texttt{None} grows the tree until leaves are pure. Quote
+			your train accuracy at \texttt{None} as overfitting evidence.
+			\item (Optional) J48 prunes \emph{after} growing (post-pruning).
+			Name the lecture term for that approach.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{exercisebox}[Exercise 5.6 -- Cross-validation and ROC/AUC]
+		\begin{lstlisting}
+			from sklearn.model_selection import cross_val_score, StratifiedKFold
+			from sklearn.metrics import roc_curve, auc
+			
+			best = DecisionTreeClassifier(max_depth=8, random_state=42)
+			cv = cross_val_score(best, X, y,
+			cv=StratifiedKFold(5, shuffle=True, random_state=1))
+			print(f"5-fold CV: {cv.mean():.3f} +/- {cv.std():.3f}")
+			
+			proba = best.fit(Xtr, ytr).predict_proba(Xte)[:, 1]
+			fpr, tpr, _ = roc_curve(yte, proba)
+			print("AUC:", round(auc(fpr, tpr), 3))
+		\end{lstlisting}
+	\end{exercisebox}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Report the 5-fold CV mean and standard deviation.
+			\item Compare the CV mean with your single-holdout accuracy from
+			Exercise 5.3. Which estimate do you trust more, and why?
+			\item Report the AUC and interpret it (what would AUC $=0.5$
+			mean? and AUC $=1.0$?).
+			\item Repeat Exercise 5.6 on the grid-stability dataset
+			(\texttt{stabf} class, \texttt{stab} dropped). Report accuracy
+			and AUC.
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{notebox}[Copilot prompt -- industry enhancement]
+		Ask Microsoft Copilot: ``Write Python code that trains a decision
+		tree on the UCI grid stability CSV, drops the \texttt{stab} column
+		(data leakage), prints the confusion matrix, accuracy, precision,
+		recall and F1, and plots the tree.'' Run the code, then check two
+		things Copilot often gets wrong: (1) did it drop \texttt{stab}?
+		(2) is the test set separate from the training set? Record the
+		prompt, the output, and one correction you made.
+	\end{notebox}
+	
+	%---------------------------------------------------------------------
+	\subsection{matplotlib visualization exercises}
+	
+	\begin{taskbox}[Questions / Tasks]
+		\begin{enumerate}[noitemsep]
+			\item Bar chart of the grid class distribution
+			(\texttt{stable} vs \texttt{unstable}).
+			\item Line plot of train and test accuracy versus tree depth
+			(the overfitting curve).
+			\item Heatmap of the confusion matrix from Exercise 5.3.
+			\item ROC curve with the diagonal reference line and the AUC in
+			the legend.
+			\item What does the crossing point of the two accuracy curves
+			tell you?
+			\item Why is the confusion-matrix heatmap more readable than the
+			raw numbers for large classes?
+		\end{enumerate}
+	\end{taskbox}
+	
+	\begin{lstlisting}
+		import matplotlib.pyplot as plt
+		import numpy as np
+		
+		grid = pd.read_csv("Data_for_UCI_named.csv")
+		grid["stabf"].value_counts().plot(kind="bar",
+		color=["#2a7f62", "#b32d2d"])
+		plt.title("Grid stability class distribution"); plt.show()
+		
+		ds = [r[0] for r in results]; ds[-1] = 15   # plot None as 15
+		plt.plot(ds, [r[1] for r in results], marker="o", label="train")
+		plt.plot(ds, [r[2] for r in results], marker="s", label="test")
+		plt.xlabel("max_depth"); plt.ylabel("accuracy")
+		plt.title("Overfitting: train vs test accuracy"); plt.legend()
+		plt.show()
+		
+		cm = confusion_matrix(yte, pred)
+		plt.imshow(cm, cmap="Blues")
+		for i in range(2):
+		for j in range(2):
+		plt.text(j, i, cm[i, j], ha="center",
+		color="white" if cm[i, j] > cm.max()/2 else "black")
+		plt.xticks([0,1], ["Low","High"]); plt.yticks([0,1], ["Low","High"])
+		plt.xlabel("Predicted"); plt.ylabel("Actual")
+		plt.title("Confusion matrix (heating load)"); plt.colorbar(); plt.show()
+		
+		plt.plot(fpr, tpr, label=f"tree (AUC={auc(fpr,tpr):.2f})")
+		plt.plot([0,1],[0,1],"--",color="gray",label="random")
+		plt.xlabel("False positive rate"); plt.ylabel("True positive rate")
+		plt.title("ROC curve"); plt.legend(); plt.show()
+	\end{lstlisting}
+	
+	%---------------------------------------------------------------------
+	\subsection*{Submission checklist}
+	\begin{enumerate}[noitemsep]
+		\item Class counts and the \texttt{stab}-leakage explanation
+		(Exercise 5.1).
+		\item J48 accuracy, tree size, labelled confusion matrix
+		(Exercise 5.1).
+		\item Hand trace of the new operating point plus the verification
+		output (Exercise 5.2).
+		\item Python metrics table and comparison with J48 from Lab 4
+		(Exercise 5.3).
+		\item Root split, top-3 importances and comparison with Lab 4
+		rankings (Exercise 5.4).
+		\item Depth/train/test table with overfitting discussion
+		(Exercise 5.5).
+		\item CV mean$\pm$std, AUC values for both datasets (Exercise 5.6).
+		\item The four required matplotlib figures.
+		\item Copilot prompt and one correction.
+	\end{enumerate}
+	
+	%=====================================================================
+	% SOLUTION SESSION FOR LAB 5
+	%=====================================================================
+	\clearpage
+	\section*{Solution Session -- Lab 5}
+	\addcontentsline{toc}{section}{Solution Session -- Lab 5}
+	
+	\begin{solutionbox}[Solution 5.1 -- J48 and the confusion matrix]
+		The published file has \textbf{3{,}620 stable} and
+		\textbf{6{,}380 unstable} records (36.2\,\% / 63.8\,\%) -- mildly
+		imbalanced. \texttt{stab} must be removed because
+		\texttt{stabf} is a thresholding of \texttt{stab}
+		(\texttt{stabf = stable} iff \texttt{stab} $\le 0$): keeping it
+		would hand the tree the answer (data leakage, 100\,\% accuracy that
+		generalizes to nothing). With \texttt{stab} removed, J48 reaches
+		about \textbf{99.5\,\%} 10-fold cross-validation accuracy with a
+		small tree (typically around 15--25 leaves); the confusion matrix
+		is nearly diagonal. The root usually tests a \texttt{tau}
+		(reaction-time) attribute. On a 99:1 imbalance, \emph{accuracy}
+		is the untrustworthy metric -- a model that never predicts the
+		rare class is still 99\,\% accurate (Week-5 lecture, Part 5).
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 5.2 -- Trace]
+		The expected answer lists each test from the root (typically
+		\texttt{tau1} $\le$ some cut) down to a leaf, e.g.\
+		\texttt{tau1 $>$ 5.9} $\rightarrow$ \texttt{p1 $>$ ...}
+		$\rightarrow$ \textbf{unstable}. With \texttt{tau1} $=8.1$\,s the
+		producer reacts slowly, and every trained tree on this dataset
+		routes such records to an \textbf{unstable} leaf: slow reaction
+		time is the dominant instability driver. The verification step
+		(supplied test set in WEKA or \texttt{clf.predict}) must return
+		the same class as the hand trace; if it does not, the trace skipped
+		a level -- the most common student error.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 5.3 -- Sustainability indicator]
+		With the median split and a 2/3--1/3 stratified holdout, the
+		decision tree reaches roughly \textbf{0.90--0.95 accuracy}; the
+		classes are balanced, so precision, recall and F1 fall in the same
+		range. This is consistent with the J48 accuracy recorded in Lab 4,
+		Exercise 4.8 (both are decision trees on the same features; only
+		defaults such as pruning details differ). If \texttt{High} means an
+		inefficient building, a \textbf{false negative} (inefficient design
+		approved by mistake) is the expensive error -- it is tracked by
+		\textbf{recall} of the High class. \texttt{stratify=y} keeps the
+		Low/High proportion identical in training and test splits, which
+		matters because metrics are proportions.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 5.4 -- Reading the tree]
+		The root typically tests \textbf{X1 (relative compactness)} or
+		\textbf{X2 (surface area)}, and these two also dominate the
+		importance ranking -- matching the InfoGain / mutual-information
+		ranking of Lab 4, Exercise 4.4 (same information, different
+		estimator, small order differences allowed). Importance measures
+		how much the tree \emph{used} a feature to reduce impurity; it is
+		predictive usefulness, \textbf{not} causation -- correlated features
+		share importance, and an untested feature may still be causally
+		relevant.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 5.5 -- Overfitting and pre-pruning]
+		Typical pattern: train accuracy rises monotonically to
+		\textbf{1.000} at \texttt{depth=None} (pure leaves -- the tree has
+		memorized the training set), while test accuracy peaks around
+		\textbf{depth 6--10} (about 0.93) and then flattens or drops; the
+		largest train--test gap appears at \texttt{None} (several
+		percentage points). \texttt{max\_depth} is exactly the lecture's
+		\emph{pre-pruning / early-stopping} family: stop growing before the
+		tree fits noise. J48 instead grows a full tree and then trims it
+		bottom-up -- the lecture's \emph{post-pruning} approach.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution 5.6 -- Cross-validation and ROC]
+		5-fold stratified CV on the energy dataset typically reports about
+		\textbf{0.93 $\pm$ 0.01--0.02}, within a point or two of the single
+		holdout value -- but with a standard deviation attached, which is
+		why CV is the more trustworthy estimate (one split can be lucky;
+		the lecture's repeated-subsampling argument). AUC on the energy
+		task is usually \textbf{0.93--0.97}; on the grid-stability dataset
+		the tree is near-perfect (accuracy $\approx$ 0.99,
+		AUC $\approx$ 0.99+). AUC $=0.5$ is the diagonal (random ranking);
+		AUC $=1.0$ is a perfect ranking of positives above negatives.
+	\end{solutionbox}
+	
+	\begin{solutionbox}[Solution -- Lab 5 matplotlib figures]
+		The class bar chart shows the mild 36:64 imbalance of the grid
+		data. The depth curve shows train accuracy climbing to 1.0 while
+		test accuracy saturates and dips -- the visual signature of
+		overfitting; the vertical gap between the curves at large depth is
+		the quantity Exercise 5.5 asked to quote. The confusion-matrix
+		heatmap makes class imbalance and error types visible at a glance
+		(cell darkness $\propto$ count). The ROC curve bows toward the
+		top-left corner, far above the diagonal -- the gap between the
+		curve and the diagonal is the model's ranking skill.
+	\end{solutionbox}
+	
+\end{document}

@@ -1,0 +1,3051 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{amsmath, mathrsfs, amssymb}
+\DeclareMathOperator{\relu}{relu} % ReLU activation
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+% Custom boxes used throughout the deck
+\newenvironment{examplebox}{\begin{block}{Example}}{\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key takeaway}\centering #1\end{alertblock}}
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+%%% Present Graphics path
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+% Logo is included only if the image file is present
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT471]{\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}}
+\subtitle{Week 6: Advanced Classification \\[4pt]
+	{\normalsize Artificial Neural Networks \; -- \; Support Vector Machines \; -- \; Ensemble Methods}\\[6pt]
+	\small Lecture (2 Hours) + Lab (2 Hours)}
+
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+
+% ==================== Document ====================
+
+% [Copyright attribution] Figures taken from publicly available online
+% sources are marked with a 'Figure Ref: Online' footnote on each slide.
+\providecommand{\onlinefig}[2][]{%
+	\includegraphics[#1]{#2}\footnote{\scriptsize Figure Ref: Online}
+}
+
+\begin{document}
+	
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+	
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\section*{Recap \& Roadmap}
+	
+	\begin{frame}{Recap of Week 5}
+		\begin{itemize}
+			\item \textbf{$k$-NN}: a lazy learner --- store the records, vote
+			among the $k$ nearest neighbors (scale your features first!).
+			\item \textbf{Na\"ive Bayes}: Bayes' theorem + conditional
+			independence; the classifier is just a table of counts; Laplace
+			smoothing fixes zero counts.
+			\item \textbf{Logistic regression}:
+			$P(C_+ \mid x) = 1/(1+e^{-w\cdot x})$ --- a probability from a
+			linear score; the boundary is a \emph{straight line}.
+		\end{itemize}
+		\vspace{0.5em}
+		\begin{block}{Today's key idea}
+			\centering
+			\textbf{Week-6 models were (mostly) linear. Today we go beyond:
+			\emph{bend} the boundary (ANN), \emph{place} it with maximum
+			margin (SVM), and \emph{let many models vote} (ensembles).}
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Today's Roadmap}
+		\begin{enumerate}\small
+			\item \textbf{Artificial Neural Networks} -- neurons and the
+			perceptron (with its learning rule), activation functions,
+			multi-layer networks, types of ANN (FNN / RNN / CNN), how a
+			network learns (backpropagation, gradient descent).
+			\item \textbf{Support Vector Machines} -- maximum-margin
+			boundaries, support vectors, soft margin ($C$), the kernel
+			trick.
+			\item \textbf{Ensemble Methods} -- why committees beat single
+			models; bagging \& random forests; boosting (AdaBoost).
+			\item \textbf{Comparing the three families} -- with the
+			evaluation toolkit (CLO2: \emph{apply different techniques of
+			classification on datasets}).
+		\end{enumerate}
+		\vspace{0.3em}
+		\begin{block}{By the end of this lecture}
+			You can compute a neural network's output by hand, find the
+			margin and support vectors of an SVM, build a bagged/boosted
+			vote, and pick the right tool for a dataset.
+		\end{block}
+		\vspace{0.2em}
+		{\footnotesize \textbf{Lab this week:} neural networks for energy
+		forecasting; SVMs and ensembles; a first look at Explainable AI
+		(XAI).}
+	\end{frame}
+	
+	\begin{frame}[shrink=8]{The Big Picture: Three Ways Beyond a Straight Line}
+		\small
+		Logistic regression (Week 6) draws \textbf{one straight boundary}.
+		Today's three families each escape that limitation in a different
+		way:
+		\begin{center}
+			\begin{tikzpicture}[>=Latex, scale=0.78,
+				pp/.style={circle, draw=Primary, fill=Primary!20, inner sep=1.6pt},
+				nn/.style={rectangle, draw=Secondary, fill=Secondary!25, inner sep=1.8pt}]
+				% ---------- Panel A: logistic ----------
+				\begin{scope}
+					\draw[->,gray!70] (-0.15,0) -- (3.7,0);
+					\draw[->,gray!70] (0,-0.15) -- (0,2.5);
+					\foreach \x/\y in {0.7/1.7,1.1/1.3,0.8/0.8}
+					\node[pp] at (\x,\y) {};
+					\foreach \x/\y in {2.5/1.4,2.9/0.8,2.6/1.9}
+					\node[nn] at (\x,\y) {};
+					\draw[very thick,Text] (1.8,2.45) -- (2.2,-0.1);
+					\node[font=\scriptsize, text=Text, align=center] at (1.85,3.0)
+					{(a) Logistic:\\ one straight line};
+				\end{scope}
+				% ---------- Panel B: SVM ----------
+				\begin{scope}[shift={(5.4,0)}]
+					\draw[->,gray!70] (-0.15,0) -- (3.7,0);
+					\draw[->,gray!70] (0,-0.15) -- (0,2.5);
+					\foreach \x/\y in {0.7/1.7,1.1/1.3,0.8/0.8}
+					\node[pp] at (\x,\y) {};
+					\foreach \x/\y in {2.5/1.4,2.9/0.8,2.6/1.9}
+					\node[nn] at (\x,\y) {};
+					\draw[very thick,Text] (1.8,2.45) -- (2.2,-0.1);
+					\draw[dashed, thick, Accent] (2.13,2.5) -- (2.53,-0.05);
+					\draw[dashed, thick, Accent] (1.47,2.4) -- (1.87,-0.15);
+					\node[font=\tiny, text=Accent, rotate=-80] at (2.6,1.1) {margin};
+					\node[font=\scriptsize, text=Text, align=center] at (1.85,3.0)
+					{(b) SVM:\\ straight line, widest street};
+				\end{scope}
+				% ---------- Panel C: ANN ----------
+				\begin{scope}[shift={(0,-3.9)}]
+					\draw[->,gray!70] (-0.15,0) -- (3.7,0);
+					\draw[->,gray!70] (0,-0.15) -- (0,2.5);
+					\foreach \x/\y in {0.6/1.7,0.9/1.2,1.0/0.5,0.5/0.7,0.9/2.0}
+					\node[pp] at (\x,\y) {};
+					\foreach \x/\y in {2.6/1.9,3.0/1.2,2.7/0.6,3.1/0.8,2.4/1.3}
+					\node[nn] at (\x,\y) {};
+					\draw[very thick,Text] (1.3,2.45) .. controls (2.4,1.8) and (1.3,0.9) .. (2.7,-0.1);
+					\node[font=\scriptsize, text=Text, align=center] at (1.85,3.0)
+					{(c) ANN:\\ bent boundary};
+				\end{scope}
+				% ---------- Panel D: ensemble ----------
+				\begin{scope}[shift={(5.4,-3.9)}]
+					\draw[->,gray!70] (-0.15,0) -- (3.7,0);
+					\draw[->,gray!70] (0,-0.15) -- (0,2.5);
+					\foreach \x/\y in {0.7/1.7,1.1/1.3,0.8/0.8}
+					\node[pp] at (\x,\y) {};
+					\foreach \x/\y in {2.5/1.4,2.9/0.8,2.6/1.9}
+					\node[nn] at (\x,\y) {};
+					\draw[dashed, gray!80] (1.5,2.45) -- (2.0,-0.1);
+					\draw[dashed, gray!80] (2.1,2.45) -- (2.4,-0.1);
+					\draw[dashed, gray!80] (1.7,2.45) -- (2.35,-0.1);
+					\draw[very thick,Green] (1.75,2.45) -- (2.25,-0.1);
+					\node[font=\scriptsize, text=Green, align=center] at (1.85,3.0)
+					{(d) Ensemble:\\ many models vote};
+				\end{scope}
+			\end{tikzpicture}
+		\end{center}
+	
+	\end{frame}
+	
+	
+	
+%	
+%	
+%		\begin{frame}{Learning Outcomes}
+%		By the end of this ANN unit, students should be able to:
+%		\begin{enumerate}
+%			\item explain the artificial neuron, perceptron, weights and bias;
+%			\item describe multilayer feedforward network architecture;
+%			\item calculate a forward pass and interpret classification outputs;
+%			\item explain loss, backpropagation and gradient-based weight updates;
+%			\item identify overfitting and evaluate an ANN classifier appropriately.
+%		\end{enumerate}
+%	\end{frame}
+	
+	% ============================================================
+	% PART 1 -- ARTIFICIAL NEURAL NETWORKS (systematic, deduplicated)
+	% ============================================================
+	\section{Part 1: Artificial Neural Networks}
+	
+	\subsection{Motivation and the Big Picture}
+	
+	\begin{frame}[shrink=6]{From Brain to Algorithm}
+		
+		\textbf{Key points:} 
+		\begin{itemize}
+			\item 	An \textbf{Artificial Neural Network (ANN)} is a mathematical model and is loosely
+			inspired by the brain
+			\item many simple units (\textbf{neurons}) pass
+			numbers to each other through \textbf{weighted connections}
+			\item 	\emph{learning} means adjusting the weights.
+		\end{itemize}
+		
+		
+		
+		
+		
+		\vspace{0.1em}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\centering
+				
+				\begin{figure}
+					\onlinefig[scale=0.5]{neuron_bio}
+				\end{figure}
+				
+				
+				\par\vspace{0.1em}
+				{\footnotesize \textbf{Biological neuron}}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{figure}
+					\onlinefig[scale=0.11]{ann_gen}
+				\end{figure}
+				
+				\par\vspace{0.1em}
+				{\footnotesize \textbf{Artificial Neural Network}}
+				
+				%				\centering
+				%				\begin{tikzpicture}[>=Latex,
+					%					innode/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.6cm, inner sep=0pt, font=\scriptsize},
+					%					sumnode/.style={circle, draw=Text, fill=Background, minimum size=0.7cm, inner sep=0pt, font=\scriptsize},
+					%					lab/.style={font=\tiny, text=Secondary}]
+					%					\node[innode] (x1) at (0,0.9) {$x_1$};
+					%					\node[innode] (x2) at (0,0.0) {$x_2$};
+					%					\node[innode] (x3) at (0,-0.9) {$x_3$};
+					%					\node[sumnode] (s) at (2.6,0) {$\Sigma$};
+					%					\node[circle, draw=Green, fill=Green!15, minimum size=0.6cm, inner sep=0pt, font=\scriptsize] (y) at (4.6,0) {$y$};
+					%					\draw[->, thick, Primary] (x1) -- node[above, lab, pos=0.45] {$w_1$} (s);
+					%					\draw[->, thick, Primary] (x2) -- node[below, lab, pos=0.35] {$w_2$} (s);
+					%					\draw[->, thick, Primary] (x3) -- node[below, lab, pos=0.45] {$w_3$} (s);
+					%					\draw[->, thick, Green] (s) -- node[above, lab] {fire?} (y);
+					%					\node[lab] at (0.1,-1.65) {inputs (dendrites)};
+					%					\node[lab] at (2.6,-1.05) {weights $w_i$ = synapse strength};
+					%				\end{tikzpicture}
+				%				\par\vspace{0.1em}
+				%				{\footnotesize \textbf{Artificial neuron}}
+			\end{column}
+		\end{columns}
+		%		\vspace{0.2em}
+		%		\takeaway{\footnotesize Dendrites $\rightarrow$ inputs; synapse
+			%			strength $\rightarrow$ weight; soma summation $\rightarrow$ weighted
+			%			sum; firing $\rightarrow$ activation. An ANN is a mathematical
+			%			model \emph{loosely inspired} by the brain --- not a simulation
+			%			of it.}
+	\end{frame}
+	
+	\begin{frame}[shrink=6]{Types of Artificial Neural Networks}
+		%	
+		\begin{figure}
+			\onlinefig[scale=0.2]{ann_rnn_cnn}
+		\end{figure}	
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Why Neural Networks?}
+		Some classification problems contain relationships that a \textbf{single straight boundary} cannot capture:
+		\begin{itemize}
+			\item Email: spam or not spam
+			\item Student support: at risk or not at risk
+			\item Medical screening: positive or negative
+			\item Image classification: identify an object
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}[scale=0.78, >=Latex,
+				pp/.style={circle, draw=Primary, fill=Primary!25, inner sep=2.2pt},
+				nn/.style={rectangle, draw=Secondary, fill=Secondary!30, inner sep=2.4pt}]
+				% ---- left: straight line fails ----
+				\begin{scope}
+					\draw[->,gray!70] (-0.2,0) -- (2.9,0) node[right,font=\tiny] {$x_1$};
+					\draw[->,gray!70] (0,-0.2) -- (0,2.7) node[above,font=\tiny] {$x_2$};
+					\foreach \x/\y in {1.5/1.2,1.8/1.0,1.4/0.9,1.7/1.5,1.2/1.3} \node[pp] at (\x,\y) {};
+					\foreach \x/\y in {0.5/0.4,2.6/0.5,0.6/1.9,2.5/2.0,1.5/2.4,1.5/0.1,0.2/1.1,2.9/1.2} \node[nn] at (\x,\y) {};
+					\draw[very thick, Accent] (0.3,2.3) -- (2.8,0.2);
+					\node[font=\tiny, text=Accent, align=center] at (2.6,2.5) {one straight line:\\ always wrong somewhere};
+					\node[font=\scriptsize, text=Text] at (1.4,-0.55) {(a) a linear classifier};
+				\end{scope}
+				% ---- right: closed curve works ----
+				\begin{scope}[shift={(4.6,0)}]
+					\draw[->,gray!70] (-0.2,0) -- (2.9,0) node[right,font=\tiny] {$x_1$};
+					\draw[->,gray!70] (0,-0.2) -- (0,2.7) node[above,font=\tiny] {$x_2$};
+					\foreach \x/\y in {1.5/1.2,1.8/1.0,1.4/0.9,1.7/1.5,1.2/1.3} \node[pp] at (\x,\y) {};
+					\foreach \x/\y in {0.5/0.4,2.6/0.5,0.6/1.9,2.5/2.0,1.5/2.4,1.5/0.1,0.2/1.1,2.9/1.2} \node[nn] at (\x,\y) {};
+					\draw[very thick, Green] (1.5,1.15) circle (0.85);
+					\node[font=\tiny, text=Green!60!black, align=center] at (1.5,2.65) {a network bends the\\ boundary around the cluster};
+					\node[font=\scriptsize, text=Text] at (1.4,-0.55) {(b) an ANN boundary};
+				\end{scope}
+			\end{tikzpicture}
+		\end{center}
+		A linear classifier uses $f(\mathbf{x})=\mathbf{w}^{T}\mathbf{x}+b$ and creates a linear boundary. Neural networks combine transformations and nonlinear activations to learn flexible boundaries like (b).
+	\end{frame}
+	
+	\subsection{The Artificial Neuron}
+	
+	\begin{frame}[shrink=5]{The Artificial Neuron (Perceptron)}
+		\textbf{Definition:} A \textbf{neuron} computes a weighted sum of its inputs,
+		adds a \textbf{bias}, and applies an \textbf{activation
+			function}:
+		\[
+		z = \underbrace{w_1 x_1 + w_2 x_2 + \cdots + w_n x_n}_{w \cdot x}
+		+ b,
+		\qquad y = f(z)
+		\]
+		\textbf{Bias $b$}: shifts the boundary (like the intercept in
+		regression).\\
+		\textbf{Weights $w$}: importance of each input.
+		
+		\vspace{1em}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.56\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex,
+					innode/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.6cm, inner sep=0pt, font=\scriptsize},
+					sumnode/.style={circle, draw=Text, fill=Background, minimum size=0.72cm, inner sep=0pt, font=\scriptsize},
+					actnode/.style={rectangle, rounded corners=3pt, draw=Accent, fill=Accent!10, font=\scriptsize, minimum height=0.6cm, align=center},
+					lab/.style={font=\tiny, text=Secondary}]
+					\node[innode] (x1) at (0,1.1) {$x_1$};
+					\node[innode] (x2) at (0,0.2) {$x_2$};
+					\node[innode] (xd) at (0,-0.7) {$\vdots$};
+					\node[innode] (xn) at (0,-1.6) {$x_n$};
+					\node[sumnode] (s) at (2.6,0.2) {$\Sigma$};
+					\node[innode, draw=Green, fill=Green!15, minimum size=0.5cm] (b) at (2.6,-1.5) {\tiny$+b$};
+					\node[actnode] (f) at (4.6,0.2) {$f$\\[-1pt]\tiny activation};
+					\node[circle, draw=Green, fill=Green!15, minimum size=0.6cm, inner sep=0pt, font=\scriptsize] (y) at (6.4,0.2) {$y$};
+					\draw[->, thick, Primary] (x1) -- node[above, lab, pos=0.4] {$w_1$} (s);
+					\draw[->, thick, Primary] (x2) -- node[below, lab, pos=0.3] {$w_2$} (s);
+					\draw[->, thick, Primary] (xd) -- (s);
+					\draw[->, thick, Primary] (xn) -- node[below, lab, pos=0.4] {$w_n$} (s);
+					\draw[->, thick, Green] (b) -- (s);
+					\draw[->, thick] (s) -- node[above, lab] {$z$} (f);
+					\draw[->, thick, Green] (f) -- (y);
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{0.42\textwidth}
+				\small
+				\textbf{You already know two neurons:}
+				\begin{itemize}\footnotesize
+					\item Step activation $f$: the classic
+					\textbf{perceptron} --- a \emph{linear} classifier.
+					\item Sigmoid activation $f$: \textbf{exactly logistic
+						regression} from Week 6!
+				\end{itemize}
+				
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	\begin{frame}{Worked Example: Neuron Output}
+		Suppose a student's two scaled features are missed classes $x_1=0.6$ and missed assignments $x_2=0.8$. Let $w_1=1.2$, $w_2=0.7$, and $b=-0.5$.
+		\[
+		z=w_1x_1+w_2x_2+b
+		\]
+		\[
+		z=(1.2)(0.6)+(0.7)(0.8)-0.5=0.78.
+		\]
+		Using ReLU:
+		\[
+		a=\relu(z)=\max(0,0.78)=0.78.
+		\]
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,
+				box/.style={rectangle, rounded corners=3pt, draw=Primary, fill=white, minimum height=0.7cm, inner sep=4pt, font=\scriptsize, align=center}]
+				\node[box, draw=Secondary, fill=Secondary!10] (in) {inputs\\ $x_1=0.6$, $x_2=0.8$};
+				\node[box, right=0.55cm of in] (sum) {weighted sum $+$ bias\\ $0.72+0.56-0.5$};
+				\node[box, right=0.55cm of sum, draw=Accent, fill=Accent!8] (act) {activation\\ $\max(0,z)$};
+				\node[box, right=0.55cm of act, draw=Green, fill=Green!10] (out) {output\\ $a=0.78$};
+				\draw[->, thick] (in) -- (sum);
+				\draw[->, thick] (sum) -- node[above, font=\tiny] {$z=0.78$} (act);
+				\draw[->, thick] (act) -- node[above, font=\tiny] {$0.78>0$} (out);
+			\end{tikzpicture}
+		\end{center}
+		The weighted sum is not itself a class label; the activation transforms it into the neuron's output.
+	\end{frame}
+%	
+%	\begin{frame}[shrink=8]{Solved Example: A Perceptron as a Logic Gate}
+%		\small
+%		\textbf{Task:} build a \emph{single} neuron that outputs $Y = 1$
+%		exactly when \textbf{at least two} of its three binary inputs are
+%		1.
+%		\begin{columns}[T,onlytextwidth]
+%			\begin{column}{0.44\textwidth}
+%				\centering
+%				\begin{tikzpicture}[>=Latex,
+%					innode/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.55cm, inner sep=0pt, font=\scriptsize},
+%					sumnode/.style={circle, draw=Text, minimum size=0.65cm, inner sep=0pt, font=\scriptsize},
+%					lab/.style={font=\tiny, text=Secondary}]
+%					\node[innode] (x1) at (0,1.0) {$x_1$};
+%					\node[innode] (x2) at (0,0.0) {$x_2$};
+%					\node[innode] (x3) at (0,-1.0) {$x_3$};
+%					\node[sumnode] (s) at (2.4,0) {$\Sigma$};
+%					\node[circle, draw=Green, fill=Green!15, minimum size=0.6cm, inner sep=0pt, font=\scriptsize] (y) at (4.6,0) {$Y$};
+%					\draw[->, thick, Primary] (x1) -- node[above, lab, pos=0.4] {$w_1{=}1$} (s);
+%					\draw[->, thick, Primary] (x2) -- node[left, lab, pos=0.6] {$w_2{=}1$} (s);
+%					\draw[->, thick, Primary] (x3) -- node[below, lab, pos=0.4] {$w_3{=}1$} (s);
+%					\node[innode, draw=Green, fill=Green!15, minimum size=0.45cm] (b) at (2.4,-1.5) {\tiny $b$};
+%					\draw[->, thick, Green] (b) -- node[right, lab] {$-1.5$} (s);
+%					\draw[->, thick] (s) -- node[above, lab] {$z$} (y);
+%					\node[font=\tiny, text=Secondary] at (4.7,0.95) {step: $Y{=}1$};
+%					\node[font=\tiny, text=Secondary] at (4.7,0.6) {if $z \ge 0$};
+%				\end{tikzpicture}
+%			\end{column}
+%			\begin{column}{0.54\textwidth}
+%				\footnotesize
+%				\textbf{Design:} $w_1 = w_2 = w_3 = 1$, bias $b = -1.5$,
+%				step activation:
+%				\[
+%				z = x_1 + x_2 + x_3 - 1.5
+%				\]
+%				\begin{center}
+%					\begin{tabular}{@{}ccccl@{}}
+%						\toprule
+%						$x_1$ & $x_2$ & $x_3$ & $z$ & $Y$\\
+%						\midrule
+%						0 & 0 & 0 & $-1.5$ & 0\\
+%						1 & 0 & 0 & $-0.5$ & 0\\
+%						1 & 1 & 0 & $+0.5$ & \textbf{1}\\
+%						1 & 1 & 1 & $+1.5$ & \textbf{1}\\
+%						\bottomrule
+%					\end{tabular}
+%				\end{center}
+%				Each input ``votes'' with weight 1; the bias demands a
+%				majority --- $z \ge 0$ exactly when $\ge 2$ inputs are 1.
+%			\end{column}
+%		\end{columns}
+%		\vspace{0.2em}
+%		
+%	\end{frame}
+	
+	\begin{frame}[shrink=8]{The Perceptron Learning Rule}
+		
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				
+				
+				
+				\textbf{Algorithm:}
+				\begin{enumerate}
+					\item \textbf{Initialize} the weights $(w_0, w_1, \dots,
+					w_d)$ (e.g., small random values).
+					\item \textbf{Repeat}, for each training example
+					$(x_i, y_i)$:
+					\begin{itemize}
+						\item compute the prediction
+						$\hat{y}_i = \mathrm{sign}(w \cdot x_i)$
+						\item \textbf{update} every weight:
+						\[
+						w_j^{(k+1)} \;=\; w_j^{(k)} + \eta\,
+						\underbrace{(y_i - \hat{y}_i)}_{e}\, x_{ij}	
+						\]
+						$\eta =$ \text{learning rate},\; $k =$ \text{iteration} 
+					\end{itemize}
+					until a \textbf{stopping condition} (a full pass with no
+					updates, or a maximum number of iterations).
+				\end{enumerate}
+				
+				
+				
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				
+				\begin{figure}
+					\onlinefig[scale=0.15]{ann_for_back}
+				\end{figure}
+				
+				
+				%				
+			\end{column}
+		\end{columns}
+		
+		
+	\end{frame}
+	
+	
+	
+	\begin{frame}[shrink=4]{Weights, Biases, Parameters, and Hyperparameters}
+		\begin{itemize}
+			\item \textbf{Weight $w_j$:} controls the contribution of feature $x_j$.
+			\item \textbf{Bias $b$:} shifts the response or activation threshold.
+			\item \textbf{Parameters:} weights and biases learned during training.
+			\item \textbf{Hyperparameters:} choices such as layer count, units per layer, learning rate, batch size, and regularization strength.
+		\end{itemize}
+		\begin{center}
+			\small
+			\begin{tabular}{@{}p{2.4cm}p{5.0cm}p{5.0cm}@{}}
+				\toprule
+				& \textbf{Parameters} & \textbf{Hyperparameters}\\
+				\midrule
+				Examples & weights $w$, biases $b$ & layers, neurons, $\eta$, batch size, epochs\\
+				Set by & \emph{learned} from training data & chosen by the \emph{engineer} before training\\
+				Adjusted by & gradient descent updates & grid / random search on validation data\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		A learned weight is not automatically a causal effect or a complete measure of feature importance.
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	\subsection{Activation Functions}
+	
+	
+	
+	\begin{frame}[shrink=8]{Activation Functions in Neural Networks}
+		\scriptsize
+		
+		\begin{columns}[T,onlytextwidth]
+			% ---------- LEFT COLUMN ----------
+			\begin{column}{0.49\textwidth}
+				\begin{block}{Why Activation Functions?}
+					An activation function determines a neuron's output.
+					\textbf{Nonlinear activations} allow multilayer networks
+					to learn complex decision boundaries.
+				\end{block}
+				
+				\begin{center}
+					\begin{tikzpicture}[scale=0.53, every node/.style={font=\scriptsize}]
+						% Step
+						\begin{scope}
+							\draw[->,gray] (-1.5,0)--(1.5,0);
+							\draw[->,gray] (0,-0.2)--(0,1.2);
+							\draw[very thick,Primary]
+							(-1.3,0)--(0,0)--(0,1)--(1.3,1);
+							\node[align=center] at (0,-0.65)
+							{Step\\[-1pt]$f(z)=\mathbb{1}(z>0)$};
+						\end{scope}
+						
+						% Sigmoid
+						\begin{scope}[shift={(4.0,0)}]
+							\draw[->,gray] (-1.5,0)--(1.5,0);
+							\draw[->,gray] (0,-0.2)--(0,1.2);
+							\draw[very thick,Accent,domain=-1.5:1.5,samples=50]
+							plot (\x,{1/(1+exp(-3*\x))});
+							\node[align=center] at (0,-0.65)
+							{Sigmoid\\[-1pt]$\displaystyle f(z)=\frac{1}{1+e^{-z}}$};
+						\end{scope}
+						
+						% Tanh
+						\begin{scope}[shift={(0,-2.7)}]
+							\draw[->,gray] (-1.5,0)--(1.5,0);
+							\draw[->,gray] (0,-1.1)--(0,1.1);
+							\draw[very thick,Green,domain=-1.5:1.5,samples=50]
+							plot (\x,{(exp(2*\x)-1)/(exp(2*\x)+1)});
+							\node[align=center] at (0,-1.55)
+							{Tanh\\[-1pt]$\displaystyle f(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}$};
+						\end{scope}
+						
+						% ReLU
+						\begin{scope}[shift={(4.0,-2.7)}]
+							\draw[->,gray] (-1.5,0)--(1.5,0);
+							\draw[->,gray] (0,-0.2)--(0,1.2);
+							\draw[very thick,Secondary]
+							(-1.3,0)--(0,0)--(1.3,1.0);
+							\node[align=center] at (0,-0.65)
+							{ReLU\\[-1pt]$f(z)=\max(0,z)$};
+						\end{scope}
+					\end{tikzpicture}
+				\end{center}
+			\end{column}
+			
+			% ---------- RIGHT COLUMN ----------
+			\begin{column}{0.51\textwidth}
+				\textbf{Comparison of Common Functions}
+				
+				\setlength{\tabcolsep}{3pt}
+				\renewcommand{\arraystretch}{1.25}
+				\begin{tabular}{p{1.15cm}p{1.25cm}p{3.15cm}}
+					\toprule
+					\textbf{Function} & \textbf{Range} & \textbf{Typical use / caution}\\
+					\midrule
+					Linear & $\mathbb{R}$ &
+					Regression output; no nonlinearity alone\\
+					Step & $\{0,1\}$ &
+					Perceptron; not differentiable at threshold\\
+					Sigmoid & $(0,1)$ &
+					Binary output; saturation at extremes\\
+					Tanh & $(-1,1)$ &
+					Some hidden layers; saturation at extremes\\
+					ReLU & $[0,\infty)$ &
+					Hidden layers; inactive units possible\\
+					Softmax & $p_k\in(0,1)$ &
+					Multiclass output; probabilities sum to one\\
+					\bottomrule
+				\end{tabular}
+				
+				\vspace{0.4em}
+				\begin{block}{Softmax for Multiclass Classification}
+					\[
+					p_k=\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}},
+					\qquad \sum_{k=1}^{K}p_k=1.
+					\]
+					Converts class scores into probabilities for
+					mutually exclusive classes.
+					\textbf{Practical start:} ReLU in hidden layers;
+					sigmoid for binary output; softmax for multiclass output.
+				\end{block}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	
+	
+	
+	
+	\subsection{Multi-Layer Networks}
+	
+	\begin{frame}[shrink=6]{Multi-Layer Perceptron (Feed-Forward Network)}
+		
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.58\textwidth}
+				
+				A \textbf{multi-layer perceptron (MLP)} stacks neurons in
+				layers: 
+				\begin{itemize}
+					
+					\item\textbf{input layer} (the features), one or more
+					\item \textbf{hidden layers}, and 
+					\item \textbf{output layer} (the prediction). 
+					
+				\end{itemize}
+				Every neuron connects to all neurons of the next
+				layer, and every connection carries a trainable weight.
+				
+				
+				
+				\begin{figure}
+					\onlinefig[scale=0.1]{ann_gen}
+				\end{figure}
+				
+			
+			\end{column}
+			\begin{column}{0.40\textwidth}
+				\small
+				\begin{itemize}\footnotesize
+					\item \textbf{Depth} = number of hidden layers;
+					\textbf{width} = neurons per layer --- both are
+					hyperparameters.
+					\item \textbf{Universal approximation:} one hidden
+					layer with enough neurons can approximate any
+					continuous boundary.
+					\item \textbf{Feature hierarchy:} hidden activations
+					are learned features --- every hidden layer adds a
+					level of abstraction; complex features are
+					compositions of simpler ones. The number of layers
+					is the network's \textbf{depth}.
+					\item \textbf{Output layer:} sigmoid for binary
+					problems; softmax for multi-class (one output neuron
+					per class).
+					\item All weights are learned from data --- nothing is
+					hand-designed.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	\begin{frame}[shrink=10]{Design Issues: How Many Nodes, Which Knobs?}
+		\small
+		\textbf{Input layer: encode your attributes-}
+			\footnotesize
+			One input node per \textbf{binary} or \textbf{continuous}
+			attribute; \; $k$ (or $\log_2 k$) nodes for each
+			\textbf{categorical} attribute with $k$ values (one-hot vs.\
+			binary code).
+	
+		\textbf{Output layer: encode the class-}
+			\footnotesize
+			\textbf{1} node for a binary problem (sigmoid); \; \textbf{k}
+			nodes for a $k$-class problem (softmax --- the most active
+			output wins).
+
+		\textbf{Example:}
+			\footnotesize
+			\centering
+			Customer data: \emph{Age} (1) $+$ \emph{Gender} (2 one-hot)
+			$+$ \emph{Region} (4 one-hot) $\Rightarrow$ \textbf{7 input
+				nodes}; \quad 3 risk classes $\Rightarrow$ \textbf{3 output
+				nodes}.\\[2pt]
+			\begin{tikzpicture}[>=Latex,
+				inp/.style={circle, draw=Secondary, fill=Secondary!20, minimum size=0.36cm, inner sep=0pt},
+				hd/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.36cm, inner sep=0pt},
+				ou/.style={circle, draw=Accent, fill=Accent!15, minimum size=0.36cm, inner sep=0pt}]
+				\foreach \i in {1,...,7} \node[inp] (i\i) at (0,0.75-0.45*\i) {};
+				\foreach \i in {1,...,4} \node[hd] (h\i) at (1.9,0.3-0.6*\i) {};
+				\foreach \i in {1,...,3} \node[ou] (o\i) at (3.8,0.3-0.6*\i) {};
+				\foreach \a in {1,...,7} \foreach \b in {1,...,4} \draw[gray!50, very thin] (i\a) -- (h\b);
+				\foreach \a in {1,...,4} \foreach \b in {1,...,3} \draw[gray!50, very thin] (h\a) -- (o\b);
+				\node[font=\tiny, text=Secondary, anchor=east] at (-0.3,-0.6) {7 inputs};
+				\node[font=\tiny, text=Primary] at (1.9,1.0) {hidden};
+				\node[font=\tiny, text=Accent] at (3.8,1.0) {3 outputs};
+			\end{tikzpicture}
+	
+		\vspace{0.1em}
+		\begin{block}{Network capacity}
+			\footnotesize
+			More layers or neurons $\Rightarrow$ more complex patterns.
+			Too few $\rightarrow$ \textbf{underfitting}; too many (with
+			limited data) $\rightarrow$ \textbf{overfitting}. Evaluate
+			architecture choices on \textbf{validation data} --- via grid
+			or random search, exactly like $k$ in $k$-NN or $C$ in SVM.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Forward Propagation}
+		For one hidden layer:
+		\[
+		\mathbf{z}^{(1)}=W^{(1)}\mathbf{x}+\mathbf{b}^{(1)},\qquad
+		\mathbf{a}^{(1)}=\phi(\mathbf{z}^{(1)}).
+		\]
+		Output layer:
+		\[
+		\mathbf{z}^{(2)}=W^{(2)}\mathbf{a}^{(1)}+\mathbf{b}^{(2)}.
+		\]
+		For multiclass output:
+		\[
+		\hat{\mathbf{p}}=\operatorname{softmax}(\mathbf{z}^{(2)}).
+		\]
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,
+				lay/.style={rectangle, rounded corners=3pt, draw=Primary, fill=white, minimum height=0.65cm, inner sep=3.5pt, font=\scriptsize, align=center}]
+				\node[lay, draw=Secondary, fill=Secondary!10] (x) {input\\ $\mathbf{x}$};
+				\node[lay, right=0.42cm of x] (l1) {linear\\ {\tiny $W^{(1)}\mathbf{x}+\mathbf{b}^{(1)}$}};
+				\node[lay, right=0.42cm of l1] (a1) {activate\\ {\tiny $\mathbf{a}^{(1)}=\phi(\mathbf{z}^{(1)})$}};
+				\node[lay, right=0.42cm of a1] (l2) {linear\\ {\tiny $W^{(2)}\mathbf{a}^{(1)}+\mathbf{b}^{(2)}$}};
+				\node[lay, right=0.42cm of l2, draw=Accent, fill=Accent!8] (sm) {output\\ {\tiny softmax / sigmoid}};
+				\draw[->, thick] (x) -- (l1);
+				\draw[->, thick] (l1) -- node[above, font=\tiny] {$\mathbf{z}^{(1)}$} (a1);
+				\draw[->, thick] (a1) -- node[above, font=\tiny] {$\mathbf{a}^{(1)}$} (l2);
+				\draw[->, thick] (l2) -- node[above, font=\tiny] {$\mathbf{z}^{(2)}$} (sm);
+			\end{tikzpicture}
+		\end{center}
+		\begin{block}{Definition}
+			Forward propagation applies each layer's linear transformation and activation in order, from input to output.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}[shrink=6]{Solved Example: One Forward Pass by Hand}
+		\small
+		\textbf{Setup:} 2 inputs $\rightarrow$ 2 sigmoid hidden neurons
+		$\rightarrow$ 1 sigmoid output. Input $x = (x_1, x_2) = (1, 2)$;
+		all biases $= 0$.
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.42\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex, scale=0.95,
+					n/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.55cm, inner sep=0pt, font=\scriptsize}]
+					\node[n, draw=Secondary, fill=Secondary!15] (x1) at (0,0.8) {$x_1$};
+					\node[n, draw=Secondary, fill=Secondary!15] (x2) at (0,-0.8) {$x_2$};
+					\node[n] (h1) at (2.1,0.8) {$h_1$};
+					\node[n] (h2) at (2.1,-0.8) {$h_2$};
+					\node[n, draw=Accent, fill=Accent!12] (o) at (4.2,0) {$y$};
+					\draw[->] (x1) -- node[above, font=\tiny] {$0.5$} (h1);
+					\draw[->] (x2) -- node[below, font=\tiny, pos=0.3] {$0.5$} (h1);
+					\draw[->] (x1) -- node[above, font=\tiny, pos=0.3] {$1$} (h2);
+					\draw[->] (x2) -- node[below, font=\tiny] {$-1$} (h2);
+					\draw[->] (h1) -- node[above, font=\tiny, pos=0.35] {$1$} (o);
+					\draw[->] (h2) -- node[below, font=\tiny, pos=0.35] {$1$} (o);
+					\node[font=\tiny, text=Secondary] at (0,1.6) {$x=(1,2)$};
+					\node[font=\tiny, text=Secondary] at (2.1,1.55) {sigmoid};
+					\node[font=\tiny, text=Secondary] at (4.2,0.95) {sigmoid};
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{0.56\textwidth}
+				\footnotesize
+				\textbf{Hidden layer:}
+				\begin{align*}
+					z_1 &= 0.5(1) + 0.5(2) = 1.5 \;\Rightarrow\;
+					a_1 = \sigma(1.5) \approx \mathbf{0.82}\\
+					z_2 &= 1(1) - 1(2) = -1 \;\Rightarrow\;
+					a_2 = \sigma(-1) \approx \mathbf{0.27}
+				\end{align*}
+				\textbf{Output neuron:}
+				\[
+				z = 1 \cdot a_1 + 1 \cdot a_2 = 1.09 \;\Rightarrow\;
+				\hat{y} = \sigma(1.09) \approx \mathbf{0.75}
+				\]
+				\textbf{Decision} (threshold 0.5): \; $0.75 > 0.5$
+				$\Rightarrow$ predict class \textcolor{Accent}{$\mathbf{+}$}.
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Binary vs. Multiclass ANN Outputs}
+		\small
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Binary classification}
+					\begin{itemize}
+						\item One output neuron is common.
+						\item Use sigmoid to estimate $P(y=1\mid x)$.
+						\item Example: fraud / not fraud.
+					\end{itemize}
+					\[
+					\hat p=\sigma(z)=\frac{1}{1+e^{-z}}
+					\]
+					Predict class 1 when $\hat p\geq t$, where $t$ is the chosen threshold.
+					\begin{center}
+						\begin{tikzpicture}[>=Latex, scale=0.9]
+							\fill[Primary!20] (0,-0.14) rectangle (3.5,0.14);
+							\fill[Green!30] (3.5,-0.14) rectangle (5,0.14);
+							\draw[->, gray!70] (0,0) -- (5.4,0) node[right, font=\tiny] {$\hat p$};
+							\draw[thick, Accent] (3.5,-0.3) -- (3.5,0.4) node[above, font=\tiny, text=Accent] {$t$};
+							\fill[Accent] (4.25,0) circle (2pt);
+							\node[font=\tiny, text=Accent] at (4.25,-0.42) {e.g.\ $0.85$};
+							\node[font=\tiny, text=Primary] at (1.75,-0.42) {class $0$};
+							\node[font=\tiny, text=Green!60!black] at (4.25,0.62) {class $1$};
+						\end{tikzpicture}
+					\end{center}
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Multiclass classification}
+					\begin{itemize}
+						\item One output per class is common.
+						\item Use softmax for mutually exclusive classes.
+						\item Example: classify an image as cat, dog or bird.
+					\end{itemize}
+					\[
+					\hat p_k=\frac{e^{z_k}}{\sum_j e^{z_j}}
+					\]
+					Choose the class with the highest predicted probability.
+					\begin{center}
+						\begin{tikzpicture}[x=1.15cm, y=1.7cm, scale=0.9]
+							\draw[->, gray!70] (0.5,0) -- (3.9,0);
+							\draw[->, gray!70] (0.5,0) -- (0.5,1.0);
+							\foreach \x/\h/\c/\l in {1.0/0.1/Secondary/cat, 2.0/0.7/Accent/dog, 3.0/0.2/Primary/bird}{
+								\fill[\c!70] (0.5+\x-0.3,0) rectangle (0.5+\x+0.3,\h);
+								\node[font=\tiny] at (0.5+\x,\h+0.08) {\h};
+								\node[font=\tiny, text=\c!50!black] at (0.5+\x,-0.16) {\l};
+							}
+							\node[font=\tiny, text=Accent] at (2.5,0.95) {winner};
+						\end{tikzpicture}
+					\end{center}
+				\end{block}
+			\end{column}
+		\end{columns}
+	
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{From Probability to Class Label}
+		For binary classification, sigmoid output represents $\hat p=P(y=1\mid\mathbf{x})$. A threshold $t$ converts it to a label:
+		\[
+		\hat y=\begin{cases}1,&\hat p\geq t,\\0,&\hat p<t.\end{cases}
+		\]
+		\begin{itemize}
+			\item The default threshold is often $0.5$, but is not mandatory.
+			\item Lower thresholds usually produce more positive predictions.
+			\item Threshold choice should reflect the consequences of false positives and false negatives.
+			\item For multiclass softmax, a common rule is $\hat y=\arg\max_k p_k$.
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex]
+				\fill[Primary!20] (0,-0.16) rectangle (5,0.16);
+				\fill[Green!25] (5,-0.16) rectangle (10,0.16);
+				\draw[->, thick] (0,0) -- (10.6,0) node[right, font=\scriptsize] {$\hat p$};
+				\foreach \x/\l in {0/{$0$},5/{$0.5$},10/{$1$}}{
+					\draw (\x,0.1) -- (\x,-0.1);
+					\node[font=\tiny] at (\x,-0.32) {\l};
+				}
+				\draw[thick, Accent] (5,-0.5) -- (5,0.55) node[above, font=\scriptsize, text=Accent] {threshold $t=0.5$};
+				\node[font=\scriptsize, text=Primary] at (2.5,-0.72) {predict class $0$};
+				\node[font=\scriptsize, text=Green!60!black] at (7.5,-0.72) {predict class $1$};
+				\fill[Accent] (8.2,0) circle (2.4pt);
+				\node[font=\tiny, text=Accent] at (8.2,0.42) {e.g.\ $\hat p=0.82\ \Rightarrow$ class $1$};
+			\end{tikzpicture}
+		\end{center}
+	\end{frame}
+	
+	
+	
+	\begin{frame}[shrink=6]{Worked Example: Why Hidden Layers Matter (XOR)}
+		\small
+		
+		\textbf{XOR problem:} The positive class occurs when the inputs differ.
+		A single linear decision boundary cannot separate the two classes.
+		A hidden layer can learn intermediate features that the output neuron
+		combines to classify all four points correctly.
+		
+		\begin{center}
+			\begin{tikzpicture}[
+				scale=1.05, >=Latex,
+				pp/.style={circle, draw=Primary, fill=Primary!25, inner sep=2.4pt},
+				nn/.style={rectangle, draw=Secondary, fill=Secondary!30, inner sep=2.6pt}
+				]
+				% ---- Left: XOR is not linearly separable ----
+				\begin{scope}
+					\draw[->,gray!70] (-0.4,0) -- (2.4,0)
+					node[right,font=\tiny] {$x_1$};
+					\draw[->,gray!70] (0,-0.4) -- (0,2.4)
+					node[above,font=\tiny] {$x_2$};
+					
+					% XOR: positive when inputs differ
+					\node[pp] at (0.35,0.35) {};
+					\node[nn] at (0.35,1.9) {};
+					\node[nn] at (1.9,0.35) {};
+					\node[pp] at (1.9,1.9) {};
+					
+					\node[font=\tiny,text=Primary] at (0.35,0.12) {$+$};
+					\node[font=\tiny,text=Secondary] at (0.35,2.12) {$-$};
+					\node[font=\tiny,text=Secondary] at (1.9,0.57) {$-$};
+					\node[font=\tiny,text=Primary] at (1.9,2.12) {$+$};
+					
+					\draw[thick,Accent,dashed] (-0.15,2.25) -- (2.25,-0.15);
+					\node[font=\tiny,text=Accent,align=center] at (1.2,1.2)
+					{No single\\linear boundary};
+					
+					\node[font=\scriptsize,text=Text,align=center] at (1.0,-0.72)
+					{(a) Single neuron: cannot solve XOR};
+				\end{scope}
+				
+				% ---- Right: hidden features enable XOR ----
+				\begin{scope}[shift={(4.5,0)}]
+					\draw[->,gray!70] (-0.4,0) -- (2.4,0)
+					node[right,font=\tiny] {$x_1$};
+					\draw[->,gray!70] (0,-0.4) -- (0,2.4)
+					node[above,font=\tiny] {$x_2$};
+					
+					% Same XOR data; no misleading band
+					\node[pp] at (0.35,0.35) {};
+					\node[nn] at (0.35,1.9) {};
+					\node[nn] at (1.9,0.35) {};
+					\node[pp] at (1.9,1.9) {};
+					
+					\node[font=\tiny,text=Primary] at (0.35,0.12) {$+$};
+					\node[font=\tiny,text=Secondary] at (0.35,2.12) {$-$};
+					\node[font=\tiny,text=Secondary] at (1.9,0.57) {$-$};
+					\node[font=\tiny,text=Primary] at (1.9,2.12) {$+$};
+					
+					\node[draw=Green,fill=Green!12,rounded corners,
+					align=center,font=\scriptsize,text width=2.1cm]
+					at (1.0,1.15)
+					{Hidden layer\\learns useful\\features};
+					
+					\node[font=\scriptsize,text=Text,align=center] at (1.0,-0.72)
+					{(b) Hidden layer + output neuron: solves XOR};
+				\end{scope}
+			\end{tikzpicture}
+		\end{center}
+		
+		\vspace{-0.1em}
+		\takeaway{\footnotesize A single neuron creates a linear decision boundary.
+			Hidden neurons transform the inputs into useful intermediate features,
+			allowing the output neuron to learn a nonlinear classification rule.}
+	\end{frame}
+	
+	
+	
+	\begin{frame}[shrink=4]{Why Not Use the Perceptron Rule in Deep Networks?}
+		\small
+
+		The perceptron learning rule works for a single perceptron,
+		but extending it directly to every neuron in a multilayer
+		network creates two major difficulties:
+
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.55\textwidth}
+				\begin{itemize}
+					\item \textbf{No target labels for hidden neurons.}
+					The training data provides the correct class label for
+					the output, but not for each hidden neuron --- hidden
+					neurons learn intermediate features.
+					\item \textbf{Credit assignment problem.}
+					An output error alone does not tell us how much each
+					hidden weight contributed to that error.
+				\end{itemize}
+				\begin{block}{The Solution: Backpropagation}
+					\footnotesize
+					Define a \textbf{loss function} to measure error, use the
+					\textbf{chain rule} to compute gradients for every weight,
+					and let an \textbf{optimizer} (e.g., gradient descent)
+					update the parameters.
+				\end{block}
+			\end{column}
+			\begin{column}{0.41\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex,
+					n/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.5cm, inner sep=0pt, font=\scriptsize}]
+					\node[n, draw=Secondary, fill=Secondary!15] (x1) at (0,0.9) {$x_1$};
+					\node[n, draw=Secondary, fill=Secondary!15] (x2) at (0,-0.9) {$x_2$};
+					\node[n] (h1) at (2.1,0.9) {$h_1$};
+					\node[n] (h2) at (2.1,-0.9) {$h_2$};
+					\node[n, draw=Accent, fill=Accent!12] (o) at (4.2,0) {$\hat y$};
+					\draw[->, gray!70] (x1) -- (h1);
+					\draw[->, gray!70] (x1) -- (h2);
+					\draw[->, gray!70] (x2) -- (h1);
+					\draw[->, gray!70] (x2) -- (h2);
+					\draw[->, gray!70] (h1) -- (o);
+					\draw[->, gray!70] (h2) -- (o);
+					\node[font=\tiny, text=Accent] at (2.1,1.55) {``correct'' value?};
+					\node[font=\tiny, text=Accent] at (2.1,-1.55) {unknown!};
+					\node[font=\tiny, text=Green!60!black] at (4.2,0.75) {label $y$ known};
+					\node[font=\tiny, text=Secondary, align=center] at (2.1,-2.35) {only the output has a teacher};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+
+		\takeaway{\footnotesize
+			\textbf{Forward propagation:} calculate predictions.
+			\quad
+			\textbf{Backpropagation:} calculate gradients.
+			\quad
+			\textbf{Optimization:} update weights and biases.
+		}
+	\end{frame}
+	
+	
+	\subsection{How a Network Learns}
+	
+	
+	
+	\begin{frame}[shrink=4]{Why Do We Need a Loss Function?}
+		\small
+
+		\begin{block}{Core Idea}
+			A \textbf{loss function} measures how far a model's prediction
+			is from the correct answer. It converts prediction errors
+			into a numerical value that the network can learn to reduce.
+		\end{block}
+
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\textbf{Why is it important?}
+				\begin{itemize}
+					\item \textbf{Measures error:} quantifies the mismatch
+					between predictions and true labels.
+					\item \textbf{Compares models:} lower loss generally
+					means better predictions on the same data.
+					\item \textbf{Guides learning:} gradients of the loss
+					indicate how weights should change to reduce the error.
+				\end{itemize}
+				\begin{exampleblock}{Example: Binary Classification}
+					If the true label is $y=1$, predicting $\hat p=0.95$
+					incurs less loss than predicting $\hat p=0.20$
+					(binary cross-entropy).
+				\end{exampleblock}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\textbf{Loss over $N$ training examples:}
+				\[
+				J(\theta)=\frac{1}{N}\sum_{i=1}^{N}
+				\ell(y_i,\hat p_i),
+				\]
+				\begin{itemize}
+					\item $y_i$: true label; $\hat p_i$: predicted
+					probability for the relevant class.
+					\item $\ell(y_i,\hat p_i)$: loss for one example.
+					\item $\theta$: all trainable weights and biases.
+				\end{itemize}
+				\begin{center}
+					\begin{tikzpicture}[>=Latex,
+						bx/.style={rectangle, rounded corners=3pt, draw=Primary, fill=white, font=\scriptsize, minimum height=0.55cm, inner sep=3.5pt, align=center}]
+						\node[bx, draw=Secondary, fill=Secondary!10] (p) {predict};
+						\node[bx, right=0.4cm of p, draw=Accent, fill=Accent!8] (l) {loss};
+						\node[bx, right=0.4cm of l] (g) {gradients};
+						\node[bx, right=0.4cm of g] (u) {update $w$};
+						\draw[->, thick] (p) -- (l);
+						\draw[->, thick] (l) -- (g);
+						\draw[->, thick] (g) -- (u);
+						\draw[->, thick, Accent] (u) to[bend right=35] (p);
+					\end{tikzpicture}
+				\end{center}
+			\end{column}
+		\end{columns}
+
+		\takeaway{\footnotesize
+			Training aims to minimize the average loss by adjusting
+			the network's weights and biases. Regularization may also
+			be included to discourage overly complex models.
+		}
+	\end{frame}
+	
+	
+	
+	
+	
+	\begin{frame}[shrink=4]{Binary Cross-Entropy: A Binary Classification Use Case}
+		\small
+		
+		\textbf{Use case:} a network predicts whether a patient
+		has a disease ($y=1$) or not ($y=0$).
+		
+		For true label $y\in\{0,1\}$ and predicted probability
+		$\hat p=P(y=1\mid \mathbf{x})$, binary cross-entropy is
+		\[
+		\ell(y,\hat p)=-
+		\left[y\log\hat p+(1-y)\log(1-\hat p)\right].
+		\]
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.51\textwidth}
+				\textbf{Example: patient has the disease} ($y=1$)
+				\[
+				\hat p=0.8:\ \ell=-\log(0.8)\approx 0.223.
+				\]
+				
+				If the network predicts $\hat p=0.2$ instead:
+				\[
+				\ell=-\log(0.2)\approx 1.609.
+				\]
+				
+				\begin{block}{Interpretation}
+					The model assigning only $20\%$ probability to
+					the true positive class receives a much larger loss
+					than the model assigning $80\%$.
+				\end{block}
+			\end{column}
+			
+			\begin{column}{0.47\textwidth}
+				\begin{center}
+					\begin{tikzpicture}[x=3.1cm,y=0.85cm]
+						\draw[->,gray!70] (0,0)--(1.12,0)
+						node[right,font=\scriptsize] {$\hat p$};
+						\draw[->,gray!70] (0,0)--(0,2.25)
+						node[above,font=\scriptsize] {Loss};
+						\draw[very thick,Primary,domain=0.04:1,samples=70]
+						plot (\x,{-ln(\x)});
+						
+						\fill[Accent] (0.8,{-ln(0.8)}) circle (2pt);
+						\draw[dashed,Accent] (0.8,0)--(0.8,{-ln(0.8)});
+						\node[font=\tiny,anchor=west,text=Accent]
+						at (0.55,0.65) {$0.8,\;0.223$};
+						
+						\fill[Secondary] (0.2,{-ln(0.2)}) circle (2pt);
+						\draw[dashed,Secondary] (0.2,0)--(0.2,{-ln(0.2)});
+						\node[font=\tiny,anchor=west,text=Secondary]
+						at (0.23,1.8) {$0.2,\;1.609$};
+						
+						\node[font=\tiny] at (0.55,-0.32)
+						{Probability assigned to the true class};
+					\end{tikzpicture}
+				\end{center}
+			\end{column}
+		\end{columns}
+		
+		\takeaway{\footnotesize
+			Binary cross-entropy penalizes confident incorrect predictions.
+			During training, the ANN adjusts its weights to reduce the
+			average loss over the training examples.
+		}
+	\end{frame}
+	
+	
+	
+	
+	\begin{frame}[shrink=4]{Categorical Cross-Entropy: A Multiclass Use Case}
+		\small
+		
+		\textbf{Use case:} an ANN classifies an incoming email into
+		one of three mutually exclusive categories:
+		Spam, Promotions, or Important.
+		
+		For $K$ classes, one-hot target $y_k$ and predicted probabilities
+		$p_k$, categorical cross-entropy is
+		\[
+		\ell=-\sum_{k=1}^{K}y_k\log p_k.
+		\]
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.47\textwidth}
+				\textbf{Example: the email is Important}
+				$\Rightarrow$ true $\mathbf y=(0,0,1)$,
+				predicted $\mathbf p=(0.1,0.2,0.7)$:
+				\[
+				\ell=-\log(0.7)\approx 0.357.
+				\]
+				\textbf{Interpretation:} only the probability assigned to
+				the true class contributes to the loss for a one-hot target.
+			\end{column}
+			
+			\begin{column}{0.53\textwidth}
+				\textbf{Predicted probability for each class}
+				
+				\begin{center}
+					\begin{tikzpicture}[x=1.05cm,y=2.0cm]
+						\draw[->,gray!70] (0,0)--(3.8,0);
+						\draw[->,gray!70] (0,0)--(0,1.05)
+						node[above,font=\scriptsize] {$p_k$};
+						
+						\foreach \x/\h/\lab/\col in
+						{0.7/0.1/Spam/Secondary,
+							1.8/0.2/Promotions/Primary,
+							2.9/0.7/Important/Accent}{
+							\fill[\col!70] (\x-0.27,0)
+							rectangle (\x+0.27,\h);
+							\node[font=\scriptsize] at (\x,\h+0.07) {\h};
+							\node[font=\tiny,align=center] at (\x,-0.13) {\lab};
+						}
+						
+						\node[font=\tiny,text=Accent,align=center]
+						at (2.9,0.94) {True class};
+					\end{tikzpicture}
+				\end{center}
+				
+				If the network assigned only $0.2$ to Important:
+				$\ell=-\log(0.2)\approx1.609$ --- far higher.
+			\end{column}
+		\end{columns}
+		
+		\takeaway{\footnotesize
+			Softmax typically produces the class probabilities, and
+			categorical cross-entropy measures how much probability
+			the network assigns to the correct class.
+		}
+	\end{frame}
+	
+	
+	\begin{frame}{How Does a Network Learn?}
+		\small
+		\begin{enumerate}
+			\item \textbf{Forward pass:} push the input through the
+			network and produce a prediction $\hat{y}$.
+			\item \textbf{Loss:} measure the error, e.g., squared error
+			$E = \frac{1}{2}(y-\hat{y})^2$ (or cross-entropy for
+			classification).
+			\item \textbf{Backpropagation:} send the error
+			\emph{backwards} through the layers; the chain rule tells each
+			weight how much it contributed to the error
+			($\partial E / \partial w$). \;{\footnotesize (Network said
+				``cat'' but the truth was ``dog'' $\rightarrow$ the error
+				signal flows back to \emph{every} weight.)}
+			\item \textbf{Gradient descent update:} nudge every weight a
+			small step \emph{downhill}:
+			\[
+			w \;\leftarrow\; w - \eta \,\frac{\partial E}{\partial w}
+			\qquad (\eta = \text{learning rate})
+			\]
+		\end{enumerate}
+		\vspace{0.1em}
+		\begin{center}
+			\begin{tikzpicture}[scale=1.0]
+				\draw[->, gray!70] (0,0) -- (5.4,0) node[right,font=\scriptsize] {weight $w$};
+				\draw[->, gray!70] (0,0) -- (0,2.6) node[above,font=\scriptsize] {loss $E(w)$};
+				\draw[very thick, Primary, domain=0.4:5.2, samples=80] plot (\x, {0.1*(\x-2.8)^2+0.3});
+				\fill[Accent] (0.9,0.661) circle (2.2pt);
+				\fill[Accent] (1.55,0.456) circle (2.2pt);
+				\fill[Accent] (2.05,0.356) circle (2.2pt);
+				\fill[Accent] (2.45,0.312) circle (2.2pt);
+				\fill[Accent] (2.7,0.301) circle (2.2pt);
+				\draw[->, thick, gray] (1.02,0.62) -- (1.45,0.5);
+				\draw[->, thick, gray] (1.66,0.42) -- (1.97,0.37);
+				\draw[->, thick, gray] (2.16,0.34) -- (2.38,0.315);
+				\draw[->, thick, gray] (2.54,0.305) -- (2.66,0.302);
+				\node[font=\scriptsize, text=Text] at (1.15,1.0) {start};
+				\node[font=\scriptsize, text=Green] at (2.8,0.9) {minimum};
+				\draw[dashed, gray] (2.8,0.3) -- (2.8,0);
+				\node[font=\tiny, text=gray] at (2.8,-0.22) {best $w$};
+			\end{tikzpicture}
+		\end{center}
+	
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Backpropagation and the Chain Rule}
+		Backpropagation efficiently computes how the loss changes with each parameter. For
+		\[
+		L=L(a),\quad a=\phi(z),\quad z=wx+b,
+		\]
+		the chain rule gives
+		\[
+		\frac{\partial L}{\partial w}
+		=\frac{\partial L}{\partial a}
+		\frac{\partial a}{\partial z}
+		\frac{\partial z}{\partial w}.
+		\]
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,
+				vn/.style={circle, draw=Primary, fill=Primary!12, minimum size=0.62cm, inner sep=0pt, font=\scriptsize}]
+				\node[vn, draw=Secondary, fill=Secondary!15] (w) {$w$};
+				\node[vn, right=2.0cm of w] (z) {$z$};
+				\node[vn, right=2.0cm of z] (a) {$a$};
+				\node[vn, right=2.0cm of a, draw=Accent, fill=Accent!12] (L) {$L$};
+				\draw[->, thick] (w) -- node[above, font=\tiny] {$x$} (z);
+				\draw[->, thick] (z) -- node[above, font=\tiny] {$\phi'(z)$} (a);
+				\draw[->, thick] (a) -- node[above, font=\tiny] {$\partial L/\partial a$} (L);
+				\draw[->, very thick, Accent, dashed] (L) to[bend left=35]
+				node[below, font=\tiny, text=Accent] {the ``blame'' flows backward: multiply the local factors} (w);
+			\end{tikzpicture}
+		\end{center}
+		Since $\frac{\partial z}{\partial w}=x$:
+		\[
+		\boxed{\frac{\partial L}{\partial w}
+			=\frac{\partial L}{\partial a}\phi'(z)x}
+		\qquad
+		\frac{\partial L}{\partial b}
+		=\frac{\partial L}{\partial a}\phi'(z).
+		\]
+		This process propagates gradient information from output layers toward earlier layers.
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Backpropagation: Derivative Example}
+		Let
+		\[
+		z=wx+b,\quad a=\sigma(z),\quad L=\frac12(a-y)^2.
+		\]
+		Component derivatives:
+		\[
+		\frac{\partial L}{\partial a}=a-y,\quad
+		\frac{\partial a}{\partial z}=a(1-a),\quad
+		\frac{\partial z}{\partial w}=x.
+		\]
+		Therefore:
+		\[
+		\boxed{\frac{\partial L}{\partial w}=(a-y)a(1-a)x}
+		\]
+		\begin{examplebox}
+			\footnotesize
+			\textbf{Plug in numbers:} $x=2$, $y=1$, $w=0.5$, $b=0$
+			$\Rightarrow$ $z=1$, $a=\sigma(1)\approx0.731$:
+			\[
+			\frac{\partial L}{\partial w}=(0.731-1)(0.731)(0.269)(2)\approx-0.106.
+			\]
+			The gradient is \emph{negative} $\Rightarrow$ the update
+			\emph{increases} $w$: with $\eta=0.5$,
+			$w_{\text{new}}=0.5-0.5(-0.106)\approx\mathbf{0.55}$ --- the
+			prediction moves toward the truth.
+		\end{examplebox}
+		The gradient depends on prediction error, activation derivative, and input. Other losses, such as binary cross-entropy, yield different derivative expressions.
+	\end{frame}
+	
+	\begin{frame}{Batch, Mini-Batch, Epoch, and Iteration}
+		\begin{itemize}
+			\item \textbf{Epoch:} one complete pass through the training dataset.
+			\item \textbf{Batch:} examples used to compute one update.
+			\item \textbf{Mini-batch:} a subset used for one update.
+			\item \textbf{Iteration/step:} one parameter update.
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex]
+				\foreach \i in {1,...,9} \node[circle, draw=Primary, fill=Primary!15, inner sep=2.0pt] (d\i) at (\i*0.9,0) {};
+				\draw[thick, Accent] (0.6,0.42) -- (0.6,0.6) -- (2.95,0.6) -- (2.95,0.42);
+				\draw[thick, Accent] (3.3,0.42) -- (3.3,0.6) -- (5.65,0.6) -- (5.65,0.42);
+				\draw[thick, Accent] (6.0,0.42) -- (6.0,0.6) -- (8.35,0.6) -- (8.35,0.42);
+				\node[font=\tiny, text=Accent] at (1.775,0.85) {batch $\rightarrow$ 1 update};
+				\node[font=\tiny, text=Accent] at (4.475,0.85) {batch};
+				\node[font=\tiny, text=Accent] at (7.175,0.85) {batch};
+				\draw[->, thick, Primary] (0.6,-0.4) -- (8.35,-0.4);
+				\node[font=\tiny, text=Primary] at (4.475,-0.72) {one full pass over all batches $=$ \textbf{1 epoch}};
+			\end{tikzpicture}
+		\end{center}
+		If 1,000 examples are trained with mini-batches of 100, one epoch normally has 10 update steps.
+		\begin{itemize}
+			\item Batch gradient descent uses all examples per update.
+			\item Stochastic gradient descent uses one example per update.
+			\item Mini-batch gradient descent uses a small group per update.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Momentum and Adaptive Optimizers}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex]
+				\draw[->, gray!70] (0,0) -- (10.8,0) node[right, font=\scriptsize] {weight};
+				\draw[->, gray!70] (0,0) -- (0,2.5) node[above, font=\scriptsize] {loss};
+				\draw[very thick, Primary, domain=0.5:10.3, samples=80] plot (\x, {0.075*(\x-5.3)^2+0.25});
+				\draw[thick, Accent] (0.9,1.68) -- (7.0,0.29) -- (3.8,0.42) -- (6.3,0.27) -- (4.9,0.26) -- (5.5,0.25);
+				\fill[Accent] (0.9,1.68) circle (2pt);
+				\draw[thick, Green] (1.6,1.31) .. controls (3.4,0.55) and (4.4,0.3) .. (5.35,0.255);
+				\fill[Green] (1.6,1.31) circle (2pt);
+				\draw[dashed, gray] (5.3,0.26) -- (5.3,0);
+				\node[font=\tiny, text=gray] at (5.3,-0.18) {minimum};
+				\node[font=\tiny, text=Accent] at (3.4,-0.55) {plain GD: zigzag};
+				\node[font=\tiny, text=Green!60!black] at (8.6,-0.55) {momentum: smoother path};
+			\end{tikzpicture}
+		\end{center}
+		\textbf{Momentum} combines the current gradient with a running direction from previous updates, which can reduce oscillation.
+		\textbf{Adaptive optimizers} adjust effective step sizes using gradient information.
+		\begin{itemize}
+			\item Adam combines first-moment and second-moment estimates.
+			\item Adam is a common starting point.
+			\item SGD with momentum can also perform well.
+		\end{itemize}
+		An optimizer does not remove the need to select a sensible learning rate and monitor validation performance.
+	\end{frame}
+	
+	\subsection{Training in Practice}
+	
+	\begin{frame}{Reading Learning Curves}
+		\small
+		Learning curves show how model loss changes as training progresses.
+		\begin{center}
+			\begin{tikzpicture}[x=0.9cm,y=0.62cm]
+				\draw[->] (0,0) -- (7.1,0) node[right] {Epoch};
+				\draw[->] (0,0) -- (0,4.8) node[above] {Loss};
+				\draw[thick,Primary] plot[smooth] coordinates {(0.3,4.1)(1,2.8)(2,1.8)(3,1.2)(4,0.8)(5,0.55)(6.5,0.4)};
+				\draw[thick,Accent] plot[smooth] coordinates {(0.3,4.3)(1,3.1)(2,2.1)(3,1.6)(4,1.5)(5,1.8)(6.5,2.4)};
+				\node[Primary,anchor=west] at (4.5,0.35) {Training loss};
+				\node[Accent,anchor=west] at (4.5,2.7) {Validation loss};
+			\end{tikzpicture}
+		\end{center}
+		\begin{itemize}\small
+			\item Both losses high: the model may be underfitting.
+			\item Training loss decreases while validation loss rises: likely overfitting.
+			\item Select a model using validation performance, not training loss alone.
+		\end{itemize}
+		\takeaway{Early stopping can stop training near the point where validation performance is best.}
+	\end{frame}
+	
+	\begin{frame}[shrink=6]{Common Training Challenges}
+		\begin{itemize}
+			\item \textbf{Vanishing gradients:} gradients become very small across layers.
+			\item \textbf{Exploding gradients:} gradients become excessively large.
+			\item \textbf{Poor learning rate:} updates are too large or too small.
+			\item \textbf{Overfitting:} training performance improves but generalization does not.
+			\item \textbf{Feature scaling:} very different feature scales can make optimization harder.
+			\item \textbf{Class imbalance:} the model may favor the majority class.
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex]
+				\foreach \i/\h in {1/1.0, 2/0.45, 3/0.18, 4/0.06}{
+					\node[circle, draw=Primary, fill=Primary!12, minimum size=0.5cm, inner sep=0pt, font=\tiny] (L\i) at (\i*1.9,0) {$L_\i$};
+					\fill[Accent!70] (\i*1.9-\h*0.75,-0.4) rectangle (\i*1.9+\h*0.75,-0.6);
+				}
+				\pgfmathtruncatemacro{\jnext}{2}
+				\draw[->, gray!70] (L1) -- (L2);
+				\draw[->, gray!70] (L2) -- (L3);
+				\draw[->, gray!70] (L3) -- (L4);
+				\node[font=\tiny, text=Accent] at (3.85,-0.85) {gradient signal passed backward shrinks layer by layer (vanishing)};
+			\end{tikzpicture}
+		\end{center}
+		Potential responses include scaling, suitable activations and initialization, learning-rate tuning, regularization, early stopping, and class-weighted loss when appropriate.
+	\end{frame}
+	
+	\begin{frame}{Generalization: Data Splits}
+		\begin{itemize}
+			\item \textbf{Training set:} fits model parameters.
+			\item \textbf{Validation set:} selects hyperparameters and monitors generalization during development.
+			\item \textbf{Test set:} reserved for final evaluation after model choices are complete.
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}
+				\fill[Primary!25] (0,0) rectangle (8.4,0.55);
+				\fill[Green!25] (8.4,0) rectangle (10.2,0.55);
+				\fill[Accent!25] (10.2,0) rectangle (12,0.55);
+				\draw[gray!60] (0,0) rectangle (12,0.55);
+				\node[font=\scriptsize] at (4.2,0.275) {Train $\approx 70\%$ --- fit weights};
+				\node[font=\scriptsize] at (9.3,0.275) {Validate $15\%$};
+				\node[font=\scriptsize] at (11.1,0.275) {Test $15\%$};
+			\end{tikzpicture}
+		\end{center}
+		\textbf{Underfitting:} the model is too limited or insufficiently trained to capture important patterns.
+		\textbf{Overfitting:} the model learns training-specific details that do not generalize well.
+		\begin{block}{Good practice}
+			Do not repeatedly tune against the test set. Develop with training/validation data and reserve the test set for final evaluation.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Training a Neural Network in Practice}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{The recipe}\footnotesize
+					\begin{enumerate}\itemsep1pt
+						\item \textbf{Scale} the inputs (min-max / z-score)
+						--- gradient descent needs comparable ranges.
+						\item Split into \textbf{train / validation / test}.
+						\item Choose architecture (layers, neurons,
+						activation).
+						\item Train with \textbf{mini-batch gradient
+							descent}; monitor validation loss each epoch.
+						\item \textbf{Early stopping:} stop when validation
+						loss starts rising.
+					\end{enumerate}
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Watch out for overfitting}\footnotesize
+					\begin{itemize}\itemsep1pt
+						\item Network memorizes training noise (train loss
+						falls, validation loss rises).
+						\item Fixes: \textbf{early stopping},
+						\textbf{L2 regularization} (penalize large
+						weights), \textbf{dropout} (randomly switch off
+						neurons during training).
+						\item More (good) data usually beats a bigger
+						network.
+					\end{itemize}
+				\end{block}
+				\vspace{0.1em}
+				{\footnotesize \textbf{Hyperparameters to tune:} depth,
+					width, learning rate $\eta$, epochs, batch size (try grid
+					or random search on validation data).}
+			\end{column}
+		\end{columns}
+	
+	
+	\end{frame}
+	
+	%	\begin{frame}[shrink=4]{Evaluation Metrics}
+		%		\begin{itemize}
+			%			\item Accuracy: proportion of predictions that are correct.
+			%			\item Precision: proportion of predicted positives that are truly positive.
+			%			\item Recall: proportion of actual positives detected.
+			%			\item F1-score: harmonic mean of precision and recall.
+			%			\item ROC-AUC: summarizes ranking performance across thresholds.
+			%		\end{itemize}
+		%		\[
+		%		\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\quad
+		%		\text{Precision}=\frac{TP}{TP+FP},\quad
+		%		\text{Recall}=\frac{TP}{TP+FN}
+		%		\]
+		%		\begin{center}
+			%			\small
+			%			\begin{tabular}{rcc}
+				%				\toprule
+				%				& \multicolumn{2}{c}{\textbf{Predicted}}\\
+				%				\cmidrule(lr){2-3}
+				%				\textbf{Actual} & Positive & Negative\\
+				%				\midrule
+				%				Positive & \cellcolor{Green!25}$TP$ --- hit & \cellcolor{Accent!25}$FN$ --- miss\\
+				%				Negative & \cellcolor{Accent!25}$FP$ --- false alarm & \cellcolor{Green!25}$TN$ --- correct\\
+				%				\bottomrule
+				%			\end{tabular}
+			%		\end{center}
+		%		For imbalanced classes, accuracy alone can be misleading. Inspect the confusion matrix and select metrics that match the application.
+		%	\end{frame}
+	
+	%	\begin{frame}[shrink=4]{Thresholds and Class Imbalance}
+		%		\begin{itemize}
+			%			\item Lowering the threshold can increase recall but may increase false positives.
+			%			\item Raising the threshold may reduce false positives but can miss more positives.
+			%			\item The threshold should reflect the consequences of false positives and false negatives.
+			%		\end{itemize}
+		%		Possible responses to class imbalance:
+		%		\begin{itemize}
+			%			\item Class-weighted loss
+			%			\item Careful resampling of training data
+			%			\item Precision, recall, F1, and precision--recall analysis
+			%			\item Threshold selection using validation data
+			%		\end{itemize}
+		%		\begin{center}
+			%			\begin{tikzpicture}
+				%				\foreach \i in {1,...,9} \node[circle, draw=Primary, fill=Primary!25, inner sep=2.2pt] at (\i*0.55,0) {};
+				%				\node[circle, draw=Accent, fill=Accent!35, inner sep=2.2pt] at (5.5,0) {};
+				%				\node[font=\scriptsize, text=Primary] at (2.5,-0.5) {majority class ($90\%$)};
+				%				\node[font=\scriptsize, text=Accent] at (6.6,-0.5) {minority ($10\%$)};
+				%				\node[font=\tiny, text=Secondary] at (4.1,-0.95) {accuracy can hide failure on the rare class};
+				%			\end{tikzpicture}
+			%		\end{center}
+		%		Do not evaluate on artificially balanced test data when deployment performance under the real class distribution is the goal.
+		%	\end{frame}
+	%	
+	\begin{frame}[shrink=6]{Characteristics of ANN: Strengths and Limits}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Strengths}\footnotesize
+					\begin{itemize}\itemsep2pt
+						\item \textbf{Universal approximators} --- can
+						fit any continuous decision surface (given enough
+						hidden neurons and data).
+						\item Learns a \textbf{hierarchy of features} at
+						multiple levels of abstraction.
+						\item Tolerates \textbf{redundant / irrelevant
+							attributes} --- their weights are learned and
+						simply stay small.
+						\item Training is compute-intensive, but
+						\textbf{prediction is fast}.
+					\end{itemize}
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Limitations}\footnotesize
+					\begin{itemize}\itemsep1pt
+						\item A network that is too large
+						\textbf{overfits} --- control its size.
+						\item Needs \textbf{substantial data and
+							computation}.
+						\item Gradient descent may stop at a
+						\textbf{local minimum}.
+						\item \textbf{Sensitive to noise} --- an $L_2$
+						penalty on large weights helps.
+						\item \textbf{Missing values} are difficult to
+						handle.
+						\item Hard to \textbf{explain}; can inherit
+						\textbf{biases} in the data.
+					\end{itemize}
+				\end{block}
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		{\footnotesize Judge predictive performance together with cost,
+			robustness, interpretability, fairness, privacy, and the impact
+			of errors.}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Worked Example: End-to-End Pipeline}
+		Suppose a network estimates whether a student may need academic support.
+		\begin{enumerate}
+			\item Input: scaled attendance and assignment features.
+			\item Forward pass: transform features through hidden layers.
+			\item Output: sigmoid estimates $\hat p=P(y=1\mid\mathbf{x})$.
+			\item Loss: compare $\hat p$ with the observed label using binary cross-entropy.
+			\item Backpropagation: calculate gradients.
+			\item Update: use gradient descent or Adam.
+			\item Validation: monitor held-out validation examples.
+			\item Final evaluation: report suitable metrics on test data.
+		\end{enumerate}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,
+				st/.style={rectangle, rounded corners=3pt, draw=Primary, fill=white, minimum height=0.6cm, inner sep=3.5pt, font=\tiny, align=center}]
+				\node[st] (a) {scale \&\\ split};
+				\node[st, right=0.4cm of a, draw=Accent] (b) {forward\\ pass};
+				\node[st, right=0.4cm of b, draw=Accent] (c) {loss};
+				\node[st, right=0.4cm of c, draw=Accent] (d) {backprop\\ + update};
+				\node[st, right=0.4cm of d] (e) {validate\\ each epoch};
+				\node[st, right=0.4cm of e] (f) {test \&\\ report};
+				\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d);
+				\draw[->] (d)--(e); \draw[->] (e)--(f);
+				\draw[->, thick, Accent] (d) to[bend right=45] node[above, font=\tiny, text=Accent] {repeat} (b);
+			\end{tikzpicture}
+		\end{center}
+		\begin{block}{Responsible use}
+			When decisions affect students, a score should support careful review rather than automatically replace human judgment. Check data quality, errors, fairness, privacy, and intended use.
+		\end{block}
+	\end{frame}
+	
+	\subsection{Exercises and Summary}
+	
+	\begin{frame}[shrink=6]{Classroom Exercise 1 -- ANN by Hand}
+		\textbf{Task:} same architecture as the solved example (sigmoid
+		everywhere, biases $=0$), but now $x = (2, 1)$ and weights:
+		$h_1$: $(0.5,\,0.5)$; \; $h_2$: $(-1,\,1)$; \; output: $(1,\,-1)$.
+		\begin{enumerate}\small
+			\item Compute the hidden activations $a_1, a_2$.
+			\item Compute the network output and the predicted class
+			(threshold $0.5$).
+			\item If the output neuron used a \emph{linear} activation
+			instead of sigmoid, would the predicted class change?
+			\item Explain in one sentence why a \emph{single} neuron cannot
+			solve XOR.
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: $z_1 = 0.5(2)+0.5(1) = 1.5 \Rightarrow a_1 = 0.82$; \quad
+			$z_2 = -2+1 = -1 \Rightarrow a_2 = 0.27$.\\
+			2: $z = 0.82 - 0.27 = 0.55 \Rightarrow \hat{y} =
+			\sigma(0.55) \approx \mathbf{0.63} > 0.5 \Rightarrow$
+			\textbf{class $+$}.\\
+			3: linear output gives $z=0.55 > 0$ with threshold $z>0$
+			$\Rightarrow$ same class; the sigmoid only rescales the score.\\
+			4: XOR is \textbf{not linearly separable} --- one neuron draws
+			one straight line, and no straight line separates XOR.
+		\end{block}
+	\end{frame}
+	
+	%	\begin{frame}[shrink=6]{Quick Check: Loss and Evaluation}
+		%		A binary classifier predicts $\hat p=0.2$ for an example with true label $y=1$.
+		%		\begin{enumerate}\small
+			%			\item Calculate the binary cross-entropy loss.
+			%			\item Would the loss be larger or smaller if $\hat p=0.9$?
+			%		\end{enumerate}
+		%		A test set gives $TP=36$, $TN=50$, $FP=10$, $FN=4$.
+		%		\begin{enumerate}\small
+			%			\setcounter{enumi}{2}
+			%			\item Calculate accuracy, precision, and recall.
+			%			\item Which metric matters most if missing a positive case is costly?
+			%		\end{enumerate}
+		%		\begin{block}{Answer}
+			%			\footnotesize
+			%			$\ell=-\log(0.2)\approx1.609$; with $\hat p=0.9$:
+			%			$-\log(0.9)\approx0.105$ (much smaller --- confident and
+			%			correct).\\
+			%			Accuracy $=\frac{36+50}{100}=0.86$, \quad
+			%			Precision $=\frac{36}{46}\approx0.78$, \quad
+			%			Recall $=\frac{36}{40}=0.90$.\\
+			%			If false negatives are costly, monitor \textbf{recall} and tune
+			%			the decision threshold.
+			%		\end{block}
+		%	\end{frame}
+%	
+%	\begin{frame}{Summary: Artificial Neural Networks}
+%		\begin{enumerate}
+%			\item A neuron computes a weighted sum plus bias and applies an activation.
+%			\item Hidden layers and nonlinear activations allow flexible decision boundaries.
+%			\item Forward propagation produces predictions.
+%			\item A loss function measures mismatch between predictions and labels.
+%			\item Backpropagation computes gradients using the chain rule.
+%			\item An optimizer updates weights and biases.
+%			\item Validation, regularization, and suitable metrics help assess generalization.
+%		\end{enumerate}
+%		\[
+%		\boxed{\text{Inputs}\to\text{Forward pass}\to\text{Loss}
+%			\to\text{Backpropagation}\to\text{Parameter update}}
+%		\]
+%		%	\centering\textbf{End of ANN classification unit}
+%	\end{frame}
+	
+	
+	
+	
+% ============================================================
+% BREAK
+% ============================================================
+	\begin{frame}
+		\begin{center}
+			{\Huge \textbf{BREAK}}\\[12pt]
+			{\Large 10 minutes}\\[12pt]
+			{\small When we return: Support Vector Machines --- building
+			the widest street between two classes}
+		\end{center}
+	\end{frame}
+	
+		% ============================================================
+	% PART 2 -- SUPPORT VECTOR MACHINES
+	% ============================================================	
+	
+	
+	\section{Part 2: Support Vector Machines}
+	
+		\begin{frame}
+		\frametitle{Which decision boundary will classify unseen data more reliably?}
+		\begin{center}
+			\onlinefig[width=0.7\textwidth,keepaspectratio]{svm_lin_nonlin}
+		\end{center}
+	\end{frame}
+	
+	
+	
+	% ------------------------------------------------------------
+	\begin{frame}{Support Vector Machines: The Main Idea}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.47\textwidth}
+				\begin{itemize}
+					\item SVM is a supervised learning method commonly used for classification.
+					\item It learns a decision boundary between classes.
+					\item For linearly separable data, a standard SVM chooses the boundary with the \textbf{largest margin}.
+					\item \textbf{Kernel functions} can support nonlinear decision boundaries.
+				\end{itemize}
+				\begin{block}{Core intuition}
+					Do not merely separate the classes. Seek a boundary with the widest possible margin around it.
+				\end{block}
+			\end{column}
+			\begin{column}{0.51\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.74,>=Latex,
+					pospt/.style={circle,draw=Primary,fill=Primary!20,inner sep=2pt},
+					neg/.style={rectangle,draw=Secondary,fill=Secondary!25,inner sep=2pt}]
+					\draw[->,gray!70] (-0.2,0)--(5.0,0) node[right,font=\scriptsize] {$x_1$};
+					\draw[->,gray!70] (0,-0.2)--(0,4.5) node[above,font=\scriptsize] {$x_2$};
+					\foreach \x/\y in {0.7/2.8,1.1/3.3,1.5/2.7,1.7/3.6,2.0/3.1}
+					\node[pospt] at (\x,\y) {};
+					\foreach \x/\y in {3.0/0.8,3.4/1.3,3.8/0.7,4.0/1.7,4.3/1.1}
+					\node[neg] at (\x,\y) {};
+					\draw[very thick,Text] (1.3,0.25)--(3.9,4.2) node[above right,font=\scriptsize] {Decision boundary};
+					\draw[dashed,thick,Accent] (0.65,0.25)--(3.25,4.2);
+					\draw[dashed,thick,Accent] (1.95,0.25)--(4.55,4.2);
+					\node[font=\scriptsize,text=Primary] at (1.1,4.0) {Class $+1$};
+					\node[font=\scriptsize,text=Secondary] at (4.1,0.35) {Class $-1$};
+					\node[font=\scriptsize,text=Accent,fill=white,inner sep=1pt] at (3.8,2.8) {Margins};
+				\end{tikzpicture}
+				\vspace{0.2em}
+				{\scriptsize The dashed lines illustrate the margin boundaries; the points are illustrative.}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	
+	
+	\begin{frame}[shrink=5]{Motivation: Which Decision Boundary Is Best?}
+		\small
+		
+		When two classes are linearly separable, several decision
+		boundaries may correctly classify all training examples.
+		\textbf{Which boundary should we choose?}
+		
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,scale=0.9,
+				pp/.style={circle,draw=Primary,fill=Primary!20,inner sep=1.8pt},
+				nn/.style={rectangle,draw=Secondary,fill=Secondary!25,inner sep=2pt}]
+				
+				\draw[->,gray!70] (-0.15,0)--(4.5,0)
+				node[right,font=\scriptsize] {$x_1$};
+				\draw[->,gray!70] (0,-0.15)--(0,3.4)
+				node[above,font=\scriptsize] {$x_2$};
+				
+				% Positive class
+				\foreach \x/\y in {
+					0.7/0.7,1.4/0.6,1.0/1.4,
+					1.7/1.0,0.7/2.0,1.5/1.8}
+				\node[pp] at (\x,\y) {};
+				
+				% Negative class
+				\foreach \x/\y in {
+					2.7/2.0,3.3/1.8,3.1/2.7,
+					2.4/2.8,3.7/2.4,3.8/1.5}
+				\node[nn] at (\x,\y) {};
+				
+				% Illustrative separating boundaries
+				\draw[thick,Green,dotted] (0.3,3.1)--(2.1,0.1);
+				\draw[thick,Accent,dashed] (1.0,3.2)--(2.8,0.2);
+				\draw[very thick,Text] (1.8,3.2)--(3.6,0.2);
+				
+				\node[font=\scriptsize,text=Green,fill=white,inner sep=1pt]
+				at (0.6,2.7) {A};
+				\node[font=\scriptsize,text=Accent,fill=white,inner sep=1pt]
+				at (1.6,2.5) {B};
+				\node[font=\scriptsize,text=Text,fill=white,inner sep=1pt]
+				at (3.1,2.1) {C};
+				
+			\end{tikzpicture}
+			
+			\footnotesize
+			\textcolor{Primary}{\textbullet\ Positive class}
+			\qquad
+			\textcolor{Secondary}{\rule{0.12cm}{0.12cm}\ Negative class}
+		\end{center}
+		
+		\begin{itemize}\footnotesize
+			\item Multiple decision boundaries may classify all training
+			examples correctly.
+			\item A linear SVM chooses the boundary that maximizes the
+			\textbf{minimum perpendicular distance} from the boundary
+			to the closest training points of both classes.
+			\item This distance defines the \textbf{margin}. The closest
+			training points are called \textbf{support vectors}.
+			\item A larger margin can improve generalization, although it
+			does not guarantee better performance on unseen data.
+		\end{itemize}
+		
+		\takeaway{SVM follows the maximum-margin principle rather than simply finding any separating boundary.}
+	\end{frame}
+	
+%	
+%	\begin{frame}[shrink=5]{Motivation: Which Boundary Is Best?}
+%		\small
+%		When classes are linearly separable, many boundaries may classify the training points correctly. Which boundary should we prefer?
+%		\begin{center}
+%			\begin{tikzpicture}[>=Latex,scale=0.9,
+%				pp/.style={circle,draw=Primary,fill=Primary!20,inner sep=1.8pt},
+%				nn/.style={rectangle,draw=Secondary,fill=Secondary!25,inner sep=2pt}]
+%				\draw[->,gray!70] (-0.15,0)--(4.5,0) node[right,font=\scriptsize] {$x_1$};
+%				\draw[->,gray!70] (0,-0.15)--(0,3.4) node[above,font=\scriptsize] {$x_2$};
+%				\foreach \x/\y in {0.7/0.7,1.4/0.6,1.0/1.4,1.7/1.0,0.7/2.0,1.5/1.8}
+%				\node[pp] at (\x,\y) {};
+%				\foreach \x/\y in {2.7/2.0,3.3/1.8,3.1/2.7,2.4/2.8,3.7/2.4,3.8/1.5}
+%				\node[nn] at (\x,\y) {};
+%				\draw[thick,Green,dotted] (0.3,3.1)--(2.1,0.1);
+%				\draw[thick,Accent,dashed] (1.0,3.2)--(2.8,0.2);
+%				\draw[very thick,Text] (1.8,3.2)--(3.6,0.2);
+%				\node[font=\scriptsize,text=Green,fill=white,inner sep=1pt] at (0.6,2.7) {A};
+%				\node[font=\scriptsize,text=Accent,fill=white,inner sep=1pt] at (1.6,2.5) {B};
+%				\node[font=\scriptsize,text=Text,fill=white,inner sep=1pt] at (3.1,2.1) {C};
+%			\end{tikzpicture}
+%		\end{center}
+%		\begin{itemize}\footnotesize
+%			\item Several lines may separate the observed training examples.
+%			\item A standard linear SVM selects the separating boundary that maximizes the minimum perpendicular distance to the closest training points.
+%			\item A larger margin can help generalization, but it does not guarantee better performance on every unseen dataset.
+%		\end{itemize}
+%		\takeaway{The SVM criterion is maximum margin—not simply finding any line that separates the training data.}
+%	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Maximum Margin and Support Vectors}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.54\textwidth}
+				\centering
+				
+				
+				\begin{figure}
+					\onlinefig[scale=0.24]{svm_margin}
+				\end{figure}
+				
+%				\begin{tikzpicture}[scale=0.83,>=Latex,
+%					pp/.style={circle,draw=Primary,fill=Primary!20,inner sep=1.8pt},
+%					nn/.style={rectangle,draw=Secondary,fill=Secondary!25,inner sep=2pt}]
+%					\draw[->,gray!70] (-0.15,0)--(4.5,0) node[right,font=\scriptsize] {$x_1$};
+%					\draw[->,gray!70] (0,-0.15)--(0,4.2) node[above,font=\scriptsize] {$x_2$};
+%					% Parallel margins and central boundary: negative-slope lines
+%					\draw[dashed,thick,Accent] (0.15,3.5)--(3.65,0);
+%					\draw[very thick,Text] (0.65,4.1)--(4.15,0.6);
+%					\draw[dashed,thick,Accent] (1.65,4.1)--(4.45,1.3);
+%					\node[font=\tiny,fill=white,inner sep=1pt] at (0.75,2.85) {$f(\mathbf{x})=+1$};
+%					\node[font=\tiny,fill=white,inner sep=1pt] at (2.35,2.4) {$f(\mathbf{x})=0$};
+%					\node[font=\tiny,fill=white,inner sep=1pt] at (3.55,2.0) {$f(\mathbf{x})=-1$};
+%					\foreach \x/\y in {2.5/3.4,2.9/3.1,3.25/2.8,3.5/3.4,3.8/3.0}
+%					\node[pp] at (\x,\y) {};
+%					\foreach \x/\y in {0.45/0.6,0.75/0.9,1.0/0.45,1.2/1.1,1.5/0.7}
+%					\node[nn] at (\x,\y) {};
+%					% Illustrative support vectors on the margin lines
+%					\node[pp,draw=Accent,line width=1.1pt] at (2.5,3.4) {};
+%					\node[nn,draw=Accent,line width=1.1pt] at (1.5,0.7) {};
+%					\draw[<->,thick,Green] (2.2,1.9)--(2.8,2.5);
+%					\node[font=\scriptsize,text=Green,fill=white,inner sep=1pt] at (3.15,2.25) {margin width};
+%				\end{tikzpicture}
+			\end{column}
+			\begin{column}{0.44\textwidth}
+				\small
+				\textbf{Margin}\
+				The perpendicular distance between the two margin boundaries.
+				\vspace{0.5em}
+				
+				\textbf{Support vectors}\
+				Training observations that constrain the fitted SVM solution.
+				\begin{itemize}\footnotesize
+					\item In a hard-margin SVM, support vectors lie on the margin boundaries.
+					\item In a soft-margin SVM, support vectors can lie on the margin, inside it, or on the wrong side of the decision boundary.
+					\item Non-support vectors generally do not affect the current fitted solution.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+%		\takeaway{Support vectors are the critical observations for the fitted margin; they are not simply all correctly classified points.}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+
+% ------------------------------------------------------------
+\begin{frame}{Decision Function: Classify a New Point}
+	
+	\begin{columns}[T,onlytextwidth]
+		
+		% Left column: explanation and worked example
+		\begin{column}{0.46\textwidth}
+			
+			\textbf{Decision function}
+			
+			The linear SVM computes the score
+			\[
+			f(\mathbf{x})=\mathbf{w}^{T}\mathbf{x}+b.
+			\]
+			
+			The predicted class is determined by its sign:
+			\[
+			\hat y=
+			\begin{cases}
+				+1, & f(\mathbf{x})\geq 0,\\
+				-1, & f(\mathbf{x})<0.
+			\end{cases}
+			\]
+			
+			\textbf{Worked example}
+				Let $\mathbf{w}=(1,1)$, $b=-3$, and
+				$\mathbf{x}=(2,2)$.
+				\[
+				\begin{aligned}
+					f(\mathbf{x})
+					&=1(2)+1(2)-3\\
+					&=1>0.
+				\end{aligned}
+				\]
+				Therefore, the predicted class is $\boxed{+1}$.
+		
+	
+		\end{column}
+		
+		% Right column: supporting figure
+		\begin{column}{0.52\textwidth}
+			
+			\centering
+			\onlinefig[width=\linewidth,height=0.70\textheight,
+			keepaspectratio]{decision_fn}
+			
+			\vspace{0.2em}
+			{\footnotesize
+				The decision boundary is $f(\mathbf{x})=0$.
+				The perpendicular distance is
+				$\displaystyle \frac{|f(\mathbf{x})|}{\|\mathbf{w}\|}$.
+			}
+			
+		\end{column}
+		
+	\end{columns}
+	
+\end{frame}
+% ------------------------------------------------------------
+
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Margin Boundaries and Margin Width}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				Under the canonical SVM scaling, the decision boundary and
+				margin boundaries are
+				\[
+				\mathbf{w}^{T}\mathbf{x}+b=0,\quad
+				\mathbf{w}^{T}\mathbf{x}+b=+1,\quad
+				\mathbf{w}^{T}\mathbf{x}+b=-1.
+				\]
+				The perpendicular distance from the central boundary to
+				either margin is $1/\|\mathbf{w}\|$. Hence,
+				\[
+				\boxed{\text{Full margin width}=\frac{2}{\|\mathbf{w}\|}}.
+				\]
+				\textbf{Numerical example:} if $\mathbf{w}=(3,4)$, then
+				$\|\mathbf{w}\|=\sqrt{3^2+4^2}=5$: distance to either
+				margin $=1/5=0.2$, full width $=2/5=0.4$.
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.78, >=Latex,
+					pp/.style={circle, draw=Primary, fill=Primary!25, inner sep=2.2pt},
+					nn/.style={rectangle, draw=Secondary, fill=Secondary!30, inner sep=2.4pt}]
+					\draw[->,gray!70] (-0.2,0)--(5.0,0) node[right,font=\tiny] {$x_1$};
+					\draw[->,gray!70] (0,-0.2)--(0,4.4) node[above,font=\tiny] {$x_2$};
+					\foreach \x/\y in {0.7/2.8,1.1/3.3,1.5/2.7,1.7/3.6,2.0/3.1}
+					\node[pp] at (\x,\y) {};
+					\foreach \x/\y in {3.0/0.8,3.4/1.3,3.8/0.7,4.0/1.7,4.3/1.1}
+					\node[nn] at (\x,\y) {};
+					\draw[very thick,Text] (1.3,0.25)--(3.9,4.2);
+					\draw[dashed,thick,Accent] (0.65,0.25)--(3.25,4.2);
+					\draw[dashed,thick,Accent] (1.95,0.25)--(4.55,4.2);
+					\draw[<->, very thick, Green] (2.62,2.35) -- (3.28,3.25)
+					node[midway, right, font=\tiny, text=Green!60!black] {$\frac{2}{\|\mathbf{w}\|}$};
+					\node[font=\scriptsize,text=Primary] at (1.1,4.0) {Class $+1$};
+					\node[font=\scriptsize,text=Secondary] at (4.1,0.35) {Class $-1$};
+					\node[font=\tiny,text=Text,fill=white,inner sep=1pt] at (2.45,1.15) {$\mathbf{w}^{T}\mathbf{x}+b=0$};
+					\node[font=\tiny,text=Accent] at (1.35,0.7) {$=-1$};
+					\node[font=\tiny,text=Accent] at (4.0,3.85) {$=+1$};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\begin{itemize}\footnotesize
+			\item $\|\mathbf{w}\|=\sqrt{w_1^2+\cdots+w_d^2}$ is the Euclidean norm; a smaller norm means a wider margin.
+			\item Constraints fix the scale: multiplying $\mathbf{w}$ and $b$ by the same constant leaves the boundary unchanged.
+		\end{itemize}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Hard-Margin SVM: The Optimization Goal}
+
+		
+		
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.4\textwidth}
+						For linearly separable training data $(\mathbf{x}_i,y_i)$ with $y_i\in\{-1,+1\}$, hard-margin SVM solves
+				\[
+				\min_{\mathbf{w},b}\;\frac12\|\mathbf{w}\|^2
+				\quad\text{subject to}\quad
+				y_i(\mathbf{w}^{T}\mathbf{x}_i+b)\geq1,\quad i=1,\ldots,n.
+				\]
+				\begin{itemize}
+					\item The constraints require every training point to be correctly classified and on or beyond its class's margin.
+					\item Minimizing $\|\mathbf{w}\|^2$ maximizes the margin because the full margin width is $2/\|\mathbf{w}\|$.
+					\item Hard-margin SVM is sensitive to outliers and cannot satisfy the constraints when the training data are not linearly separable.
+				\end{itemize}
+			
+			\end{column}
+			\begin{column}{0.6\textwidth}
+				\begin{figure}
+					\onlinefig[scale=0.18]{svm_plan}
+				\end{figure}
+			\end{column}
+		\end{columns}
+		
+		
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Soft-Margin SVM: Allowing Violations}
+		Real datasets may overlap or contain mislabeled observations.
+		Soft-margin SVM introduces slack variables $\xi_i\geq0$:
+		\[
+		\min_{\mathbf{w},b,\boldsymbol{\xi}}
+		\frac12\|\mathbf{w}\|^2+C\sum_{i=1}^{n}\xi_i
+		\quad\text{subject to}\quad
+		y_i(\mathbf{w}^{T}\mathbf{x}_i+b)\geq1-\xi_i.
+		\]
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.40\textwidth}
+				\begin{center}
+					\small
+					\begin{tabular}{cl}
+						\toprule
+						Slack $\xi_i$ & Meaning \\
+						\midrule
+						$0$ & Beyond margin, correct \\
+						$0<\xi_i<1$ & Inside margin, correct \\
+						$1$ & On the boundary \\
+						$>1$ & Misclassified \\
+						\bottomrule
+					\end{tabular}
+				\end{center}
+			\end{column}
+			\begin{column}{0.56\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.72, >=Latex,
+					pp/.style={circle, draw=Primary, fill=Primary!25, inner sep=2.0pt},
+					nn/.style={rectangle, draw=Secondary, fill=Secondary!30, inner sep=2.2pt}]
+					\draw[->,gray!70] (-0.2,0)--(4.6,0) node[right,font=\tiny] {$x_1$};
+					\draw[->,gray!70] (0,-0.2)--(0,4.2) node[above,font=\tiny] {$x_2$};
+					\draw[very thick,Text] (1.3,0.25)--(3.4,3.7);
+					\draw[dashed,thick,Accent] (0.7,0.25)--(2.8,3.7);
+					\draw[dashed,thick,Accent] (1.9,0.25)--(4.0,3.7);
+					\foreach \x/\y in {0.8/2.6,1.2/3.0,1.6/2.5}
+					\node[pp] at (\x,\y) {};
+					\foreach \x/\y in {3.2/0.9,3.5/1.4,3.7/0.8}
+					\node[nn] at (\x,\y) {};
+					% violations
+					\node[pp] at (3.1,1.9) {}; % inside margin, correct: 0<xi<1
+					\node[nn] at (2.55,2.6) {}; % misclassified: xi>1
+					\draw[thick, Accent] (3.1,1.9) to[bend left=25] (3.75,2.4)
+					node[midway, right, font=\tiny, text=Accent] {$0<\xi<1$};
+					\draw[thick, Accent] (2.55,2.6) to[bend right=25] (1.85,3.2)
+					node[midway, left, font=\tiny, text=Accent] {$\xi>1$};
+					\node[font=\tiny,text=Accent] at (0.85,0.75) {$\xi=0$: safe};
+					\node[font=\scriptsize,text=Secondary] at (2.2,-0.75) {slack measures the violation};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\takeaway{The first term favors a wide margin; the slack penalty $C\sum\xi_i$ discourages violations.}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Understanding the Parameter $C$}
+		\begin{center}
+			\begin{tabular}{p{0.20\linewidth}p{0.34\linewidth}p{0.34\linewidth}}
+				\toprule
+				& \textbf{Smaller $C$} & \textbf{Larger $C$} \\
+				\midrule
+				Violation penalty & Lower & Higher \\
+				Margin & Often wider & May be narrower \\
+				Training violations & More may be tolerated & Penalized more strongly \\
+				Possible risk & Underfitting if too small & Noise sensitivity/overfitting if too large \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{center}
+			\begin{tikzpicture}[scale=0.62, >=Latex,
+				pp/.style={circle, draw=Primary, fill=Primary!25, inner sep=1.9pt},
+				nn/.style={rectangle, draw=Secondary, fill=Secondary!30, inner sep=2.1pt}]
+				% ---- small C: wide margin, violations tolerated ----
+				\begin{scope}
+					\draw[->,gray!70] (-0.1,0)--(4.0,0);
+					\draw[->,gray!70] (0,-0.1)--(0,3.4);
+					\draw[very thick,Text] (0.6,0.2)--(3.0,3.2);
+					\draw[dashed,thick,Accent] (0.1,0.2)--(2.5,3.2);
+					\draw[dashed,thick,Accent] (1.1,0.2)--(3.5,3.2);
+					\foreach \x/\y in {0.7/2.4,1.0/2.8,1.4/2.3} \node[pp] at (\x,\y) {};
+					\foreach \x/\y in {2.6/1.0,2.9/1.5,3.2/0.9} \node[nn] at (\x,\y) {};
+					\node[pp] at (2.45,2.0) {};
+					\node[nn] at (1.85,1.35) {};
+					\node[font=\scriptsize,text=Text] at (2.0,-0.55) {\textbf{Small $C$}: wide street,};
+					\node[font=\scriptsize,text=Text] at (2.0,-1.05) {some violations allowed};
+				\end{scope}
+				% ---- large C: narrow margin, few violations ----
+				\begin{scope}[shift={(5.6,0)}]
+					\draw[->,gray!70] (-0.1,0)--(4.0,0);
+					\draw[->,gray!70] (0,-0.1)--(0,3.4);
+					\draw[very thick,Text] (1.6,0.2)--(3.4,3.2);
+					\draw[dashed,thick,Accent] (1.25,0.2)--(3.05,3.2);
+					\draw[dashed,thick,Accent] (1.95,0.2)--(3.75,3.2);
+					\foreach \x/\y in {0.9/1.9,1.2/2.4,1.5/1.6} \node[pp] at (\x,\y) {};
+					\foreach \x/\y in {2.8/0.6,3.1/1.0,3.3/0.5} \node[nn] at (\x,\y) {};
+					\node[pp] at (3.35,1.85) {};
+					\node[nn] at (2.4,1.7) {};
+					\node[font=\scriptsize,text=Text] at (2.0,-0.55) {\textbf{Large $C$}: narrow street,};
+					\node[font=\scriptsize,text=Text] at (2.0,-1.05) {violations punished hard};
+				\end{scope}
+			\end{tikzpicture}
+		\end{center}
+		\begin{block}{Interpretation}
+			$C$ controls the trade-off between margin size and training
+			violations --- tendencies, not guarantees. Choose $C$ with
+			validation or cross-validation, never by repeatedly checking
+			the held-out test set.
+		\end{block}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	
+	
+	% ------------------------------------------------------------
+
+	% ------------------------------------------------------------
+	
+	
+	
+	\begin{frame}[shrink=5]{The Kernel Trick: From Linear to Nonlinear}
+		\small
+		Some data cannot be separated by a single threshold or straight line in the original feature space. A feature transformation can make the pattern easier to separate.
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\centering
+				\textbf{Original one-dimensional space}
+				\begin{tikzpicture}[scale=0.72,>=Latex]
+					\draw[->,gray!70] (-3.7,0)--(3.7,0) node[right] {$x$};
+					\foreach \x in {-3,3} \node[rectangle,draw=Secondary,fill=Secondary!30,inner sep=2.4pt] at (\x,0.15) {};
+					\foreach \x in {-1,1} \node[circle,draw=Primary,fill=Primary!25,inner sep=2.3pt] at (\x,0.15) {};
+					\node[font=\scriptsize,text=Secondary] at (-3,-0.45) {$-$};
+					\node[font=\scriptsize,text=Primary] at (-1,-0.45) {$+$};
+					\node[font=\scriptsize,text=Primary] at (1,-0.45) {$+$};
+					\node[font=\scriptsize,text=Secondary] at (3,-0.45) {$-$};
+					\node[font=\scriptsize,align=center] at (0,1.0) {No single threshold separates the classes};
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\centering
+				\textbf{After mapping $\phi(x)=x^2$}
+				\begin{tikzpicture}[scale=0.72,>=Latex]
+					\draw[->,gray!70] (-0.2,0)--(3.9,0) node[right] {$\phi(x)=x^2$};
+					\node[circle,draw=Primary,fill=Primary!25,inner sep=2.3pt] at (0.7,0.25) {};
+					\node[circle,draw=Primary,fill=Primary!25,inner sep=2.3pt] at (1.0,0.25) {};
+					\node[rectangle,draw=Secondary,fill=Secondary!30,inner sep=2.4pt] at (3.0,0.25) {};
+					\node[rectangle,draw=Secondary,fill=Secondary!30,inner sep=2.4pt] at (3.4,0.25) {};
+					\draw[dashed,very thick,Green] (2.0,-0.15)--(2.0,0.75);
+					\node[font=\scriptsize,text=Green,above] at (2.0,0.75) {$x^2=5$ threshold};
+					\node[font=\scriptsize,text=Primary] at (0.8,-0.35) {$1$};
+					\node[font=\scriptsize,text=Secondary] at (3.2,-0.35) {$9$};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\begin{block}{What the kernel trick does}
+			A kernel computes inner products in a transformed feature space without explicitly constructing all transformed features:
+			\[
+			K(\mathbf{x},\mathbf{z})=\phi(\mathbf{x})^T\phi(\mathbf{z}).
+			\]
+		\end{block}
+		\takeaway{The separator is linear in the transformed feature space, but can correspond to a nonlinear boundary in the original space.}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	
+	
+	\begin{frame}[shrink=5]{Common SVM Kernels}
+%		\begin{center}
+%			\begin{tabular}{p{0.19\linewidth}p{0.49\linewidth}p{0.23\linewidth}}
+%				\toprule
+%				Kernel & Typical form & Main idea \\
+%				\midrule
+%				Linear & $K(\mathbf{x},\mathbf{z})=\mathbf{x}^{T}\mathbf{z}$ & Linear boundary \\
+%				Polynomial & $K(\mathbf{x},\mathbf{z})=(\gamma\mathbf{x}^{T}\mathbf{z}+r)^d$ & Feature interactions \\
+%				RBF (Gaussian) & $K(\mathbf{x},\mathbf{z})=\exp(-\gamma\|\mathbf{x}-\mathbf{z}\|^2)$ & Flexible nonlinear boundary \\
+%				\bottomrule
+%			\end{tabular}
+%		\end{center}
+	
+		
+		\begin{figure}
+			\onlinefig[scale=0.18]{svm_kernel}
+		\end{figure}
+			\begin{itemize}\small
+			\item For the RBF kernel, $\gamma$ controls how quickly similarity decreases with distance.
+			\item Large $\gamma$ can produce highly local, intricate boundaries; small $\gamma$ produces smoother boundaries.
+			\item A common starting point is to compare linear and RBF SVMs, then tune $C$ and (for RBF) $\gamma$ by cross-validation.
+		\end{itemize}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Feature Scaling and Avoiding Data Leakage}
+		\begin{itemize}
+			\item SVMs—especially RBF and other distance-based kernels—are sensitive to feature scales.
+			\item For example, income measured in thousands can numerically dominate age measured in years.
+			\item Standardize or otherwise scale features using statistics learned from the training data only.
+			\item Use a preprocessing pipeline so scaling is fitted separately inside each cross-validation training fold.
+		\end{itemize}
+		\begin{alertblock}{Avoid data leakage}
+			Split the data first. Fit the scaler on training data and apply that fitted scaler to validation/test data. Do not fit preprocessing on the full dataset before splitting.
+		\end{alertblock}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Multiclass SVM}
+		A basic SVM is a binary classifier. Common strategies extend it to multiple classes.
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{One-vs-Rest (OvR)}
+					Train one classifier per class, separating that class from all remaining classes.
+				\end{block}
+				\textbf{Example:} three fruit classes require three binary classifiers.
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{One-vs-One (OvO)}
+					Train one classifier for each pair of classes, then combine their predictions.
+				\end{block}
+				\textbf{Example:} three fruit classes require three pairwise classifiers.
+			\end{column}
+		\end{columns}
+		\vspace{0.5em}
+		The strategy depends on the implementation and configuration; class selection is based on the resulting scores or votes.
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Model Evaluation and Tuning}
+		\begin{enumerate}
+			\item Split data into training and held-out test sets; use cross-validation on training data for model selection.
+			\item Tune the kernel, $C$, and (for RBF) $\gamma$ using cross-validation.
+			\item Evaluate using a confusion matrix, accuracy, precision, recall, and F1-score as appropriate.
+			\item For imbalanced classes, inspect class-wise metrics and consider class weights.
+			\item After selecting the model, evaluate it on the held-out test set once for a final estimate of generalization.
+		\end{enumerate}
+		\takeaway{Use validation data for decisions; reserve the test set for the final evaluation.}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Solved Example: Margin, Support Vectors, and Prediction}
+		Let $\mathbf{w}=(1,1)$ and $b=-1$, so $f(\mathbf{x})=x_1+x_2-1$.
+		\begin{center}
+			\footnotesize
+			\begin{tabular}{@{}lcccl@{}}
+				\toprule
+				Point & Coordinates & Class $y$ & $f(\mathbf{x})$ & Interpretation \\
+				\midrule
+				A & $(2,0)$ & $+1$ & $+1$ & On $+1$ margin \\
+				B & $(0,2)$ & $+1$ & $+1$ & On $+1$ margin \\
+				C & $(0,0)$ & $-1$ & $-1$ & On $-1$ margin \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Margin width}\small
+					$\|\mathbf{w}\|=\sqrt{1^2+1^2}=\sqrt2$\\
+					$\displaystyle \frac{2}{\|\mathbf{w}\|}=\frac{2}{\sqrt2}=\sqrt2\approx1.41$
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Test point $(1.5,1)$}\small
+					$f=1.5+1-1=1.5>0$, so predict class $+1$.\\
+					Distance to boundary: $\displaystyle\frac{|1.5|}{\sqrt2}\approx1.06$.
+				\end{block}
+			\end{column}
+		\end{columns}
+		\takeaway{The score's sign gives the predicted class; the distance formula gives geometric distance, not probability.}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Classroom Exercise: SVM by Hand}
+		A trained linear SVM has $\mathbf{w}=(1,1)$ and $b=-3$, so $f(\mathbf{x})=x_1+x_2-3$.
+		\begin{center}
+			\footnotesize
+			\begin{tabular}{@{}lccc@{}}
+				\toprule
+				Point & Coordinates & Class & $f(\mathbf{x})$ \\
+				\midrule
+				$P_1$ & $(3,1)$ & $+1$ & ? \\
+				$P_2$ & $(4,2)$ & $+1$ & ? \\
+				$P_3$ & $(3,3)$ & $+1$ & ? \\
+				$P_4$ & $(0,0)$ & $-1$ & ? \\
+				$P_5$ & $(1,-1)$ & $-1$ & ? \\
+				$P_6$ & $(0,2)$ & $-1$ & ? \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{enumerate}\small
+			\item Compute $f(\mathbf{x})$ for all points and check whether $y_i f(\mathbf{x}_i)\geq1$.
+			\item Identify the support vectors and calculate the full margin width.
+			\item Classify test points $(2,2)$ and $(2,0)$.
+			\item Explain how a large versus small $C$ affects the response to a mislabeled training point.
+		\end{enumerate}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}[shrink=5]{Classroom Exercise: Suggested Answers}
+		\begin{itemize}
+			\item Scores: $f(P_1)=1$, $f(P_2)=3$, $f(P_3)=3$, $f(P_4)=-3$, $f(P_5)=-3$, $f(P_6)=-1$.
+			\item All points satisfy $y_i f(\mathbf{x}_i)\geq1$.
+			\item Support vectors in this example: $P_1$ with score $+1$ and $P_6$ with score $-1$.
+			\item $\|\mathbf{w}\|=\sqrt2$, so the full margin width is $2/\sqrt2=\sqrt2\approx1.41$.
+			\item $(2,2)$ has score $+1$, so it is class $+1$ and lies on the positive margin. $(2,0)$ has score $-1$, so it is class $-1$ and lies on the negative margin.
+		\end{itemize}
+		\begin{block}{Question 4: Expected explanation}
+			Large $C$ penalizes violations more strongly, so the optimizer has greater incentive to fit the mislabeled point. Small $C$ makes violations less costly and may favor a wider margin. Neither setting guarantees better generalization; use cross-validation.
+		\end{block}
+	\end{frame}
+	
+	% ------------------------------------------------------------
+	\begin{frame}{SVM: Strengths and Limitations}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\textbf{Strengths}
+				\begin{itemize}
+					\item Effective in high-dimensional feature spaces.
+					\item Maximum-margin principle provides a useful geometric interpretation.
+					\item Kernels can model nonlinear decision boundaries.
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\textbf{Limitations}
+				\begin{itemize}
+					\item Feature scaling and hyperparameter tuning matter.
+					\item Kernel SVMs can be computationally expensive on large datasets.
+					\item Basic SVM outputs are decision scores, not probabilities; probability estimates may require calibration.
+					\item Nonlinear kernel models can be difficult to interpret.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	% ============================================================
+	% BREAK
+	% ============================================================
+	\begin{frame}
+		\begin{center}
+			{\Huge \textbf{BREAK}}\\[12pt]
+			{\Large 10 minutes}\\[12pt]
+			{\small When we return: Ensemble Methods --- why many ordinary
+			models beat one clever model}
+		\end{center}
+	\end{frame}
+	
+	% ============================================================
+	% PART 3 -- ENSEMBLE METHODS
+	% ============================================================
+	\section{Part 3: Ensemble Methods}
+	
+	\begin{frame}[shrink=6]{Wisdom of the Crowd}
+		\begin{block}{Definition}
+			\small An \textbf{ensemble} combines several base classifiers
+			and makes the final prediction by \textbf{voting} (classification)
+			or \textbf{averaging} (regression).
+		\end{block}
+		\vspace{0.1em}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.56\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex, node distance=0.35cm,
+					dbox/.style={draw=Primary, fill=Primary!8, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.5cm},
+					cbox/.style={draw=Green, fill=Green!10, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.5cm},
+					obox/.style={draw=Accent, fill=Accent!8, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.5cm}]
+					\node[dbox, minimum width=2.0cm] (d) {Training data};
+					\node[cbox, below left=0.45cm and 1.25cm of d.south, minimum width=1.15cm] (c1) {$C_1$};
+					\node[cbox, below=0.45cm of d.south, minimum width=1.15cm] (c2) {$C_2$};
+					\node[cbox, below right=0.45cm and 1.25cm of d.south, minimum width=1.15cm] (c3) {$C_3$};
+					\node[obox, below=0.55cm of c2.south, minimum width=2.2cm] (agg) {Combine (vote)};
+					\node[dbox, draw=Accent, fill=Accent!8, below=0.5cm of agg.south, minimum width=2.2cm] (out) {Final prediction};
+					\draw[->, thick, gray!80] (d.south) -- (c1.north);
+					\draw[->, thick, gray!80] (d.south) -- (c2.north);
+					\draw[->, thick, gray!80] (d.south) -- (c3.north);
+					\draw[->, thick, gray!80] (c1.south) -- (agg.west);
+					\draw[->, thick, gray!80] (c2.south) -- (agg.north);
+					\draw[->, thick, gray!80] (c3.south) -- (agg.east);
+					\draw[->, thick, Accent] (agg.south) -- (out.north);
+				\end{tikzpicture}
+				\par\vspace{0.3em}
+				{\footnotesize Three models, three different mistakes ---
+				the vote cancels them out.}
+			\end{column}
+			\begin{column}{0.42\textwidth}
+				\small
+				\textbf{When do ensembles help?} Base classifiers must be
+				\begin{itemize}\footnotesize
+					\item \textbf{accurate:} better than random guessing,
+					and
+					\item \textbf{diverse:} they make \emph{different}
+					errors (different algorithms, features, or data
+					samples).
+				\end{itemize}
+				\vspace{0.2em}
+				\begin{examplebox}\footnotesize
+					Three independent classifiers, each \textbf{70\%}
+					accurate. Probability that the majority is right:
+					\[
+					3(0.7)^2(0.3) + (0.7)^3 = \mathbf{0.784}
+					\]
+					($0.441 + 0.343$) --- the committee beats every member!
+				\end{examplebox}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	\begin{frame}[shrink=8]{Example: Weather Forecast --- Unweighted vs.\ Weighted Voting}
+		\small
+		\textbf{Will it rain tomorrow?} Five classifiers were validated
+		on past days (accuracies shown) and now predict:
+		\begin{center}
+			\footnotesize
+			\begin{tabular}{@{}lcccccc@{}}
+				\toprule
+				& $C_1$ & $C_2$ & $C_3$ & $C_4$ & $C_5$ & Combined\\
+				\midrule
+				Validation accuracy & 0.90 & 0.85 & 0.60 & 0.55 & 0.55 & ?\\
+				Prediction & Rain & Rain & No & No & No & ?\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Unweighted (majority) vote}\footnotesize
+					Rain: $2$ \; vs.\ No: $3$ $\Rightarrow$
+					\textbf{No rain}.\\[2pt]
+					Every model counts equally --- even the weak ones.
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Weighted vote (weight = accuracy)}\footnotesize
+					Rain: $0.90 + 0.85 = \mathbf{1.75}$\\
+					No: $0.60 + 0.55 + 0.55 = \mathbf{1.70}$\\[2pt]
+					$\Rightarrow$ \textcolor{Accent}{\textbf{Rain}} ---
+					the two strong models overturn the crowd!
+				\end{block}
+			\end{column}
+		\end{columns}
+		\vspace{02em}
+		\textbf{Central issues of ensemble
+			learning:}
+		\begin{itemize}
+			\item  how to create \emph{complementary} classifiers, and
+			
+			\item how to conduct the \emph{voting} (equal or weighted).
+		\end{itemize}
+		
+%		\takeaway{\footnotesize }
+	\end{frame}
+
+	\begin{frame}[shrink=8]{Bagging = Bootstrap + Aggregating}
+		\begin{block}{Definition}
+			\small \textbf{Bagging} trains the \emph{same} model type on
+			\textbf{many bootstrap samples} of the data, then aggregates
+			their predictions. A \textbf{bootstrap sample} draws $n$
+			records \emph{with replacement}.
+		\end{block}
+		\vspace{0.1em}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex,
+				dbox/.style={draw=Primary, fill=Primary!8, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.55cm},
+				cbox/.style={draw=Green, fill=Green!10, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.55cm},
+				vbox/.style={draw=Accent, fill=Accent!8, rounded corners=3pt, align=center, font=\scriptsize, minimum height=0.55cm}]
+				\node[dbox, minimum width=1.6cm] (d) {Data\\ $D$};
+				\node[dbox, above right=0.15cm and 0.9cm of d, minimum width=2.2cm] (b1) {Bootstrap $D_1$};
+				\node[dbox, right=0.9cm of d, minimum width=2.2cm] (b2) {Bootstrap $D_2$};
+				\node[dbox, below right=0.15cm and 0.9cm of d, minimum width=2.2cm] (b3) {Bootstrap $D_m$};
+				\node[cbox, right=0.7cm of b1, minimum width=1.6cm] (c1) {Tree $C_1$};
+				\node[cbox, right=0.7cm of b2, minimum width=1.6cm] (c2) {Tree $C_2$};
+				\node[cbox, right=0.7cm of b3, minimum width=1.6cm] (c3) {Tree $C_3$};
+				\node[vbox, right=3.15cm of b2, minimum width=2.0cm] (v) {Majority\\ vote};
+				\foreach \i in {1,2,3} \draw[->, thick, gray!80] (d.east) -- (b\i.west);
+				\foreach \i in {1,2,3} \draw[->, thick, gray!80] (b\i.east) -- (c\i.west);
+				\foreach \i in {1,2,3} \draw[->, thick, gray!80] (c\i.east) -- (v.west);
+			\end{tikzpicture}
+		\end{center}
+		\vspace{-0.1em}
+		\begin{itemize}\footnotesize
+			\item \textbf{Why it works:} each sample misses $\approx
+			36.8\%$ of the data ($(1-1/n)^n \to e^{-1}$), so every model is
+			a bit different; voting cancels their individual fluctuations
+			--- it \textbf{reduces variance}.
+			\item \textbf{Best for} \emph{unstable} learners whose
+			predictions change a lot under small data changes ---
+			classic example: \textbf{deep decision trees}.
+			\item \textbf{Out-of-bag (OOB) estimate:} each record is
+			predicted only by the trees that never saw it --- a free
+			validation score.
+		\end{itemize}
+
+	
+	\end{frame}
+	
+	
+%	% ------------------------------------------------------------
+%	\begin{frame}[shrink=4]{Random Forests: Bagging, One Step Further}
+%		\small
+%		
+%		\textbf{Limitation of plain bagging:}
+%		If one feature is highly predictive, many trees may select
+%		the same feature for their early splits. Consequently, the
+%		trees can become similar, leading to correlated prediction errors.
+%		
+%		\begin{block}{Random Forest algorithm}
+%			\footnotesize
+%			\textbf{Random Forest = Bagging + Random Feature Selection}
+%			
+%			\begin{itemize}
+%				\item Train each decision tree using a different
+%				\textbf{bootstrap sample} of the training data.
+%				\item At each split, consider only a randomly selected
+%				subset of features.
+%				\item For classification, a common default is
+%				$m_{\mathrm{try}}\approx\sqrt{d}$, where $d$ is the
+%				total number of input features.
+%			\end{itemize}
+%			
+%			Random feature selection reduces similarity between trees
+%			and can improve the effectiveness of ensemble voting.
+%		\end{block}
+%		
+%		\begin{center}
+%			\begin{tikzpicture}[scale=0.90]
+%				% Tree 1
+%				\draw[thick,Secondary] (0,0) -- (0,0.35);
+%				\fill[Green!35,draw=Green,thick]
+%				(-0.3,0.35)--(0.3,0.35)--(0,0.95)--cycle;
+%				\node[font=\scriptsize,text=Primary]
+%				at (0,1.25) {Tree 1: $+$};
+%				
+%				% Tree 2
+%				\draw[thick,Secondary] (1.4,0) -- (1.4,0.35);
+%				\fill[Green!35,draw=Green,thick]
+%				(1.1,0.35)--(1.7,0.35)--(1.4,0.95)--cycle;
+%				\node[font=\scriptsize,text=Primary]
+%				at (1.4,1.25) {Tree 2: $+$};
+%				
+%				% Tree 3
+%				\draw[thick,Secondary] (2.8,0) -- (2.8,0.35);
+%				\fill[Green!35,draw=Green,thick]
+%				(2.5,0.35)--(3.1,0.35)--(2.8,0.95)--cycle;
+%				\node[font=\scriptsize,text=Accent]
+%				at (2.8,1.25) {Tree 3: $-$};
+%				
+%				% Voting result
+%				\draw[->,thick,Accent] (3.2,0.65)--(3.8,0.65);
+%				\node[draw=Accent,fill=Accent!8,rounded corners=3pt,
+%				font=\scriptsize,align=center,
+%				minimum height=0.6cm] at (4.8,0.65)
+%				{Majority vote\\$+$ wins (2--1)};
+%			\end{tikzpicture}
+%		\end{center}
+%		
+%		\begin{itemize}\footnotesize
+%			\item \textbf{Important hyperparameters:}
+%			number of trees, features considered per split, maximum
+%			tree depth, and minimum samples required for a split or leaf.
+%			
+%			\item \textbf{Prediction:} Majority voting for classification;
+%			class probabilities can be obtained by aggregating tree-level
+%			probability estimates.
+%			
+%			\item \textbf{Feature importance:} Helps identify influential
+%			features, although importance measures should be interpreted
+%			carefully.
+%			
+%			\item \textbf{Practical advantage:} A strong general-purpose
+%			baseline for many tabular classification problems.
+%		\end{itemize}
+%
+%	\end{frame}
+	% ------------------------------------------------------------
+	
+%	\begin{frame}{Random Forests: Bagging, One Step Further}
+%		\small
+%		
+%		\textbf{Limitation of plain bagging:}
+%		If one feature is highly predictive, many trees may select
+%		the same feature for their early splits. Consequently, the
+%		trees can become similar, leading to correlated prediction errors.
+%		\begin{figure}
+%			\onlinefig[scale=0.2]{random_forest}
+%		\end{figure}
+%	\end{frame}
+%	
+%	\begin{frame}[shrink=4]{Random Forests: Bagging, One Step Further}
+%		\small
+%		\textbf{Problem with plain bagged trees:} if one feature is very
+%		strong, \emph{every} tree splits on it first $\Rightarrow$ the
+%		trees look alike $\Rightarrow$ their errors correlate and voting
+%		cancels less.
+%		\begin{block}{Random forest recipe}
+%			\footnotesize
+%			Bagged trees \; $\mathbf{+}$ \; at each split, consider only a
+%			\textbf{random subset of features} ($\approx \sqrt{d}$ for
+%			classification) $\Rightarrow$ \textbf{decorrelated} trees.
+%		\end{block}
+%		\begin{center}
+%			\begin{tikzpicture}[scale=0.95]
+%				\foreach \x/\p/\c in {0/+/Primary, 1.4/+/Primary, 2.8/-/Accent}{
+%					\draw[thick, Secondary] (\x,0) -- (\x,0.35);
+%					\fill[Green!35, draw=Green, thick] (\x-0.3,0.35) -- (\x+0.3,0.35) -- (\x,0.95) -- cycle;
+%				}
+%				\node[font=\scriptsize, text=Primary] at (0,1.3) {tree 1: $+$};
+%				\node[font=\scriptsize, text=Primary] at (1.4,1.3) {tree 2: $+$};
+%				\node[font=\scriptsize, text=Accent] at (2.8,1.3) {tree 3: $-$};
+%				\node[font=\scriptsize, text=Text] at (1.4,0.55) {};
+%				\node[draw=Accent, fill=Accent!8, rounded corners=3pt, font=\scriptsize, right=1.1cm of {(3.2,0.65)}, minimum height=0.6cm] (v) {vote: $+$ wins $2$--$1$};
+%				\draw[->, thick, Accent] (3.15,0.65) -- (v.west);
+%			\end{tikzpicture}
+%		\end{center}
+%		\begin{itemize}\footnotesize
+%			\item \textbf{Hyperparameters:} number of trees (more =
+%			better, diminishing returns), features per split, tree depth.
+%			\item Outputs a \textbf{vote} plus \textbf{class
+%			probabilities}; also reports \textbf{feature importance}.
+%			\item A robust, hard-to-misuse default classifier --- strong
+%			baseline for tabular data.
+%		\end{itemize}
+%	\end{frame}
+
+
+%% ------------------------------------------------------------
+%
+%	
+%	\begin{frame}[shrink=4]{Strong and Weak Learners}
+%		\begin{columns}[T,onlytextwidth]
+%			\begin{column}{0.55\textwidth}
+%				\begin{block}{Definitions}
+%					\small
+%					\textbf{Strong learner:} a classifier that can be made
+%					\emph{arbitrarily accurate} with enough training data ---
+%					the objective of machine learning, but very hard to
+%					construct directly.\\[3pt]
+%					\textbf{Weak learner:} only \emph{slightly better than
+%					random guessing} --- easy to construct (e.g., a one-split
+%					decision ``stump'').
+%				\end{block}
+%				\textbf{The boosting strategy:}
+%				\begin{itemize}\small
+%					\item Strong learners are difficult to build; weak
+%					learners are cheap.
+%					\item So \textbf{boost} an ensemble of weak learners
+%					into one strong learner: train them \textbf{sequentially}
+%					on reweighted data, each focusing on the examples the
+%					previous ones found hard, then combine by
+%					\textbf{weighted voting}.
+%				\end{itemize}
+%			\end{column}
+%			\begin{column}{0.41\textwidth}
+%				\centering
+%				\begin{tikzpicture}[scale=0.72, >=Latex,
+%					pp/.style={circle, draw=Primary, fill=Primary!25, inner sep=1.9pt},
+%					nn/.style={rectangle, draw=Secondary, fill=Secondary!30, inner sep=2.1pt}]
+%					% ---- weak learner: one stump, errors ----
+%					\begin{scope}
+%						\draw[->,gray!70] (-0.1,0)--(3.4,0);
+%						\draw[->,gray!70] (0,-0.1)--(0,3.0);
+%						\foreach \x/\y in {0.7/2.3,1.0/2.7,1.4/2.2,2.3/0.7,2.7/1.2} \node[pp] at (\x,\y) {};
+%						\foreach \x/\y in {0.8/0.6,2.5/2.5,2.8/1.9} \node[nn] at (\x,\y) {};
+%						\draw[thick, Accent] (1.8,-0.05)--(1.8,2.95);
+%						\node[font=\tiny, text=Accent] at (0.85,1.75) {wrong};
+%						\node[font=\tiny, text=Accent] at (2.65,1.35) {wrong};
+%						\node[font=\scriptsize,text=Text] at (1.7,-0.55) {weak: one stump, some errors};
+%					\end{scope}
+%					% ---- strong: combined ----
+%					\begin{scope}[shift={(4.9,0)}]
+%						\draw[->,gray!70] (-0.1,0)--(3.4,0);
+%						\draw[->,gray!70] (0,-0.1)--(0,3.0);
+%						\fill[Green!14] (0.1,0.1) rectangle (3.3,2.9);
+%						\foreach \x/\y in {0.7/2.3,1.0/2.7,1.4/2.2,2.3/0.7,2.7/1.2} \node[pp] at (\x,\y) {};
+%						\foreach \x/\y in {0.8/0.6,2.5/2.5,2.8/1.9} \node[nn] at (\x,\y) {};
+%						\draw[very thick, Green] (2.0,2.9) .. controls (1.1,1.9) and (1.6,1.0) .. (0.6,0.1);
+%						\node[font=\tiny, text=Green!60!black, align=center] at (2.45,2.35) {weighted\\ vote};
+%						\node[font=\scriptsize,text=Text] at (1.7,-0.55) {strong: combined, few errors};
+%					\end{scope}
+%				\end{tikzpicture}
+%			\end{column}
+%		\end{columns}
+%	
+%	\end{frame}
+	
+	
+	\begin{frame}{Strong and Weak Learners}
+		
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{strong_weak_learner}
+		\end{figure}
+	\end{frame}
+
+	\begin{frame}[shrink=6]{Boosting: Learn From Your Mistakes (AdaBoost)}
+		\begin{block}{Definition}
+			\small \textbf{Boosting} builds an ensemble
+			\textbf{sequentially}: each new \emph{weak learner} (barely
+			better than chance, e.g., a 1-split ``stump'') is trained to
+			focus on the records the previous ones got \textbf{wrong}.
+		\end{block}
+		\vspace{0.1em}
+		\textbf{AdaBoost in four steps (round $m$):}
+		\begin{enumerate}\footnotesize
+			\item Start with equal weights $w_i = 1/N$ (round 1 only).
+			\item Train a weak learner on the \emph{weighted} data.
+			\item Weighted error $\epsilon_m$; learner's vote weight
+			\[
+			\alpha_m = \frac{1}{2}\ln\frac{1-\epsilon_m}{\epsilon_m}
+			\quad
+			\text{(good learner } \epsilon_m \text{ small}
+			\Rightarrow \text{ loud voice } \alpha_m \text{ large)}
+			\]
+			\item \textbf{Reweight:} misclassified records
+			$\times e^{\alpha_m}$ (grow), correct records
+			$\times e^{-\alpha_m}$ (shrink); renormalize. Repeat.
+		\end{enumerate}
+		\vspace{0.1em}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.55\textwidth}
+				\centering
+				\begin{tikzpicture}[scale=0.85]
+					\foreach \i in {0,1,2,3,4,5,7,8,9}
+					\draw[Primary, fill=Primary!25] (\i*0.5,0) circle (0.10);
+					\draw[Accent, fill=Accent!30] (3.0,0) circle (0.22);
+					\node[font=\tiny, text=Accent] at (3.0,-0.55) {misclassified: weight $\times 3$};
+					\node[font=\tiny, text=Primary] at (2.0,0.45) {correct: weight $\times \tfrac{1}{3}$};
+					\node[font=\tiny, text=Secondary] at (4.5,0.9) {size = weight};
+				\end{tikzpicture}
+			\end{column}
+			\begin{column}{0.43\textwidth}
+				\footnotesize
+				\textbf{Final prediction:} weighted vote
+				\[
+				H(x) = \mathrm{sign}\Big( \sum_m \alpha_m\, h_m(x) \Big)
+				\]
+				$\epsilon_m = 0.5 \Rightarrow \alpha_m = 0$: a useless
+				learner gets no vote.
+			\end{column}
+		\end{columns}
+		{\footnotesize \textbf{Does it work?} A classic result
+		(Freund \& Schapire, 1996): AdaBoost with C4.5 trees reduced the
+		error rate compared with plain C4.5 on \textbf{27 UCI benchmark
+		datasets} --- ensemble methods achieve state-of-the-art
+		performance.}
+	
+	\end{frame}
+	
+%	\begin{frame}[shrink=5]{Bagging vs.\ Boosting}
+%		\centering\small
+%		\renewcommand{\arraystretch}{1.3}
+%		\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}
+%				>{\raggedright\arraybackslash}p{0.34\textwidth}
+%				>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+%			\toprule
+%			& \textbf{Bagging} & \textbf{Boosting}\\
+%			\midrule
+%			Training & parallel, independent models & sequential, each
+%			depends on the previous\\
+%			Data per model & bootstrap samples & full data, reweighted\\
+%			Main effect & reduces \textbf{variance} & reduces
+%			\textbf{bias} (and variance)\\
+%			Votes & equal weight & weighted by accuracy
+%			($\alpha_m$)\\
+%			Overfitting & very robust & can overfit noisy/mislabeled
+%			data\\
+%			Examples & Bagged trees, \textbf{Random Forest} &
+%			\textbf{AdaBoost}, Gradient Boosting, XGBoost\\
+%			\bottomrule
+%		\end{tabular}
+%		\vspace{0.4em}
+%		\begin{block}{Rule of thumb}
+%			\footnotesize Noisy data, want stability $\rightarrow$ bagging
+%			/ random forest. Clean data, want maximum accuracy
+%			$\rightarrow$ boosting (tune it carefully).
+%		\end{block}
+%	\end{frame}
+	
+	\begin{frame}[shrink=5]{Solved Example: AdaBoost Weights After One Round}
+		\small
+		\textbf{Setup:} $N=10$ training records, equal starting weights
+		$w_i = 0.10$. Weak learner $h_1$ misclassifies \textbf{exactly
+		one} record.
+		\begin{center}
+			\footnotesize
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{@{}lcccl@{}}
+				\toprule
+				Quantity & Formula & Value & & \\
+				\midrule
+				Weighted error & $\epsilon_1 = \sum_{\text{wrong}} w_i$ &
+				$1 \times 0.10 = \mathbf{0.10}$ & & \\
+				Learner's vote weight & $\alpha_1 =
+				\frac{1}{2}\ln\frac{1-\epsilon_1}{\epsilon_1}$ &
+				$\frac{1}{2}\ln 9 \approx \mathbf{1.10}$ & &
+				($e^{\alpha_1} = 3$)\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\textbf{Weight update (then renormalize):}
+		\begin{center}
+			\footnotesize
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{@{}lccl@{}}
+				\toprule
+				Records & Old weight & After $\times e^{\pm\alpha}$ &
+				After normalization\\
+				\midrule
+				the 1 misclassified & $0.10$ & $0.10 \times 3 = 0.30$ &
+				$0.30 / 0.60 = \mathbf{0.50}$\\
+				each of the 9 correct & $0.10$ & $0.10 \times
+				\tfrac{1}{3} \approx 0.033$ & $0.033/0.60 \approx
+				\mathbf{0.056}$\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\vspace{0.1em}
+		\takeaway{\footnotesize After one round, the single mistake weighs
+		\textbf{0.50} --- as much as the other nine records combined ---
+		so the next learner \emph{must} focus on it. That is boosting.}
+	\end{frame}
+	
+	\begin{frame}[shrink=6]{Classroom Exercise 3 -- Ensembles}
+		\small
+		\begin{enumerate}
+			\item \textbf{Out-of-bag:} a bootstrap sample draws $n=1000$
+			records with replacement. Show that a given record is left out
+			with probability $\approx (1 - \tfrac{1}{1000})^{1000}
+			\approx e^{-1} \approx 0.368$ --- and explain why this gives a
+			free validation set.
+			\item \textbf{Forest vote:} seven trees predict
+			$+,+,-,+,+,-,-$ for a test customer. What is the ensemble's
+			prediction? How many trees must change their mind to flip it?
+			\item \textbf{AdaBoost:} $N=20$ records, equal weights; the
+			first learner misclassifies 5. Compute $\epsilon_1$,
+			$\alpha_1$, and the new normalized weight of a misclassified
+			record versus a correct one.
+			\item \textbf{Concept:} why can boosting \emph{hurt} when the
+			training labels are noisy, while bagging stays safe?
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: each draw misses the record with probability
+			$1-\tfrac1n$; independence over 1000 draws gives
+			$(0.999)^{1000} \approx 0.368$ --- OOB records serve as a
+			built-in test set.\\
+			2: $4$ vs.\ $3$ $\Rightarrow$ \textbf{$+$}; one tree flipping
+			$+\rightarrow-$ makes it $3$--$4$ and flips the verdict.\\
+			3: $\epsilon_1 = 5/20 = 0.25$; \; $\alpha_1 =
+			\tfrac12\ln(3) \approx 0.55$; errors $\times 1.73$, correct
+			$\times 0.58$ $\Rightarrow$ after normalization:
+			\textbf{0.10} each misclassified vs.\ \textbf{0.033} each
+			correct.\\
+			4: boosting keeps boosting the weights of mislabeled points
+			until later learners fit the noise; bagging averages many
+			bootstrap samples, so a few noisy labels wash out in the vote.
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% PART 4 -- COMPARISON & SUMMARY
+	% ============================================================
+	\section{Part 4: Comparing the Three Families}
+	
+	\begin{frame}[shrink=8]{ANN vs.\ SVM vs.\ Ensemble Methods}
+		\centering\small
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}
+				>{\raggedright\arraybackslash}p{0.26\textwidth}
+				>{\raggedright\arraybackslash}p{0.26\textwidth}
+				>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+			\toprule
+			\textbf{Property} & \textbf{ANN} & \textbf{SVM} &
+			\textbf{Ensembles (RF / boosting)}\\
+			\midrule
+			Core idea & layered neurons, learned weights & widest margin
+			street + kernels & many models vote / focus on errors\\
+			Boundary shape & flexible, nonlinear & straight (linear
+			kernel) or curved (RBF, poly) & axis-parallel cuts, combined\\
+			Key knobs & layers, neurons, $\eta$, epochs & $C$, kernel,
+			$\gamma$ & \#trees, depth, features per split\\
+			Strengths & fits very complex patterns; scales to big data &
+			excellent in high dimensions; strong theory & robust default;
+			hard-to-beat accuracy on tabular data\\
+			Watch out & data-hungry, tuning-heavy, black box & feature
+			scaling essential; RBF slow on huge $n$ & less interpretable;
+			boosting sensitive to label noise\\
+			Interpretability & low & medium (support vectors) & medium
+			(feature importance)\\
+			\bottomrule
+		\end{tabular}
+		\vspace{0.3em}
+		\begin{block}{Evaluation: the same toolkit applies}
+			\footnotesize Cross-validation for honest estimates; confusion
+			matrix, precision / recall / F1; ROC / AUC to compare families
+			on identical folds; watch class imbalance.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Summary of Week 7}
+		\begin{itemize}\small
+			\item \textbf{ANN}: neurons compute $f(w \cdot x + b)$; the
+			perceptron learning rule trains single neurons
+			(mistake-driven updates); hidden layers bend the boundary
+			(XOR!); training = forward pass, loss, backpropagation,
+			gradient descent ($w \leftarrow w - \eta\,\partial E/\partial
+			w$); families: FNN, RNN (sequences), CNN (images).
+			\item \textbf{SVM}: maximum-margin hyperplane; support vectors
+			define it; margin $= 2/\|w\|$; soft margin $C$ tolerates
+			violations; kernels create nonlinear boundaries via
+			higher-dimensional maps.
+			\item \textbf{Ensembles}: accurate + diverse base classifiers
+			voting beat any single one (3 $\times$ 70\% $\rightarrow$
+			78.4\%); weighted voting can overturn a raw majority;
+			\textbf{boosting} turns weak learners into a strong one.
+			\item \textbf{Bagging / Random Forest}: parallel bootstrap
+			samples + random feature subsets $\rightarrow$ variance
+			reduction; OOB $\approx 36.8\%$ gives free validation.
+			\item \textbf{Boosting / AdaBoost}: sequential learners focus
+			on mistakes via weight updates
+			($\alpha_m = \tfrac12 \ln\frac{1-\epsilon_m}{\epsilon_m}$);
+			final weighted vote.
+			\item All three families are tuned and compared with
+			cross-validation, F1 and ROC/AUC.
+		\end{itemize}
+	\end{frame}
+
+	
+
+	
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad \\[4pt]
+				Next lecture: Week 8 -- Cluster Analysis}
+		\end{center}
+	\end{frame}
+	
+\end{document}

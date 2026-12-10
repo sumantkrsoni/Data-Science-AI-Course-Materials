@@ -1,0 +1,880 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{ragged2e} % For better text alignment
+
+\usepackage{algorithm,algorithmic}
+\usepackage{amsmath, mathrsfs, amssymb}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+%\usepackage{dashbox}
+% Remove navigation symbols 
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+\graphicspath{ {./figure/} }
+
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{graphicx}
+
+%%% Present Graphics path
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+
+% Logos ONLY on title page
+
+
+		
+%
+%
+%% Logos ONLY on title page
+%%
+%
+%%		\rightlogo
+%%	\end{textblock*}
+%% ==================== Title Page ====================
+\title[CIT470/471]{\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}}
+\subtitle{Week 1 -- Course Introduction \& Introduction to Data Mining\\[4pt]\small Lecture (2 Hours) + Lab (2 Hours)}
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+
+%
+%\author[Sumant]{Sumant Kumar, Ph.D.}
+%\date{\today}
+%
+%
+%
+%\subtitle{Week 1 -- Mathematical Foundations for AI/ML\\[4pt]\small Two 3-Hour Sessions (6 Hours)}
+%\author[Course Instructor]{Dr.\ XXX\\[2pt]
+%\date{}
+
+
+%%% Numerical Approximation Method in Mathematical Modeling
+% ==================== Document ====================
+\begin{document}
+	
+	\begin{frame}
+		\vspace{1.5cm}
+		\titlepage
+%		\begin{center}
+%			\small\textcolor{Secondary}{Optional conference or additional info}
+%		\end{center}
+	\end{frame}
+	
+	
+%%% Week 1 Session 1: Course Introduction + Introduction to Data Mining
+
+% ============================================================
+% PART A -- WELCOME (Course Introduction)
+% ============================================================
+\section*{Part A: Welcome \& Introductions}
+	
+	\begin{frame}{Welcome!}
+		\begin{itemize}
+			\item Welcome to \textbf{CIT470/471: Data Mining/Fundamentals of Data Mining}.
+			\item The art and science of \textbf{turning raw data into useful knowledge}.
+			\vspace{1.5em}
+			\item \textbf{Today's Goal:}
+			\begin{itemize}
+				\item Get to know each other,
+				\item Understand the course structure (Syllabus, CLOs, Labs, Marking Scheme),
+				\item Begin our journey: \textcolor{purple}{\textit{what is data mining and why does it matter?}}
+				\item Recap, introduction of Lab-session.
+			\end{itemize}
+		
+		\end{itemize}
+
+	\end{frame}
+	
+	
+	\begin{frame}{About Your Instructor}
+		\begin{itemize}
+			\item \textbf{Name:} Dr. Sumant Kumar
+			\item \textbf{Contact:} via the course learning platform
+			
+			
+			\vspace{1.5em}
+			\item \textbf{Background:}
+			\begin{itemize}
+				\item R \& D Scientist (Thinkbio.Ai)	: 	\textcolor{purple}{\textit{Dec, 2025 - Jul, 2026}}
+				\item Postdoctoral Researcher (SCAI, SUAD)	: 	\textcolor{purple}{\textit{Dec, 2024 - Dec, 2025}}
+				\item Ph.D. (DIAT-Pune \& IIT-Kanpur) : \textcolor{purple}{\textit{Dec, 2024}}\\
+				Research Areas: Scientific ML, Computational Mathematics
+			\end{itemize}
+			
+		
+		\end{itemize}
+	
+	\vspace{1em}
+	\textbf{Publications: } 16\\
+	\textbf{International/ National Conferences: } 10\\
+	\textbf{Google Scholar: } \href{https://scholar.google.com/citations?user=M5JY2S0AAAAJ&hl=en}{Google Scholar ID} 
+	
+	
+	\end{frame}
+	
+	\begin{frame}{Student Introductions}
+		\begin{itemize}
+			\item Name, prior degree, and one sentence: \emph{``Why are you taking this course?''}
+			\pause
+			\item Quick poll:
+			\begin{itemize}
+				\item Who has worked with spreadsheets (Excel) on real datasets?
+				\item Who has taken a statistics or probability course?
+				\item Who has programmed before (Python or any language)?
+				\item Who has heard of ChatGPT / Microsoft Copilot being used for data analysis?
+			\end{itemize}
+			\item This informs the pace -- \textbf{no data mining background assumed}.
+			\pause
+			\item What is your expectation from this course and from me?
+			
+			
+		\end{itemize}
+	\end{frame}
+	
+	
+	\begin{frame}{Teaching Philosophy}
+		\begin{block}{Teaching Philosophy for This Course}
+			\begin{itemize}
+				\item Data mining is learned by \emph{doing}: concepts in lectures, hands-on in labs every week.
+				\item Every technique will be tied to a \textbf{real dataset} -- with a special focus on \textcolor{purple}{\textit{sustainability}} (energy, waste, environment).
+				\item Modern practice: we will use industry-standard tools (WEKA, Python, RapidMiner, KNIME, Power BI) and AI assistance (\textbf{Microsoft Copilot}).
+				\item Questions are welcome at any time -- data science begins with curiosity.
+			\end{itemize}
+		\end{block}
+	\end{frame}
+	
+% ============================================================
+% PART B -- COURSE SYLLABUS & WEEKLY PLAN
+% ============================================================
+\section*{Part B: Course Syllabus \& Weekly Plan}
+	
+	\begin{frame}{Course Information}
+		\begin{table}
+			\centering
+			\small
+			\begin{tabular}{@{}ll@{}}
+				\toprule
+				\textbf{Item} & \textbf{Details} \\
+				\midrule
+				Course Code        & CIT470 / CIT471 \\
+				Course Title       & Data Mining / Fundamentals of Data Mining \\
+				Credit Hours       & 3 Credit Hours \\
+				Contact Hours/Week & Lectures (2 hours) + Labs (2 hours) \\
+				Prerequisites      & Completion of 75 credits \\
+				Mode of Delivery   & Face to Face  / Blended \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		
+		
+
+	\end{frame} 
+	
+	
+	
+	
+	\begin{frame}{Course Description}
+		\begin{quote}\small
+			This course introduces the \textbf{principles of data mining}:
+			
+			\begin{itemize}
+					\item data \textbf{preprocessing} (data cleaning, data reduction, etc.) before applying data mining techniques,
+					\item core data mining techniques:
+					\begin{itemize}
+						\item \textbf{Classification}: 
+						\item \textbf{Regression/Association analysis}
+						\item \textbf{Clustering}
+					\end{itemize}
+			\end{itemize}
+			
+			
+			\vspace{1em}
+			The course also covers the \textcolor{purple}{\textbf{social and ethical aspects of data mining}}, and explores how data mining supports \textcolor{purple}{\textbf{sustainability goals}} -- such as optimizing resource consumption and supporting environmental data analysis.
+		\end{quote}
+	\end{frame}
+	
+	% ============================================================
+	% PART C -- COURSE LEARNING OUTCOMES
+	% ============================================================
+	\section*{Part C: Course Learning Outcomes}
+	
+	\begin{frame}{Course Learning Outcomes (CLOs)}
+		
+		After successfully completing this course, you will be able to:
+		
+		\begin{description}
+			\item[CLO1] \textbf{Demonstrate an understanding} of the concepts and techniques of data mining.
+			
+			\item[CLO2] \textbf{Apply different techniques of classification} on datasets.
+			
+			\item[CLO3] \textbf{Apply association rules} on large datasets that promote sustainability.
+			
+			\item[CLO4] \textbf{Analyze different techniques of clustering} used in data mining.
+			
+		\end{description}
+		
+	\end{frame}
+	
+	
+	\begin{frame}{13-Week Journey at a Glance (I)}
+		\begin{table}
+			\centering
+			\scriptsize
+			\begin{tabular}{@{}clc l@{}}
+				\toprule
+				\textbf{Wk} & \textbf{Lecture Topic} & \textbf{CLOs} & \textbf{Assessment} \\
+				\midrule
+				1  & Introduction to Data Mining: Concepts \& Tools,            & CLO1       & -- \\
+				& \quad Data Mining for Sustainable Insights & & \\
+				2  & Stages of the Data Mining Process, KDD Methodology,        & CLO1       & -- \\
+				& \quad Overview of Techniques & & \\
+				3  & Types of Data, Data Quality, Missing Values, Noise         & CLO1       & -- \\
+				4  & Data Preprocessing: Cleaning, Transformation,              & CLO1       & -- \\
+				& \quad Reduction, Similarity of Data & & \\
+				5  & Classification: Decision Trees, Overfitting,                & CLO2       & \textcolor{red}{Quiz (15\%)} \\
+				& \quad Model Selection, Evaluation Metrics & & \\
+				6  & Classification Models: KNN, Naive Bayes,                    & CLO2       & -- \\
+				& \quad Logistic Regression, Performance Evaluation & & \\
+				7  & Advanced Classification: Neural Networks, SVM,              & CLO2       & -- \\
+				& \quad Ensemble Methods & & \\
+				8  & Association Analysis: Frequent Itemsets, Apriori,           & CLO3       & \textcolor{red}{Midterm (25\%)} \\
+				& \quad FP-Growth & & \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+	\end{frame}
+	
+	\begin{frame}{16-Week Journey at a Glance (II)}
+		\begin{table}
+			\centering
+			\scriptsize
+			\begin{tabular}{@{}clcl@{}}
+				\toprule
+				\textbf{Wk} & \textbf{Lecture Topic} & \textbf{CLOs} & \textbf{Assessment} \\
+				\midrule
+				9  & Association Rules: Support, Confidence, Lift,          & CLO3       & \textcolor{red}{Assignment (20\%)} \\
+				& \quad Pattern Evaluation for Sustainable Behavior & & \small (out of class) \\
+				10 & Cluster Analysis: K-means, Hierarchical, DBSCAN,       & CLO4       & -- \\
+				& \quad Clustering Evaluation & & \\
+				11 & Anomaly Detection: Statistical Methods, Isolation      & CLO4       & \textcolor{red}{Project starts (40\%)} \\
+				& \quad Forest, One-Class SVM & & \small (out of class) \\
+				12 & Social \& Ethical Issues: Privacy, Bias, Fairness,     & CLO1--CLO4 & -- \\
+				& \quad GDPR, Green Computing & & \\
+				13 & Social \& Ethical Issues (continued)                   & CLO1--CLO4 & -- \\
+				 & Advanced Topics: Big Data Mining, Deep Learning,       & CLO1--CLO4 & -- \\
+				& \quad IoT Analytics, Future Trends & & \\
+				 & Advanced Topics (continued)                            & CLO1--CLO4 & \textcolor{red}{Project Presentation (40\%)} \\
+				 & Final Exam Week                                        & --         & \textbf{No Final Exam} \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+	\end{frame}
+	
+	
+	
+	\begin{frame}{Assessment Scheme}
+		\begin{table}
+			\centering
+			\small
+			\begin{tabular}{@{}llccc@{}}
+				\toprule
+				\textbf{Assessment} & \textbf{Due} & \textbf{Weight} & \textbf{Type} & \textbf{CLOs} \\
+				\midrule
+				Quiz                                   & Week 5        & 15\% & Individual      & CLO1 \\
+				Midterm Exam                           & Week 8        & 25\% & Individual      & CLO1, CLO2 \\
+				Assignment (2 weeks)                   & Week 9        & 20\% & Individual      & CLO2, CLO3 \\
+				Project \& Presentation (4 weeks)      & Weeks 11--15  & 40\% & Group ($\sim$3) & CLO1--CLO4 \\
+				\midrule
+				\textbf{Total}                         &               & \textbf{100\%} & \multicolumn{2}{l}{\textbf{No final exam}} \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		\begin{block}{Important}
+			Groups of $\sim$3 students pick a data mining problem, acquire a dataset, clean it,
+			apply classification / association / clustering, and present findings.
+			\textcolor{purple}{Sustainability-related datasets are encouraged} (waste management,
+			energy efficiency, environmental impact).
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{How CLOs Map to Assessments}
+		\begin{table}
+			\centering
+			\small
+			\begin{tabular}{@{}lccccl@{}}
+				\toprule
+				\textbf{Assessment} & \textbf{Weight} & \textbf{CLO1} & \textbf{CLO2} & \textbf{CLO3} & \textbf{CLO4} \\
+				\midrule
+				Quiz                     & 15\% & \checkmark &            &            &            \\
+				Midterm                  & 25\% & \checkmark & \checkmark &            &            \\
+				Assignment               & 20\% &            & \checkmark & \checkmark &            \\
+				Project \& Presentation  & 40\% & \checkmark & \checkmark & \checkmark & \checkmark \\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		\vfill
+		{\small All CLOs align with \textbf{PLO7}. Today's lecture begins building \textbf{CLO1}: understanding data mining concepts.}
+	\end{frame}
+	
+	
+	\begin{frame}{Labs \& Tools}
+		\begin{itemize}
+			\item \textbf{Every week: 2-hour lab} -- hands-on practice of lecture concepts on real datasets.
+			\item \textbf{Tools used in this course:}
+			\begin{itemize}
+				\item \textbf{WEKA} -- classic open-source data mining workbench (ARFF files)
+				\item \textbf{Python} -- pandas, scikit-learn, Matplotlib, Seaborn, Plotly
+				\item \textbf{Industry tools} -- RapidMiner, KNIME, Tableau, Power BI (overview/comparison)
+			\end{itemize}
+			\vspace{0.75em}
+			\item \textbf{Industry Integration (Netways collaboration):}
+			\begin{itemize}
+				\item \textbf{Microsoft Copilot} is integrated across selected labs ($\approx$20\% of course delivery) --
+				supporting data cleaning, transformation, model building, and interpretation.
+				\item You will learn to work \emph{with} AI assistance -- a key modern work skill.
+			\end{itemize}
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Textbooks \& Resources}
+		\begin{block}{Required Textbook}
+			Shmueli, G., Bruce, P.\ C., Deokar, K.\ R., \& Patel, N.\ R.
+			\textit{Machine Learning for Business Analytics: Concepts, Techniques, and Applications with Analytic Solver Data Mining} (4th Edition).
+			Wiley, 2023. ISBN: 978-1-119-82986-7.
+		\end{block}
+	\begin{block}{Reference}
+		Kantardzic, M.
+		\textit{Data Mining: Concepts, Models, Methods, and Algorithms} (3rd Edition).
+		Wiley--IEEE Press, 2019. ISBN: 978-1-119-51604-0.
+	\end{block}
+	\begin{block}{Lecture Slides Source (Week 1)}
+		{\footnotesize Tan, P.-N., Steinbach, M., Karpatne, A., \& Kumar, V.
+		\textit{Introduction to Data Mining} (2nd Edition). Pearson, 2019. ISBN: 978-0-13-312890-1.}
+	\end{block}
+	\begin{itemize}\small
+			\item All materials, slides, lab sheets, and announcements via \textbf{the course learning platform}.
+			\item Free tools: WEKA (\url{https://www.cs.waikato.ac.nz/ml/weka/}) and Python (Anaconda).
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Course Policies}
+		\begin{itemize}
+			\item \textbf{Attendance:} expected at all face-to-face/blended lecture and lab sessions.
+			\item \textbf{Academic integrity:} any unfair means are handled per the University's academic integrity
+			policy; all assignments and projects are submitted on \textbf{the course learning platform} for similarity checking.
+			Violations may result in zero marks, suspension, or expulsion.
+			\item \textbf{Communication:} the course learning platform; course Q\&A forum on the course learning platform
+			for content questions (benefits everyone).
+			\item \textbf{AI tools:} Copilot use is \emph{encouraged in designated labs} but
+			\textbf{not allowed} in individual assessments unless stated otherwise.
+		\end{itemize}
+	\end{frame}
+	
+	% ============================================================
+	% BREAK
+	% ============================================================
+	\begin{frame}
+		\begin{center}
+			{\Huge \textbf{BREAK}}\\[12pt]
+			{\Large 10 minutes}\\[12pt]
+			{\small When we return: Introduction to Data Mining -- concepts, applications \& tools}
+		\end{center}
+	\end{frame}
+
+% ============================================================
+% PART D -- INTRODUCTION TO DATA MINING (WEEK 1 LECTURE)
+% ============================================================
+\section*{Part D: Introduction to Data Mining}
+
+\begin{frame}{Outline: Introduction to Data Mining}
+	\begin{itemize}
+		\item What is data mining?
+		\item Why do we need data mining?
+		\item The complexity of data
+		\item So, what is data? Objects \& attributes
+		\item Types of attributes \& types of data
+	\end{itemize}
+	\vspace{0.75em}
+	{\small Lecture source: Tan, Steinbach, Karpatne \& Kumar, \textit{Introduction to Data Mining} (2nd ed.), Pearson, 2019 -- Chapter 1 \& 2.}
+\end{frame}
+
+\begin{frame}{We Live in a Data Flood}
+	\begin{itemize}
+		\item Every day the world generates \textbf{hundreds of exabytes ($\approx 1e^9GB$)} of data:
+		\begin{itemize}
+			\item Social media posts, online purchases, search queries
+			\item Credit card transactions, banking records
+			\item Sensors: smart meters, weather stations, traffic cameras, IoT devices
+		\end{itemize}
+		\vspace{1em}
+		\item In the digital age, \textbf{terabytes of data are generated every second}:
+		\begin{itemize}
+			\item Mobile devices, digital photographs, web documents
+			\item Facebook updates, tweets, blogs, user-generated content
+			\item Transactions, sensor data, surveillance data
+			\item Queries, clicks, browsing
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Cheap storage} has made it possible to keep all this data -- but \textbf{raw data is not knowledge}.
+		\vspace{1em}
+		\item \begin{quote}
+			\textit{``We are drowning in information but starving for knowledge.''}\\
+			-- John Naisbitt
+		\end{quote}
+		\item \textbf{Question:} How do we extract \textcolor{purple}{\textbf{useful patterns}} from all this data?
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{What is Data Mining?}
+	\begin{block}{A Tentative Definition}
+		After years of data mining there is still \emph{no unique answer} to this question. Tentatively:\\[4pt]
+		\textbf{Data mining} is the use of \emph{efficient} techniques for the analysis of \emph{very large}
+		collections of data and the extraction of \emph{useful} -- and possibly \emph{unexpected} -- patterns in data.
+	\end{block}
+	\vspace{0.5em}
+	\begin{itemize}
+		\item Also known as \textbf{Knowledge Discovery in Databases (KDD)} -- mining is the core step.
+		\item Combines ideas from:
+		\begin{itemize}
+			\item \textbf{Machine learning} -- algorithms that learn patterns from data
+			\item \textbf{Statistics} -- inference, modeling, evaluation
+			\item \textbf{Database systems} -- efficient storage and processing of big data
+			\item \textbf{Visualization} -- making patterns understandable
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Why Data Mining? ``The Data is the Computer''}
+	\begin{itemize}
+		\item Large amounts of \textbf{data} can be more \textbf{powerful} than complex algorithms and models.
+		\item Google has solved many Natural Language Processing problems simply by looking at the data
+		(e.g., misspellings, synonyms).
+		\vspace{0.75em}
+		\item \textbf{Data is power!} Collected data is one of the biggest \textbf{assets} of an online company:
+		\begin{itemize}
+			\item Query logs of \textbf{Google}
+			\item Friendship links and updates of \textbf{Facebook}
+			\item Tweets and follows of \textbf{Twitter}
+			\item Search, Purchase or Transactions history of \textbf{Amazon/Shopping sites}
+		\end{itemize}
+		\vspace{0.75em}
+		\item We need a way to harness this \textcolor{purple}{\textbf{collective intelligence}}.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{From Data to Knowledge (KDD Pipeline)}
+	\begin{center}
+		\begin{tikzpicture}[node distance=0.45cm,
+			every node/.style={draw=Primary, fill=white, rounded corners=2pt,
+			font=\scriptsize, text width=2.15cm, align=center, minimum height=1.05cm}]
+			\node (raw) {\textbf{Raw Data}\\ databases, files, sensors};
+			\node (prep) [right=of raw] {\textbf{Preprocessing}\\ cleaning, integration, selection};
+			\node (mine) [right=of prep] {\textbf{Data Mining}\\ classification, association, clustering};
+			\node (eval) [right=of mine] {\textbf{Evaluation}\\ interesting, valid patterns?};
+			\node (know) [right=of eval, fill=Primary!12] {\textbf{Knowledge}\\ decisions \& action};
+			\draw[-{Stealth}] (raw) -- (prep);
+			\draw[-{Stealth}] (prep) -- (mine);
+			\draw[-{Stealth}] (mine) -- (eval);
+			\draw[-{Stealth}] (eval) -- (know);
+		\end{tikzpicture}
+	\end{center}
+	\vspace{1em}
+	\begin{itemize}
+		\item \textbf{Key insight:} most real effort in data mining is \textbf{data preparation}
+		(typically 60--80\% of the work!) -- Weeks 3--4 of this course.
+		\item The full KDD methodology (steps in detail) -- \textbf{Week 2}.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Data Mining in Everyday Life}
+	\begin{itemize}
+		\item \textbf{Recommendations:} Netflix, YouTube, Amazon -- ``customers who bought X also bought Y''
+		\item \textbf{Fraud detection:} banks flag unusual credit card transactions in milliseconds
+		\item \textbf{Spam filtering:} email classifiers learn from millions of labeled messages
+		\item \textbf{Healthcare:} identifying patients at risk from historical records
+		\item \textbf{Retail:} market basket analysis -- which products are bought together?
+		\item \textbf{Smart cities:} traffic prediction, pollution monitoring, energy optimization
+%		\vspace{1em}
+%		\item \textbf{Quick poll:} What is the \emph{last} data-mining-driven recommendation you received?
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Data Mining vs.\ Related Fields}
+	\begin{table}
+		\centering
+		\small
+		\begin{tabular}{@{}lp{8.6cm}@{}}
+			\toprule
+			\textbf{Field} & \textbf{Focus} \\
+			\midrule
+			\textbf{Artificial Intelligence} & Building systems that exhibit intelligent behavior \\
+			\textbf{Machine Learning} & Algorithms that improve with experience (data) \\
+			\textbf{Statistics} & Mathematical foundations: inference, uncertainty, testing \\
+			\textbf{Database Systems} & Efficient storage, querying, data warehousing \\
+			\midrule
+			\textbf{Data Mining} & \textbf{Discovers useful patterns from (large) data} -- sits at the intersection of all the above \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\vspace{0.5em}
+	{\small In practice: data mining $\approx$ applying ML/statistical methods to \textbf{large, real-world datasets}
+	for \textbf{decision-making}.}
+\end{frame}
+
+\begin{frame}{The Complexity of Data}
+	\begin{itemize}
+		\item \textbf{Multiple types} of data: tables, time series, images, graphs, etc.
+		\item \textbf{Spatial and temporal} aspects -- where and when the data is produced.
+		\vspace{0.5em}
+		\item \textbf{Interconnected} data of different types:
+		\begin{itemize}
+			\item From a mobile phone we can collect: the user's \emph{location} (GPS), \emph{friendship}
+			information, \emph{check-ins} to venues, \emph{opinions} via Twitter, \emph{images} through
+			cameras, \emph{queries} to search engines, \dots
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Examples: The Scale of Real-World Data (I)}
+	\begin{itemize}
+		\item \textbf{Transaction data:}
+		\begin{itemize}
+			\item Walmart: \textbf{20M} transactions per day
+			\item AT\&T: \textbf{300M} calls per day
+			\item Credit card companies: \textbf{billions} of transactions per day
+			\item Point cards allow companies to link transactions to specific users
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Document data:}
+		\begin{itemize}
+			\item Web as a document repository: estimated \textbf{50 billion} web pages
+			\item Wikipedia: \textbf{4 million} articles (and counting)
+			\item Online news portals: hundreds of new articles every day
+			\item Twitter: $\sim$\textbf{300 million} tweets every day
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Examples: The Scale of Real-World Data (II)}
+	\begin{itemize}
+		\item \textbf{Network data:} web (50B pages linked via hyperlinks), Facebook (500M users),
+		Twitter (300M users), instant messaging ($\sim$1B users), 250M blogs worldwide
+		\vspace{0.5em}
+		\item \textbf{Genomic sequences:} full sequence of 1000 individuals;
+		$3\times10^{9}$ nucleotides per person $\Rightarrow$ $3\times10^{12}$ nucleotides
+		-- plus medical history and gene expression data
+		\vspace{0.5em}
+		\item \textbf{Environmental data (spatiotemporal):} e.g., the GHCN database --
+		6000 temperature stations, 7500 precipitation stations, 2000 pressure stations
+		\vspace{0.5em}
+		\item \textcolor{purple}{\textit{Sustainability link:} climate and environmental data are core examples in this course.}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Example: Behavioral Data}
+	\begin{itemize}
+		\item \textbf{Mobile phones} record a large amount of user behavior:
+		\begin{itemize}
+			\item GPS records position; camera produces images
+			\item Communication via phone and SMS; text via Facebook updates
+			\item Association with entities via check-ins
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Amazon} collects all items you browsed, placed in your basket, read reviews about, purchased.
+		\vspace{0.5em}
+		\item \textbf{Google and Bing} record browsing activity (toolbar plugins), queries, pages seen, and clicks.
+		\vspace{0.5em}
+		\item Such data is collected for \textbf{millions of users daily}.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{What Kinds of Data Can Be Mined?}
+	\begin{itemize}
+		\item \textbf{Relational databases} -- customers, products, transactions (tables, SQL)
+		\item \textbf{Data warehouses} -- integrated, historical data for analysis
+		\item \textbf{Transaction / stream data} -- purchases, clicks, sensor readings over time
+		\item \textbf{Text and web data} -- documents, news, web pages, logs
+		\item \textbf{Graph / network data} -- social networks, road networks
+		\item \textbf{IoT and sensor data} -- smart meters, air-quality stations, GPS
+		\vspace{1em}
+		\item \textbf{In this course:} we will mostly work with \textbf{CSV} and \textbf{ARFF} files
+		(Lab 2) -- e.g., solar energy production, carbon emissions, recycling rates.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{So, What is Data?}
+	\begin{itemize}
+		\item Data is a collection of \textbf{data objects} and their \textbf{attributes}.
+		\vspace{0.5em}
+		\item An \textbf{attribute} is a property or characteristic of an object
+		(e.g., eye color of a person, temperature).
+		\begin{itemize}
+			\item Also known as: \emph{variable}, \emph{field}, \emph{characteristic}, or \emph{feature}.
+		\end{itemize}
+		\vspace{0.5em}
+		\item A collection of attributes \textbf{describes an object}.
+		\begin{itemize}
+			\item An object is also known as: \emph{record}, \emph{point}, \emph{case}, \emph{sample}, \emph{entity}, or \emph{instance}.
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Important characteristics of data:}
+		\begin{itemize}
+			\item \textbf{Size:} number of objects
+			\item \textbf{Dimensionality:} number of attributes
+			\item \textbf{Sparsity:} number of populated object--attribute pairs
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Types of Attributes}
+	\begin{itemize}
+		\item \textbf{Categorical (qualitative):} e.g., eye color, zip codes, words,
+		rankings (good, fair, bad), height in \{tall, medium, short\}
+		\begin{itemize}
+			\item \textbf{Nominal:} no order or comparison (e.g., eye color, zip code)
+			\item \textbf{Ordinal:} order, but not (meaningfully) comparable (e.g., rankings)
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Numeric (quantitative):} e.g., dates, temperature, time, length, value, count
+		\begin{itemize}
+			\item \textbf{Discrete:} counts
+			\item \textbf{Continuous:} e.g., temperature
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Special case -- Binary attributes:} yes/no, exists/not exists
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Types of Data (I): Record Data}
+	\begin{itemize}
+		\item \textbf{Numeric record data:} if objects have the same \textbf{fixed set} of numeric
+		attributes, they can be thought of as \textbf{points in a multi-dimensional space}
+		(each dimension = one attribute).
+		\vspace{0.4em}
+		\item Represented by an \textbf{$n \times d$ data matrix}: $n$ rows (one per object),
+		$d$ columns (one per attribute):
+		\begin{center}
+			\small
+			\begin{tabular}{c|ccc}
+				& $A_1$ & $A_2$ & $A_3$ \\ \hline
+				$x_1$ & 3.2 & 12 & 0.5 \\
+				$x_2$ & 5.1 & 7 & 1.1 \\
+				$\vdots$ & & & \\
+				$x_n$ & 1.7 & 9 & 0.4
+			\end{tabular}
+		\end{center}
+		\item \textbf{Categorical data:} records with a fixed set of \textbf{categorical} attributes
+		(same matrix form, categorical values).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Types of Data (II): Document \& Transaction Data}
+	\begin{itemize}
+		\item \textbf{Document data:} each document becomes a \textbf{term vector}
+		\begin{itemize}
+			\item each term is a component (attribute) of the vector
+			\item the value of each component = number of times the term occurs
+			\item \textbf{Bag-of-words} representation -- no ordering
+		\end{itemize}
+		\vspace{0.5em}
+		\item \textbf{Transaction data:} each record (transaction) is a \textbf{set of items}
+		\begin{itemize}
+			\item can be represented as a \textbf{binary vector}, where each attribute is an item
+			\item a document can also be represented as a \textbf{set of words} (no counts)
+			\item typically very \textbf{sparse} -- few items per customer
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Types of Data (III): Ordered \& Graph Data}
+	\begin{itemize}
+		\item \textbf{Ordered data -- genomic sequences:} data is a long \textbf{ordered} string,
+		e.g., \texttt{AGGTTACCGATAGGG$\cdots$} ($3\times10^{9}$ nucleotides per person)
+		\vspace{0.5em}
+		\item \textbf{Ordered data -- time series:} sequence of numeric values
+		\textbf{ordered over time} (e.g., sensor readings, stock prices)
+		\vspace{0.5em}
+		\item \textbf{Graph data:} objects are \textbf{nodes}, relationships are \textbf{edges}
+		\begin{itemize}
+			\item e.g., the Web graph (50B pages linked via HTML hyperlinks), social networks
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{The Core Tasks of Data Mining}
+	\begin{table}
+		\centering
+		\small
+		\begin{tabular}{@{}llp{5.6cm}@{}}
+			\toprule
+			\textbf{Task} & \textbf{Learning} & \textbf{Example Question} \\
+			\midrule
+			\textbf{Classification} & Supervised & Is this transaction fraudulent? Will this customer churn? \\
+			\textbf{Association} & Pattern mining & Which eco-friendly products are bought together? \\
+			\textbf{Clustering} & Unsupervised & What natural groups of energy consumers exist? \\
+			\textbf{Anomaly detection} & (Unsupervised) & Which sensor readings are abnormal? \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\vspace{0.75em}
+	\begin{itemize}\small
+		\item \textbf{Supervised:} learn from \emph{labeled} examples (known answers).
+		\item \textbf{Unsupervised:} find structure without labels.
+		\item These four tasks $\mapsto$ the heart of this course (Weeks 5--11) and CLO2--CLO4.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Course Theme: Data Mining for Sustainability}
+	\begin{itemize}
+		\item Throughout the course, datasets come from \textbf{sustainability domains}:
+		\begin{itemize}
+			\item \textbf{Energy:} forecasting consumption, classifying renewable energy sources
+			\item \textbf{Waste management:} analyzing recycling rates and collection patterns
+			\item \textbf{Environment:} air/water quality, carbon emissions, weather data
+			\item \textbf{Smart cities:} traffic patterns, pollution zones
+		\end{itemize}
+		\vspace{0.75em}
+		\item Data mining helps \textbf{optimize resource consumption} and supports
+		\textbf{environmental decision-making} -- e.g., detecting anomalies in energy usage,
+		or finding sustainable purchasing patterns.
+		\vspace{0.75em}
+		\item \textcolor{purple}{\textit{Week 12--13: we also examine the ethics and environmental
+		cost of data mining itself (green computing).}}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Why is Data Mining Hard? (Challenges)}
+	\begin{itemize}
+		\item \textbf{Scale:} terabytes of data -- algorithms must be efficient
+		\item \textbf{High dimensionality:} hundreds/thousands of attributes
+		\item \textbf{Dirty data:} missing values, noise, inconsistencies (Weeks 3--4)
+		\item \textbf{Heterogeneous data:} numbers, text, images, streams combined
+		\item \textbf{Overfitting:} models that memorize instead of generalize (Week 5)
+		\item \textbf{Interpretability:} can we trust and explain the discovered patterns?
+		\item \textbf{Privacy \& ethics:} GDPR, bias, fairness (Weeks 12--13)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Tools You Will Use}
+	\begin{table}
+		\centering
+		\small
+		\begin{tabular}{@{}lp{9.2cm}@{}}
+			\toprule
+			\textbf{Tool} & \textbf{Role in the Course} \\
+			\midrule
+			\textbf{WEKA} & Data mining workbench: preprocessing, classifiers, clustering (ARFF files) \\
+			\textbf{Python} & pandas, scikit-learn, Matplotlib/Seaborn/Plotly -- scripting the full pipeline \\
+			\textbf{RapidMiner / KNIME} & Visual workflow-based data science platforms (industry comparison) \\
+			\textbf{Tableau / Power BI} & Business intelligence dashboards and visualization \\
+			\textbf{Microsoft Copilot} & AI-assisted cleaning, transformation, model interpretation (Netways integration) \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\vspace{0.5em}
+	{\small Lab 1 this week: first look at a real dataset -- energy consumption \& waste management.}
+\end{frame}
+
+\begin{frame}{Mini Example: Market Basket Analysis}
+	\begin{itemize}
+		\item A supermarket logs millions of transactions:
+		\begin{center}
+			\small
+			\{bread, milk, diapers\} \quad \{beer, diapers, chips\} \quad \{bread, butter, milk\} \dots
+		\end{center}
+		\item \textbf{Association rule discovered:}
+		\begin{center}
+			\textbf{diapers} $\rightarrow$ \textbf{beer} \quad (support 5\%, confidence 40\%)
+		\end{center}
+		\item Interpretation: ``customers who buy diapers also buy beer'' $\Rightarrow$ store layout,
+		promotions, recommendations.
+		\vspace{1em}
+		\item The \textbf{same idea} powers: Amazon's ``frequently bought together'',
+		recommendation engines -- and, in this course,
+		\textcolor{purple}{\textit{finding eco-friendly product associations}} (Week 8--9, CLO3).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Recap of Today}
+	\begin{itemize}
+		\item \textbf{Course mechanics:} 2h lecture + 2h lab weekly; Quiz 15\%, Midterm 25\%,
+		Assignment 20\%, Project 40\%; no final exam.
+		\item \textbf{CLOs:} understand concepts (CLO1), classification (CLO2),
+		association rules (CLO3), clustering (CLO4).
+		\item \textbf{Data mining} = extracting useful, previously unknown patterns from data --
+		the \textbf{KDD pipeline}: data $\rightarrow$ preprocessing $\rightarrow$ mining $\rightarrow$ evaluation $\rightarrow$ knowledge.
+		\item Core tasks: \textbf{classification, association, clustering, anomaly detection}.
+		\item \textbf{Data} = objects (records, instances) described by \textbf{attributes}
+		(features, variables); characteristics: \textbf{size, dimensionality, sparsity}.
+		\item Attributes: \textbf{nominal / ordinal / discrete / continuous / binary};
+		data types: \textbf{record, document, transaction, ordered, graph}.
+		\item Theme: \textbf{sustainable insights} + modern tools (WEKA, Python, Copilot).
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{What's Next}
+	\begin{block}{This Week -- Lab 1}
+		\textbf{Introduction to data mining for sustainability:} analyzing
+		\textbf{energy consumption} and \textbf{waste management} datasets.
+		Bring your laptop; we will set up tools.
+	\end{block}
+	\vspace{0.5em}
+	\begin{block}{Next Lecture -- Week 2}
+		\textbf{Stages of the Data Mining Process, KDD Methodology, and
+		Overview of Data Mining Techniques.}\\
+		Preparation: skim Chapter 1 of the textbook (Shmueli et al.).
+	\end{block}
+\end{frame}
+
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar  \quad$\bullet$\quad \\[4pt]
+			Next lecture: Week 2 -- Data Mining Process \& KDD Methodology}
+		\end{center}
+	\end{frame}
+
+	
+	
+\end{document}

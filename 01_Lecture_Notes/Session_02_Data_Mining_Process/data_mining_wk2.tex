@@ -1,0 +1,2226 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{amsmath, mathrsfs, amssymb}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+%\usepackage{dashbox}
+% Remove navigation symbols 
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+\graphicspath{ {./figure/} }
+
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{graphicx}
+
+%%% Present Graphics path
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT471]{\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}}
+\subtitle{Week 2 -- Stages of the Data Mining Process, KDD Methodology\\ \& Data Mining Techniques Overview\\[4pt]\small Lecture (2 Hours) + Lab (2 Hours)}
+
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+
+% ==================== Document ====================
+\begin{document}
+	
+	\begin{frame}
+		\vspace{1.5cm}
+		\titlepage
+	\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section*{Recap \& Roadmap}
+
+\begin{frame}{Recap of Week 1}
+	\begin{columns}[T]
+		\begin{column}{0.48\textwidth}
+			\textbf{Last week, we learned:}
+			\begin{itemize}
+				\item Data mining discovers \textbf{useful patterns} from data.
+				\item The goal is not just data --- it is \textbf{knowledge}.
+				\item Common tasks include classification, association, clustering and anomaly detection.
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\begin{block}{Think about this}
+				What if a university has years of electricity data?
+				\begin{itemize}
+					\item What can we learn?
+					\item What should we do with the results?
+				\end{itemize}
+			\end{block}
+		\end{column}
+	\end{columns}
+	
+	\vspace{0.4em}
+	\begin{block}{Today's key idea}
+		\centering
+		\textbf{Data mining is a process --- not just an algorithm.}
+	\end{block}
+\end{frame}
+
+\begin{frame}{Today's Roadmap}
+	\begin{enumerate}
+		\item \textbf{Data Mining Process}\\
+		From a real-world problem to a useful result.
+		\item \textbf{KDD Methodology}\\
+		The complete journey from data to knowledge.
+		\item \textbf{Data Mining Techniques}\\
+		Match the \textbf{question} with the right technique.
+	\end{enumerate}
+	
+	\vspace{0.6em}
+	\begin{block}{By the end of this lecture}
+		You should be able to explain the data-mining process, describe the KDD stages,
+		and recognize which technique fits a given problem.
+	\end{block}
+\end{frame}
+
+% ============================================================
+% PART A
+% ============================================================
+\section*{Part A: Stages of the Data Mining Process}
+
+\begin{frame}{From a problem to a decision}
+	\begin{center}
+	\begin{tikzpicture}[
+		box/.style={draw=Primary,fill=white,rounded corners=3pt,
+			text width=2.05cm,minimum height=0.95cm,align=center,font=\scriptsize}
+		]
+		\node[box] (p) {\textbf{Problem}\\What do we want?};
+		\node[box,right=0.25cm of p] (d) {\textbf{Data}\\What do we have?};
+		\node[box,right=0.25cm of d] (pr) {\textbf{Prepare}\\Make data usable};
+		\node[box,right=0.25cm of pr] (m) {\textbf{Mine}\\Find patterns};
+		\node[box,right=0.25cm of m] (e) {\textbf{Evaluate}\\Is it useful?};
+		\node[box,below=0.45cm of e] (a) {\textbf{Action}\\Use the knowledge};
+			
+			\draw[-{Stealth},thick] (p)--(d);
+			\draw[-{Stealth},thick] (d)--(pr);
+			\draw[-{Stealth},thick] (pr)--(m);
+			\draw[-{Stealth},thick] (m)--(e);
+			\draw[-{Stealth},thick] (e)--(a);
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.35em}
+	\begin{block}{Simple rule}
+		\centering
+		\textbf{Start with the problem --- not with an algorithm.}
+	\end{block}
+\end{frame}
+
+
+% ============================================================
+% RUNNING EXAMPLE -- UNIVERSITY ENERGY CONSUMPTION
+% ============================================================
+
+\begin{frame}{Running Example: University Energy Consumption}
+	\begin{columns}[T]
+		\begin{column}{0.58\textwidth}
+			\textbf{A small snapshot of hourly observations}
+			
+			\vspace{0.3em}
+			\centering
+			\scriptsize
+			\begin{tabular}{@{}ccccc@{}}
+				\toprule
+				\textbf{Time} & \textbf{Occupancy} & \textbf{Temp.} & \textbf{Energy} & \textbf{Period}\\
+				& \textbf{(people)} & \textbf{($^\circ$C)} & \textbf{(kWh)} & \\
+				\midrule
+				08:00 & 35  & 27 & 18 & Morning\\
+				10:00 & 120 & 29 & 42 & Morning\\
+				12:00 & 180 & 31 & 58 & Midday\\
+				14:00 & 160 & 32 & 55 & Afternoon\\
+				16:00 & 110 & 30 & 40 & Afternoon\\
+				18:00 & 45  & 28 & 25 & Evening\\
+				\bottomrule
+			\end{tabular}
+			
+			\vspace{0.5em}
+			\begin{block}{Data information}
+				\scriptsize
+				Each row represents one observation. We record \textbf{when}, \textbf{how many
+					people}, \textbf{temperature}, and \textbf{electricity consumed}.
+			\end{block}
+			
+			
+			\textbf{Observations:}
+				\begin{itemize}\scriptsize
+				\item Energy rises as occupancy increases.
+				\item Consumption peaks around midday.
+				\item Energy decreases toward evening.
+			\end{itemize}
+		\end{column}
+		
+		\begin{column}{0.37\textwidth}
+			\textbf{Look at the numbers first}
+			
+			\vspace{0.4em}
+			\begin{tikzpicture}[x=0.75cm,y=0.075cm]
+				\draw[->] (0,0) -- (6.8,0) node[right,font=\tiny]{Time};
+				\draw[->] (0,0) -- (0,65) node[above,font=\tiny]{kWh};
+				\foreach \x/\lab in {1/08,2/10,3/12,4/14,5/16,6/18}
+				\draw (\x,0.8) -- (\x,-0.8) node[below,font=\tiny]{\lab};
+				\draw[Primary,thick] 
+				(1,18)--(2,42)--(3,58)--(4,55)--(5,40)--(6,25);
+				\foreach \x/\y in {1/18,2/42,3/58,4/55,5/40,6/25}
+				\fill[Primary] (\x,\y) circle (1.8pt);
+			\end{tikzpicture}
+			
+			\vspace{0.5em}
+		
+		\end{column}
+	\end{columns}
+	
+	\vspace{0.3em}
+	\centering
+	\small\textcolor{Primary}{\textbf{This is a tiny dataset.\\ Real systems may contain thousands or millions of observations.}}
+\end{frame}
+
+\begin{frame}{Running Example: Questions for the Class}
+	\begin{columns}[T]
+		\begin{column}{0.52\textwidth}
+			\textbf{Observe the data. What can you tell me?}
+			
+			\vspace{0.4em}
+			\begin{enumerate}
+				\item At what time is the \textbf{highest energy consumption} observed?
+				\item Is there a relationship between \textbf{occupancy} and \textbf{energy use}?
+				\item Does temperature appear to be related to energy consumption?
+				\item Which observation would you investigate as a possible \textbf{unusual value}?
+				\item If tomorrow's occupancy is 150 people at $31^\circ$C, what might you want to \textbf{predict}?
+			\end{enumerate}
+		\end{column}
+		
+		\begin{column}{0.43\textwidth}
+			\begin{tikzpicture}[
+				q/.style={draw=Secondary,fill=white,rounded corners=3pt,
+					text width=3.5cm,align=center,font=\scriptsize,
+					minimum height=0.72cm}]
+				\node[q] (see) {\textbf{What do we see?}\\ trends and patterns};
+				\node[q,below=0.35cm of see] (rel) {\textbf{What is related?}\\ occupancy, temperature, energy};
+				\node[q,below=0.35cm of rel] (odd) {\textbf{What is unusual?}\\ possible anomaly};
+				\node[q,below=0.35cm of odd,fill=Primary!12] (pred) {\textbf{What can we predict?}\\ future energy use};
+				\draw[-{Stealth}] (see)--(rel);
+				\draw[-{Stealth}] (rel)--(odd);
+				\draw[-{Stealth}] (odd)--(pred);
+			\end{tikzpicture}
+			
+			\vspace{0.5em}
+			\centering
+			{\small \textcolor{Accent}{\textbf{Different questions lead to different data-mining tasks.}}}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{What Can We Do With This Data?}
+	\begin{center}
+		\begin{tikzpicture}[
+			centerbox/.style={draw=Primary,fill=Primary,text=white,rounded corners=7pt,
+				font=\small\bfseries,text width=3.0cm,align=center,minimum height=1.0cm},
+			task/.style={draw=Secondary,fill=white,rounded corners=5pt,
+				font=\scriptsize,text width=2.55cm,align=center,minimum height=0.82cm}]
+			
+			\node[centerbox] (data) {University\\Energy Data};
+			
+			\node[task,above left=0.65cm and 1.0cm of data] (explore)
+			{\textbf{Exploratory Analysis}\\What patterns do we see?};
+			\node[task,above right=0.65cm and 1.0cm of data] (class)
+			{\textbf{Classification}\\High or low consumption?};
+			\node[task,left=1.0cm of data] (reg)
+			{\textbf{Regression}\\How much energy will be used?};
+			\node[task,right=1.0cm of data] (cluster)
+			{\textbf{Clustering}\\Which buildings behave similarly?};
+			\node[task,below left=0.65cm and 1.0cm of data] (anom)
+			{\textbf{Anomaly Detection}\\What looks unusual?};
+			\node[task,below right=0.65cm and 1.0cm of data] (assoc)
+			{\textbf{Association}\\What conditions occur together?};
+			\node[task,below=0.65cm of data] (action)
+			{\textbf{Knowledge / Action}\\What should we investigate or improve?};
+			
+			\foreach \n in {explore,class,reg,cluster,anom,assoc,action}
+			\draw[-{Stealth},thick,Secondary] (\n) -- (data);
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.35em}
+	\begin{block}{Key idea}
+		\centering
+		\textbf{One dataset $\;\longrightarrow\;$ many questions $\;\longrightarrow\;$ different techniques.}
+	\end{block}
+\end{frame}
+\begin{frame}{Why is preprocessing necessary?}
+	\begin{columns}[T]
+		\begin{column}{0.31\textwidth}
+			\centering
+			\textbf{Incomplete}\\[4pt]
+			Missing values\\
+			Missing records
+		\end{column}
+		\begin{column}{0.31\textwidth}
+			\centering
+			\textbf{Noisy}\\[4pt]
+			Sensor errors\\
+			Unusual readings
+		\end{column}
+		\begin{column}{0.31\textwidth}
+			\centering
+			\textbf{Inconsistent}\\[4pt]
+			Different units\\
+			Different formats
+		\end{column}
+	\end{columns}
+	
+	\vspace{0.6em}
+	\begin{center}
+		\begin{tikzpicture}[node distance=1.0cm]
+			\node[draw=Accent,fill=white,rounded corners,minimum width=3.0cm,minimum height=0.75cm]
+			(raw) {\textbf{Raw / messy data}};
+			\node[draw=Primary,fill=white,rounded corners,minimum width=3.0cm,minimum height=0.75cm,
+			right=of raw] (clean) {\textbf{Usable data}};
+			\draw[-{Stealth},very thick] (raw)--node[above,font=\scriptsize]{clean, transform, reduce}(clean);
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.2em}
+	\small \textbf{Today:} understand \emph{why} preprocessing matters.\\
+	\textbf{Weeks 3--4:} study data quality and preprocessing in detail.
+\end{frame}
+
+\begin{frame}{Pre-processing: A Dirty but Critical Work}
+	\begin{itemize}
+		\item Typical pre-processing operations:
+		\begin{itemize}
+			\item \textbf{Cleaning} -- fix noise, fill missing values, resolve inconsistencies
+			\item \textbf{Sampling} -- work with a representative subset for speed
+			\item \textbf{Dimensionality reduction} -- compress attributes, remove redundancy
+			\item \textbf{Feature selection} -- keep only informative attributes
+		\end{itemize}
+		\vspace{0.6em}
+		\item \begin{quote}
+			\textit{``A dirty work, but it is often the most important step of the analysis.''}
+			\quad -- commonly 60--80\% of total project effort
+		\end{quote}
+		\item \textcolor{purple}{\textit{Weeks 3--4 of this course treat data quality and
+				preprocessing in depth.}}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Preprocessing example: energy sensor data}
+	\begin{center}
+		\includegraphics[width=0.78\textwidth]{fig_preprocessing.png}
+	\end{center}
+	\vspace{0.15em}
+	\begin{itemize}\small
+		\item \textbf{Raw (top):} noisy readings, a gap of \textbf{missing} hours,
+		and one suspicious spike (outlier).
+		\item \textbf{Cleaned (bottom):} gap filled by interpolation, noise smoothed,
+		outlier removed --- the data is now ready for mining.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{What happens after data mining?}
+	\begin{center}
+		\begin{tikzpicture}[node distance=0.45cm,
+			box/.style={draw=Primary,fill=white,rounded corners,
+				minimum width=2.8cm,minimum height=0.8cm,align=center,font=\small}]
+			\node[box] (r) {\textbf{Many results}};
+			\node[box,right=of r] (f) {\textbf{Filter / rank}};
+			\node[box,right=of f] (v) {\textbf{Visualize}};
+			\node[box,right=of v] (u) {\textbf{Useful insight}};
+			\draw[-{Stealth},thick] (r)--(f);
+			\draw[-{Stealth},thick] (f)--(v);
+			\draw[-{Stealth},thick] (v)--(u);
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.5em}
+	\begin{block}{Think}
+		If a data-mining method produces 500 patterns, \textbf{should we use all 500?}
+	\end{block}
+	
+	\begin{itemize}
+		\item We may need to remove redundant or unhelpful results.
+		\item We may visualize and interpret the important results.
+		\item The final goal is \textbf{useful knowledge}, not a large list of patterns.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Post-processing: Making Results Useful}
+	\begin{itemize}
+		\item A data mining step can return \textbf{thousands of patterns} -- most of them trivial or redundant.
+		\vspace{0.5em}
+		\item Post-processing makes results \textbf{actionable}:
+		\begin{itemize}
+			\item \textbf{Statistical analysis of importance} -- is the pattern significant or chance?
+			\item \textbf{Filtering \& ranking} -- keep the interesting patterns only
+			\item \textbf{Visualization} -- humans understand pictures better than tables
+			\item \textbf{Interpretation} -- translate patterns into business/domain decisions
+		\end{itemize}
+		\vspace{0.5em}
+		\item Example: an association rule with support 0.1\% and lift 1.01 $\Rightarrow$
+		\textbf{discard}; a cluster that matches a known customer segment $\Rightarrow$ \textbf{keep}.
+	\end{itemize}
+\end{frame}
+
+
+\section*{Part B: KDD Methodology}
+
+
+\begin{frame}{What is KDD?}
+	\begin{block}{Knowledge Discovery in Databases (KDD)}
+		KDD is the \textbf{complete process of discovering useful knowledge from data}.
+	\end{block}
+	
+	\vspace{0.25em}
+	
+	\begin{center}
+		\begin{tikzpicture}[
+			node distance=0.45cm,
+			box/.style={
+				draw=Primary,
+				fill=white,
+				rounded corners=3pt,
+				minimum width=2.15cm,
+				minimum height=0.72cm,
+				align=center,
+				font=\scriptsize
+			},
+			arrow/.style={-{Stealth}, thick, Primary}
+			]
+			
+			\node[box] (data) {\textbf{Raw Data}\\
+				Energy + Occupancy};
+			
+			\node[box,right=of data] (clean) {\textbf{Clean}\\
+				and Prepare};
+			
+			\node[box,right=of clean] (mine) {\textbf{Data}\\
+				Mining};
+			
+			\node[box,right=of mine] (eval) {\textbf{Evaluate}\\
+				Patterns};
+			
+			\node[box,right=of eval] (know) {\textbf{Knowledge}\\
+				\& Action};
+			
+			\draw[arrow] (data)--(clean);
+			\draw[arrow] (clean)--(mine);
+			\draw[arrow] (mine)--(eval);
+			\draw[arrow] (eval)--(know);
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.35em}
+	
+	\begin{block}{Example: University Energy Consumption}
+		\small
+		\begin{itemize}
+			\item \textbf{Data:} Hourly occupancy, temperature and electricity consumption.
+			\item \textbf{Question:} When and under what conditions is energy consumption high?
+			\item \textbf{Mining:} Discover patterns or build a predictive model.
+			\item \textbf{Result:} Identify periods of unusually high consumption.
+			\item \textbf{Knowledge:} Adjust HVAC/lighting schedules to reduce unnecessary energy use.
+		\end{itemize}
+	\end{block}
+	
+	\vspace{0.15em}
+	\centering
+	\textcolor{Primary}{\textbf{Data Mining is one step within the broader KDD process.}}
+	
+\end{frame}
+
+
+% ============================================================
+% PART B
+% ============================================================
+
+
+\begin{frame}{KDD in five simple ideas}
+	\begin{center}
+		\begin{tikzpicture}[node distance=0.18cm,
+			box/.style={draw=Primary,fill=white,rounded corners,
+				minimum width=2.45cm,minimum height=1.0cm,align=center,font=\scriptsize}]
+			\node[box] (u) {\textbf{1. Understand}\\the problem};
+			\node[box,right=of u] (p) {\textbf{2. Prepare}\\the data};
+			\node[box,right=of p] (m) {\textbf{3. Mine}\\for patterns};
+			\node[box,right=of m] (i) {\textbf{4. Interpret}\\the results};
+			\node[box,right=of i] (a) {\textbf{5. Act}\\on knowledge};
+			\draw[-{Stealth},thick] (u)--(p);
+			\draw[-{Stealth},thick] (p)--(m);
+			\draw[-{Stealth},thick] (m)--(i);
+			\draw[-{Stealth},thick] (i)--(a);
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.5em}
+	\begin{block}{Memory trick}
+		\centering
+		\textbf{Understand $\rightarrow$ Prepare $\rightarrow$ Mine $\rightarrow$ Interpret $\rightarrow$ Act}
+	\end{block}
+\end{frame}
+
+\begin{frame}{The Nine Stages of KDD}
+	\small
+	\begin{columns}[T]
+		\begin{column}{0.48\textwidth}
+			\begin{enumerate}
+				\item \textbf{Understand the domain}\\
+				What problem are we solving?
+				\item \textbf{Create target data}\\
+				What data do we need?
+				\item \textbf{Clean and preprocess}\\
+				Handle missing, noisy and inconsistent data.
+				\item \textbf{Reduce and project}\\
+				Keep useful information.
+				\item \textbf{Match the goal to a data-mining task}\\
+				What kind of pattern are we seeking?
+			\end{enumerate}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\begin{enumerate}\setcounter{enumi}{5}
+				\item \textbf{Choose algorithm(s)}\\
+				Select a suitable method.
+				\item \textbf{Data mining}\\
+				Discover patterns / build models.
+				\item \textbf{Interpret patterns}\\
+				Are the results meaningful?
+				\item \textbf{Act on knowledge}\\
+				Use the useful results.
+			\end{enumerate}
+		\end{column}
+	\end{columns}
+	
+	\vspace{0.2em}
+	\centering
+	\small \textcolor{Primary}{\textbf{Nine detailed stages, but only five big ideas to remember.}}
+\end{frame}
+
+
+\begin{frame}{KDD Example: University Energy Consumption}
+	\small
+	
+	\begin{tabular}{@{}p{0.25\textwidth}p{0.67\textwidth}@{}}
+		\toprule
+		\textbf{KDD Stage} & \textbf{What do we do?} \\
+		\midrule
+		
+		\textbf{1. Understand the problem}
+		& We want to reduce unnecessary electricity use. \\[0.35em]
+		
+		\textbf{2. Select the data}
+		& Use time, occupancy, temperature and energy readings. \\[0.35em]
+		
+		\textbf{3. Clean the data}
+		& Fix missing values and remove incorrect sensor readings. \\[0.35em]
+		
+		\textbf{4. Prepare the data}
+		& Keep the useful variables and records for analysis. \\[0.35em]
+		
+		\textbf{5. Choose the task}
+		& Do we want to \textbf{predict}, \textbf{group}, or find \textbf{unusual} readings? \\[0.35em]
+		
+		\textbf{6. Choose a method}
+		& Select a data-mining technique suitable for the question. \\[0.35em]
+		
+		\textbf{7. Mine the data}
+		& Discover patterns or build a predictive model. \\[0.35em]
+		
+		\textbf{8. Evaluate the result}
+		& Check whether the discovered result is useful and reliable. \\[0.35em]
+		
+		\textbf{9. Use the knowledge}
+		& Support decisions such as improving HVAC or lighting schedules. \\
+		
+		\bottomrule
+	\end{tabular}
+	
+	\vspace{0.4em}
+	
+	\begin{center}
+		\textcolor{Primary}{\textbf{Data}}
+		$\rightarrow$
+		\textcolor{Primary}{\textbf{Prepare}}
+		$\rightarrow$
+		\textcolor{Primary}{\textbf{Mine}}
+		$\rightarrow$
+		\textcolor{Primary}{\textbf{Evaluate}}
+		$\rightarrow$
+		\textcolor{Primary}{\textbf{Knowledge}}
+	\end{center}
+	
+\end{frame}
+
+
+\begin{frame}{KDD is iterative}
+	\begin{center}
+		\begin{tikzpicture}[node distance=0.35cm,
+			box/.style={draw=Primary,fill=white,rounded corners,
+				minimum width=2.55cm,minimum height=0.75cm,align=center,font=\small}]
+			\node[box] (p) {Problem};
+			\node[box,right=of p] (d) {Data};
+			\node[box,right=of d] (m) {Mining};
+			\node[box,right=of m] (e) {Evaluate};
+			\node[box,right=of e] (a) {Action};
+			\draw[-{Stealth},thick] (p)--(d);
+			\draw[-{Stealth},thick] (d)--(m);
+			\draw[-{Stealth},thick] (m)--(e);
+			\draw[-{Stealth},thick] (e)--(a);
+			\draw[-{Stealth},thick,dashed,Accent]
+			(e.south) .. controls +(0,-1.0) and +(0,-1.0) ..
+			node[below,font=\scriptsize,text=Accent]{not useful? improve data / task / method} (d.south);
+		\end{tikzpicture}
+	\end{center}
+	
+	\vspace{0.5em}
+	\begin{block}{Think like a data scientist}
+		\centering
+		\textbf{Try $\rightarrow$ evaluate $\rightarrow$ improve $\rightarrow$ try again}
+	\end{block}
+\end{frame}
+
+\begin{frame}{KDD and CRISP-DM}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\textbf{KDD}
+			\begin{itemize}
+				\item Conceptual framework for knowledge discovery.
+				\item Emphasizes discovering useful patterns.
+				\item Detailed stages from data to knowledge.
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\textbf{CRISP-DM (Cross-Industry standard process for data mining)}
+			\begin{itemize}
+				\item Common project methodology.
+				\item Business understanding
+				\item Data understanding
+				\item Data preparation
+				\item Modeling
+				\item Evaluation
+				\item Deployment
+			\end{itemize}
+		\end{column}
+	\end{columns}
+	
+	\vspace{0.4em}
+	\begin{block}{Main message}
+		\centering
+		\textbf{Different frameworks, similar idea: understand $\rightarrow$ prepare $\rightarrow$
+			model/mine $\rightarrow$ evaluate $\rightarrow$ use.}
+	\end{block}
+\end{frame}
+
+% ============================================================
+% BREAK
+% ============================================================
+%\begin{frame}
+%	\begin{center}
+%		{\Huge \textbf{BREAK}}\\[12pt]
+%		{\Large 10 minutes}\\[12pt]
+%		{\small When we return: Choosing the Right Data Mining Technique}
+%	\end{center}
+%\end{frame}
+
+% ============================================================
+% PART C
+% ============================================================
+\section*{Part C: Data Mining Techniques Overview}
+
+\begin{frame}{Why do we need different techniques?}
+	\begin{center}
+		{\Large\textbf{Different questions require different techniques.}}
+		
+		\vspace{0.6em}
+		\begin{tikzpicture}[node distance=0.7cm,
+			box/.style={draw=Primary,fill=white,rounded corners,
+				minimum width=3.1cm,minimum height=0.8cm,align=center,font=\small}]
+			\node[box] (q) {\textbf{Question}};
+			\node[box,right=of q] (t) {\textbf{Technique}};
+			\node[box,right=of t] (r) {\textbf{Result}};
+			\draw[-{Stealth},very thick] (q)--(t);
+			\draw[-{Stealth},very thick] (t)--(r);
+		\end{tikzpicture}
+		
+		\vspace{0.55em}
+		\begin{block}{Key rule}
+			\centering
+			\Large \textbf{The question determines the technique.}
+		\end{block}
+	\end{center}
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	\begin{frame}{Technique Map: The Question Determines the Technique}
+		\small
+		
+		\begin{block}{Same data, different questions}
+			\centering
+			We have data on \textbf{energy consumption, occupancy, temperature and time}.
+		\end{block}
+		
+		\vspace{0.3em}
+		
+		\begin{tabular}{@{}p{0.52\textwidth}p{0.35\textwidth}@{}}
+			\toprule
+			\textbf{Question we want to answer} & \textbf{Technique} \\
+			\midrule
+			
+			Will tomorrow's energy consumption be \textbf{50 kWh}?
+			& \textbf{Regression} \\[0.45em]
+			
+			Is this building's consumption \textbf{High or Low}?
+			& \textbf{Classification} \\[0.45em]
+			
+			Which buildings have \textbf{similar energy-use patterns}?
+			& \textbf{Clustering} \\[0.45em]
+			
+			What conditions \textbf{occur together} with high energy use?
+			& \textbf{Association} \\[0.45em]
+			
+			Is \textbf{95 kWh at 6 PM} unusually high?
+			& \textbf{Anomaly Detection} \\[0.45em]
+			
+			Which buildings or users are \textbf{most important in a network}?
+			& \textbf{Link Analysis} \\[0.45em]
+			
+			What does the data \textbf{look like and how does it behave}?
+			& \textbf{Exploratory Analysis} \\
+			
+			\bottomrule
+		\end{tabular}
+		
+		\vspace{0.35em}
+		
+		\centering
+		\textcolor{Primary}{\textbf{Key idea: First ask the question, then choose the technique.}}
+		
+	\end{frame}
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	% ============================================================
+	% CLASSIFICATION
+	% ============================================================
+	
+	
+\begin{frame}{Classification: Predict a Category}
+	\small
+	
+	\begin{block}{What is classification?}
+		Classification uses \textbf{labelled examples} to learn a model
+		that predicts a \textbf{category} for a new record.
+	\end{block}
+	
+	\vspace{0.15em}
+	
+	\begin{columns}[T]
+		\begin{column}{0.54\textwidth}
+			\textbf{Example: University Energy Consumption}
+			
+			\vspace{0.2em}
+			
+			\begin{tabular}{@{}cccc@{}}
+				\toprule
+				\textbf{Occupancy} & \textbf{Temp.} & 
+				\textbf{Energy} & \textbf{Class}\\
+				\midrule
+				35  & 27$^\circ$C & 18 kWh & Low\\
+				120 & 29$^\circ$C & 42 kWh & High\\
+				180 & 31$^\circ$C & 58 kWh & High\\
+				45  & 28$^\circ$C & 25 kWh & Low\\
+				\bottomrule
+			\end{tabular}
+			
+			\vspace{0.3em}
+			
+			\textbf{New building record:}
+			
+			Occupancy = 150, \; Temperature = 30$^\circ$C, \; Energy = 50 kWh
+			
+			\vspace{0.25em}
+			
+			\centering
+			\textcolor{Primary}{\textbf{Prediction: High consumption}}
+			
+			\vspace{0.1em}
+			
+			\small We learn from known examples and predict the class of unseen data.
+			
+		\end{column}
+		
+		\begin{column}{0.42\textwidth}
+			\begin{center}
+				\begin{tikzpicture}[
+					node distance=0.28cm,
+					box/.style={
+						draw=Primary,
+						fill=white,
+						rounded corners=3pt,
+						minimum width=3.5cm,
+						minimum height=0.65cm,
+						align=center,
+						font=\scriptsize
+					},
+					arrow/.style={-{Stealth},thick}
+					]
+					
+					\node[box] (data) {
+						\textbf{Labelled examples}\\
+						Low / High
+					};
+					
+					\node[box,below=of data] (model) {
+						\textbf{Learn a classifier}
+					};
+					
+					\node[box,below=of model] (new) {
+						\textbf{New record}\\
+						150 people, 30$^\circ$C
+					};
+					
+					\node[box,below=of new] (pred) {
+						\textbf{Predicted class}\\
+						High
+					};
+					
+					\draw[arrow] (data)--(model);
+					\draw[arrow] (model)--(new);
+					\draw[arrow] (new)--(pred);
+					
+				\end{tikzpicture}
+			\end{center}
+			
+			\vspace{0.3em}
+			
+			\begin{block}{Think}
+				\centering
+				What other information could help
+				our classifier?
+			\end{block}
+		\end{column}
+	\end{columns}
+	
+\end{frame}
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	\begin{frame}{Classification: A Tiny Example}
+		\small
+			A website shows an advertisement to a user.
+		We want to predict whether the user will \textbf{click the advertisement}.
+		\begin{center}
+			\begin{tabular}{@{}cccc@{}}
+				\toprule
+				\textbf{Record} & \textbf{Visits} & 
+				\textbf{Time on site} & \textbf{Clicked?}\\
+				\midrule
+				1 & 2 & Short & No\\
+				2 & 8 & Long & Yes\\
+				3 & 5 & Long & Yes\\
+				4 & 1 & Short & No\\
+				\midrule
+				\textbf{5} & \textbf{7} & \textbf{Long} & \textbf{?}\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.25em}
+		
+	\begin{block}{Question for the class}
+		\centering
+		Based on the four known records, what should the model predict for Record 5?
+		
+		\vspace{0.15em}
+		\textbf{Clicked = Yes} \quad or \quad \textbf{Clicked = No}?
+	\end{block}
+	
+	\vspace{0.25em}
+	
+	\centering
+	\textcolor{Primary}{\textbf{Think:}}
+	What pattern do you see in the training data?
+	\quad (Long time on site $\Rightarrow$ click?)
+	
+\end{frame}
+	
+	
+
+\begin{frame}{The same example, geometrically}
+	\begin{center}
+		\includegraphics[width=0.80\textwidth]{fig_classification.png}
+	\end{center}
+	\vspace{0.15em}
+	\small A classifier draws a \textbf{decision boundary} between the classes.
+	A \textbf{new record} (star) receives the label of the region it falls into --- \textbf{Click}. 
+\end{frame}
+
+
+	\begin{frame}{Classification applications}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Ad click prediction}
+				Predict:
+				\[
+				\textbf{Click / No click}
+				\]
+				using features such as browsing or query history.
+			\end{block}
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Fraud detection}
+				Predict:
+				\[
+				\textbf{Fraud / Legitimate}
+				\]
+				using transaction and account information.
+			\end{block}
+		\end{column}
+	\end{columns}
+	
+	\vspace{0.45em}
+	\centering
+	\textcolor{Primary}{\textbf{Classification is covered in Weeks 5--7.}}
+\end{frame}
+
+
+\begin{frame}{Types of Classification Algorithms}
+	\small
+	
+	\begin{block}{Different algorithms learn the class in different ways}
+		\centering
+		For the same classification problem, we can choose different
+		algorithms to learn the relationship between the features and the class.
+	\end{block}
+	
+	\vspace{0.25em}
+	
+	\begin{center}
+		\begin{tikzpicture}[
+			node distance=0.35cm and 0.45cm,
+			main/.style={
+				draw=Primary,
+				fill=white,
+				rounded corners=4pt,
+				minimum width=3.1cm,
+				minimum height=0.72cm,
+				align=center,
+				font=\small
+			},
+			method/.style={
+				draw=Primary,
+				fill=white,
+				rounded corners=3pt,
+				minimum width=2.45cm,
+				minimum height=0.62cm,
+				align=center,
+				font=\scriptsize
+			},
+			arrow/.style={-{Stealth},thick,Primary}
+			]
+			
+			\node[main] (problem) {\textbf{Classification}\\
+				Predict a category};
+			
+			\node[method,below left=0.65cm and 0.2cm of problem] (dt)
+			{\textbf{Decision Tree}\\
+				IF--THEN decisions};
+			
+			\node[method,below right=0.65cm and 0.2cm of problem] (knn)
+			{\textbf{K-Nearest Neighbor}\\
+				Similar examples};
+			
+			\node[method,below left=1.55cm and 1.0cm of problem] (nb)
+			{\textbf{Naive Bayes}\\
+				Probability-based};
+			
+			\node[method,below right=1.55cm and 1.0cm of problem] (lr)
+			{\textbf{Logistic Regression}\\
+				Probability of a class};
+			
+			\node[method,below=2.55cm of problem] (svm)
+			{\textbf{Support Vector Machine}\\
+				Find a separating boundary};
+			
+			\node[method,left=0.35cm of svm] (nn)
+			{\textbf{Neural Network}\\
+				Learn complex patterns};
+			
+			\node[method,right=0.35cm of svm] (ens)
+			{\textbf{Ensemble Methods}\\
+				Combine models};
+			
+			\draw[arrow] (problem) -- (dt);
+			\draw[arrow] (problem) -- (knn);
+			\draw[arrow] (problem) -- (nb);
+			\draw[arrow] (problem) -- (lr);
+			\draw[arrow] (problem) -- (svm);
+			\draw[arrow] (problem) -- (nn);
+			\draw[arrow] (problem) -- (ens);
+			
+		\end{tikzpicture}
+	\end{center}
+	
+%	\vspace{0.2em}
+%	
+%	\begin{block}{}
+%		\centering \small
+%		Energy example: \textbf{Input:} Occupancy + Temperature + Time
+%		\qquad $\longrightarrow$ \qquad
+%		\textbf{Output:} High or Low energy consumption
+%	\end{block}
+%	
+
+	
+\end{frame}
+
+
+%
+%\begin{frame}{Classification: two numerical examples}
+%	\begin{columns}[T]
+%		\begin{column}{0.56\textwidth}
+%			\textbf{Example 1 -- a simple rule:}\\[2pt]
+%			Visits 2, 4 $\rightarrow$ \textbf{No}; \; visits 7, 9 $\rightarrow$ \textbf{Yes}.\\
+%			Learned rule: \emph{Click if visits $\geq 5$}.\\
+%			Predictions: visits 6 $\Rightarrow$ \textbf{Yes}; \; visits 3 $\Rightarrow$ \textbf{No}.
+%			
+%			\vspace{0.6em}
+%			\textbf{Example 2 -- 1-nearest-neighbour (1-NN):}\\[2pt]
+%			Training: A(1,2)=No, B(2,1)=No, C(5,4)=Yes, D(6,5)=Yes.\\
+%			Query P(4,3):
+%			$d(P,C)=\sqrt{2}\approx 1.41$ \; $<$ \;
+%			$d(P,B)=d(P,D)=2.83$ \; $<$ \; $d(P,A)=3.16$\\
+%			$\Rightarrow$ nearest neighbour is C $\Rightarrow$ predict \textbf{Yes}.
+%		\end{column}
+%		\begin{column}{0.42\textwidth}
+%			\centering
+%			\includegraphics[width=0.95\textwidth]{fig_class_1nn.png}
+%		\end{column}
+%	\end{columns}
+%\end{frame}
+	
+
+	
+	% ============================================================
+	% REGRESSION
+	% ============================================================
+	
+	
+	
+	\begin{frame}{Regression: Predict a Number}
+		\small
+		
+		\begin{block}{Definition}
+			\textbf{Regression} learns a model from labelled examples to predict a
+			\textbf{continuous numerical value}.
+		\end{block}
+		
+		\vspace{0.15em}
+		
+		\begin{columns}[T]
+			
+			\begin{column}{0.48\textwidth}
+				
+				\textbf{Example: University Energy Consumption}
+				
+				\vspace{0.15em}
+				
+				\begin{center}
+					\footnotesize
+					\begin{tabular}{@{}ccc@{}}
+						\toprule
+						\textbf{Occupancy} & \textbf{Temperature} & \textbf{Energy (kWh)}\\
+						\midrule
+						50  & 27$^\circ$C & 20\\
+						100 & 28$^\circ$C & 32\\
+						150 & 30$^\circ$C & 45\\
+						200 & 31$^\circ$C & 58\\
+						\bottomrule
+					\end{tabular}
+				\end{center}
+				
+				\vspace{0.15em}
+				
+				\textbf{Question:} if occupancy $=175$ and temperature
+				$=30^\circ$C, \textbf{how much energy} will be consumed?
+				
+			\end{column}
+			
+			\begin{column}{0.48\textwidth}
+				
+				\centering
+				
+				\begin{tikzpicture}[
+					node distance=0.3cm,
+					box/.style={
+						draw=Primary,
+						fill=white,
+						rounded corners=3pt,
+						minimum width=3.9cm,
+						minimum height=0.58cm,
+						align=center,
+						font=\scriptsize
+					},
+					arrow/.style={-{Stealth},thick}
+					]
+					
+					\node[box] (data) {
+						\textbf{Known observations}\\
+						occupancy + temperature + energy
+					};
+					
+					\node[box,below=of data, fill=Primary!10] (model) {
+						\textbf{Learn a regression model}
+					};
+					
+					\node[box,below=of model] (pred) {
+						\textbf{New input:} 175 people, 30$^\circ$C\\
+						$\Rightarrow$ \textbf{predicted energy} $\approx$ a number
+					};
+					
+					\draw[arrow] (data)--(model);
+					\draw[arrow] (model)--(pred);
+					
+				\end{tikzpicture}
+				
+				\vspace{0.2em}
+				
+				\begin{block}{Key Idea}
+					\centering
+					\textbf{Output = a number} \quad (e.g., \textbf{50 kWh})
+				\end{block}
+				
+				\vspace{0.1em}
+				\centering
+				\textcolor{Primary}{\textbf{Classification $\rightarrow$ category;
+					\; Regression $\rightarrow$ numerical value}}
+				
+			\end{column}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	\begin{frame}{Regression: A Simple Numerical Example}
+		\small
+		\textbf{Idea:} 	Suppose we want to predict a numerical value $y$ from an input $x$.
+		We use known observations to learn a relationship between them.
+
+	\vspace{0.25em}
+		\hrule
+	
+		\vspace{1em}
+		\begin{columns}[T]
+			
+			\begin{column}{0.52\textwidth}
+				\vspace*{0pt} % Ensures proper top alignment in Beamer
+				
+				\textbf{Example: Occupancy and Energy}
+				
+				Suppose we observe two buildings:
+				
+				\vspace{0.2em}
+				{\centering
+					\begin{tabular}{@{}cc@{}}
+						\toprule
+						\textbf{Occupancy} & \textbf{Energy (kWh)}\\
+						\midrule
+						15 & 180\\
+						25 & 260\\
+						\bottomrule
+					\end{tabular}\par
+				}
+				\vspace{0.4em}
+				
+				\textbf{Step 1 -- slope:}\\[-0.4em]
+				\[
+				m=\frac{260-180}{25-15}=\frac{80}{10}=8
+				\]
+				
+				\textbf{Step 2 -- intercept:}\\[-0.4em] 
+				\[
+				b = 180 - 8(15) = 60
+				\]
+				
+				Therefore:
+				\[
+				\boxed{\hat{y}=8x+60}
+				\]
+				
+			\end{column}
+			
+			\begin{column}{0.43\textwidth}
+				\vspace*{0pt} % Ensures proper top alignment in Beamer
+				
+				\textbf{Prediction:} if $x=20$,
+				\[
+				\hat{y}=8(20)+60
+				\implies
+				\boxed{\hat{y}=220\text{ kWh}}
+				\]
+				
+			
+				
+				\centering
+				\includegraphics[width=0.95\textwidth]{fig_reg_examples.png}\\[2pt]
+				{\scriptsize (a) our two-point line; \; (b) three points, least-squares line.\par}
+				
+			
+			\end{column}
+			
+		\end{columns}
+		
+		
+			
+	
+	
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	
+	\begin{frame}{Types of Regression}
+		\small
+		
+	\textbf{Why different types?}
+			Different regression methods learn the relationship between the
+			\textbf{input variables} and the \textbf{numerical output} in different ways.
+	
+		
+		\vspace{0.25em}
+		
+		\begin{center}
+			\begin{tabular}{@{}p{0.27\textwidth}p{0.42\textwidth}p{0.20\textwidth}@{}}
+				\toprule
+				\textbf{Type} & \textbf{Basic idea} & \textbf{Example} \\
+				\midrule
+				
+				\textbf{Linear Regression}
+				&
+				Fit a straight-line relationship between inputs and output.
+				&
+				Energy consumption
+				\\[0.3em]
+				
+				\textbf{Polynomial Regression}
+				&
+				Use a curved relationship to capture non-linear patterns.
+				&
+				Temperature $\rightarrow$ energy
+				\\[0.3em]
+				
+				\textbf{Multiple Linear Regression}
+				&
+				Use several input variables to predict one numerical output.
+				&
+				Occupancy + temperature $\rightarrow$ energy
+				\\[0.3em]
+				
+				\textbf{Regularized Regression}
+				&
+				Control model complexity to reduce overfitting.
+				&
+				Prediction with many features
+				\\
+				
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.3em}
+		
+		\begin{block}{University Energy Example}
+			\centering
+			\textbf{Occupancy + Temperature + Weather + Time}
+			$\quad\longrightarrow\quad$
+			\textbf{Energy Consumption (kWh)}\\[2pt]
+			{\small All types predict a number --- they just learn the
+			relationship differently.}
+		\end{block}
+		
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	% ============================================================
+	% CLUSTERING
+	% ============================================================
+	\begin{frame}{Clustering: Find Natural Groups}
+		\small
+		
+		\begin{columns}[T]
+			
+			%------------------------------------------------
+			% LEFT COLUMN
+			%------------------------------------------------
+			\begin{column}{0.43\textwidth}
+				
+				\textbf{Question}:
+					Which observations are \textbf{similar enough}
+					to form a group?
+		
+				
+				\vspace{0.2em}
+				
+				\begin{block}{Definition}
+					\textbf{Clustering} groups similar records into
+					\textbf{clusters} without predefined class labels.
+				\end{block}
+				
+				\vspace{0.15em}
+				
+				\textbf{Key characteristics:}
+				
+				\begin{itemize}
+					\item No class labels are given.
+					\item Groups are discovered from the data.
+					\item Records within a group are relatively similar.
+					\item Different groups should be relatively different.
+				\end{itemize}
+				
+			\end{column}
+			
+			%------------------------------------------------
+			% RIGHT COLUMN
+			%------------------------------------------------
+			\begin{column}{0.53\textwidth}
+				
+				\centering
+				\includegraphics[width=0.7\textwidth]{fig_clustering.png}
+				
+				\vspace{0.15em}
+				
+				\begin{block}{Example: University Energy Consumption}
+					\centering
+					Group university buildings with
+					\textbf{similar energy-consumption behavior}.
+				\end{block}
+				
+			\end{column}
+			
+		\end{columns}
+		
+	
+		
+		\begin{center}
+			\textcolor{Primary}{
+				\textbf{Classification:} predefined categories
+				\qquad
+				\textbf{Clustering:} discover the groups
+			}
+		\end{center}
+		
+	\end{frame}
+	
+	
+	
+	
+	
+	% ============================================================
+	% TYPES OF CLUSTERING
+	% ============================================================
+	\begin{frame}{Types of Clustering}
+		\small
+		
+	\textbf{Different ways to discover groups: }
+			Clustering algorithms use different strategies to determine
+			which observations belong together.
+
+		
+		\vspace{0.2em}
+		
+		\begin{center}
+			\begin{tabular}{@{}p{0.25\textwidth}p{0.45\textwidth}p{0.20\textwidth}@{}}
+				\toprule
+				\textbf{Clustering Type} & \textbf{Basic Idea} & \textbf{Example} \\
+				\midrule
+				
+				\textbf{Partitioning}
+				&
+				Divide the data into a specified number of groups.
+				&
+				\textbf{K-means}
+				\\[0.6em]
+				
+				\textbf{Hierarchical}
+				&
+				Build a hierarchy of clusters by repeatedly
+				merging or splitting groups.
+				&
+				\textbf{Agglomerative}
+				\\[0.6em]
+				
+				\textbf{Density-based}
+				&
+				Find groups in regions where observations are
+				densely concentrated.
+				&
+				\textbf{DBSCAN}
+				\\[0.6em]
+				
+				\textbf{Grid-based}
+				&
+				Divide the data space into grid cells and
+				identify groups of dense cells.
+				&
+				\textbf{Grid-based methods}
+				\\
+				
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.3em}
+		
+		\begin{block}{University Energy Example}
+			\centering
+			Group buildings according to their
+			\textbf{energy-consumption patterns}.
+		\end{block}
+		
+		\vspace{0.15em}
+		
+		\begin{center}
+			\textcolor{Primary}{
+				\textbf{Same goal: discover groups \qquad
+					Different strategy: how the groups are found}
+			}
+		\end{center}
+		
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+% ============================================================
+% ASSOCIATION
+% ============================================================
+\begin{frame}{Association: What Occurs Together?}
+	\small
+	
+	\begin{block}{Question}
+		\centering
+		What items, events, or conditions
+		\textbf{tend to occur together}?
+	\end{block}
+	
+	\vspace{0.2em}
+	
+	\begin{columns}[T]
+		
+		%------------------------------------------------
+		% LEFT COLUMN
+		%------------------------------------------------
+		\begin{column}{0.47\textwidth}
+			
+			\begin{block}{Definition}
+				\textbf{Association analysis} discovers relationships
+				between items or events that frequently occur together
+				in a collection of transactions or records.
+			\end{block}
+			
+			\vspace{0.15em}
+			
+			\textbf{Example:}
+			
+			A store observes that customers who buy
+			
+			\begin{center}
+				\textbf{Reusable Bag}
+				$\quad+\quad$
+				\textbf{Refill Bottle}
+			\end{center}
+			
+			often also buy
+			
+			\begin{center}
+				\textbf{Eco-friendly Products}.
+			\end{center}
+			
+		\end{column}
+		
+		%------------------------------------------------
+		% RIGHT COLUMN
+		%------------------------------------------------
+		\begin{column}{0.47\textwidth}
+			
+			\centering
+			
+			\begin{tikzpicture}[
+				node distance=0.55cm,
+				box/.style={
+					draw=Primary,
+					fill=white,
+					rounded corners=3pt,
+					minimum width=2.5cm,
+					minimum height=0.7cm,
+					align=center,
+					font=\scriptsize
+				},
+				arrow/.style={-{Stealth},thick}
+				]
+				
+				\node[box] (bag) {\textbf{Reusable bag}};
+				\node[box,right=0.45cm of bag] (bottle) {\textbf{Refill bottle}};
+				
+				\node[box,below=0.65cm of $(bag)!0.5!(bottle)$]
+				(eco) {\textbf{Eco product}};
+				
+				\draw[arrow] (bag) -- (eco);
+				\draw[arrow] (bottle) -- (eco);
+				
+			\end{tikzpicture}
+			
+			\vspace{0.45em}
+			
+			\begin{block}{Typical Question}
+				\centering
+				\textbf{“What things tend to occur together?”}
+			\end{block}
+			
+		\end{column}
+		
+	\end{columns}
+	
+	\vspace{0.25em}
+	
+	\begin{center}
+		\textcolor{Primary}{
+			\textbf{Association $\rightarrow$ discover co-occurring items or events}
+		}
+	\end{center}
+	
+\end{frame}	
+	
+	
+	
+	
+\begin{frame}{Association Rules: A Simple Example}
+	\small
+	
+	\begin{block}{From co-occurrence to a rule}
+		If two items frequently appear together, we can express the
+		relationship as an \textbf{association rule}.
+	\end{block}
+	
+	\vspace{0.2em}
+	
+	\begin{center}
+		\begin{tabular}{@{}c|l@{}}
+			\toprule
+			\textbf{Transaction} & \textbf{Items purchased} \\
+			\midrule
+			T1 & Bread, Milk \\
+			T2 & Bread, Diapers \\
+			T3 & Bread, Milk, Diapers \\
+			T4 & Milk, Diapers \\
+			T5 & Bread, Milk \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\vspace{0.25em}
+	
+	From these transactions, we can observe:
+	
+	\begin{block}{Possible Association Rule}
+		\centering
+		\Large
+		\textbf{Bread $\rightarrow$ Milk}
+	\end{block}
+	
+	\vspace{0.15em}
+	
+	\begin{center}
+		\small
+		This means:
+		
+		\textit{Customers who buy bread often also buy milk.}
+	\end{center}
+	
+	\vspace{0.25em}
+	
+	\begin{block}{Important}
+		\centering
+		An association rule describes a \textbf{relationship} in the data;
+		it does \textbf{not necessarily mean that one item causes the other}.
+	\end{block}
+	
+\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	
+	\begin{frame}{Association: two numerical examples}
+		\begin{columns}[T]
+			\begin{column}{0.52\textwidth}
+				\textbf{Example 1 -- support \& confidence:}\\[2pt]
+				5 transactions: \{B,M\}, \{B,D\}, \{B,M,D\}, \{M,D\}, \{B,M\}
+				(B$=$bread, M$=$milk, D$=$diapers).\\[2pt]
+				$\mathrm{supp}(B)=4/5$;\quad
+				$\mathrm{supp}(B \wedge M)=3/5$\\
+				$\mathrm{conf}(B\rightarrow M)=\frac{3/5}{4/5}=\mathbf{75\%}$
+				
+				\vspace{0.6em}
+				\textbf{Example 2 -- lift:}\\[2pt]
+				$P(A)=0.5$, $P(B)=0.4$, $P(A \wedge B)=0.3$:\\
+				$\mathrm{conf}(A\rightarrow B)=0.3/0.5=60\%$;\quad
+				$\mathrm{lift}=\frac{0.3}{0.5\times 0.4}=\mathbf{1.5}>1$\\
+				$\Rightarrow$ $A$ and $B$ are \textbf{positively} associated.
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\includegraphics[width=0.92\textwidth]{fig_assoc_examples.png}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	
+	
+	
+	% ============================================================
+	% ANOMALY DETECTION
+	% ============================================================
+	\begin{frame}{Anomaly Detection: Find the Unusual}
+		\small
+		\textbf{Question}: Which observations are \textbf{unusually different}
+			from the normal pattern?
+		
+		\vspace{0.2em}
+		
+		\begin{columns}[T]
+			
+			%------------------------------------------------
+			% LEFT COLUMN
+			%------------------------------------------------
+			\begin{column}{0.43\textwidth}
+				
+				\begin{block}{Definition}
+					\textbf{Anomaly detection} identifies observations that
+					are \textbf{significantly different} from the normal
+					pattern of the data.
+				\end{block}
+				
+				\vspace{0.15em}
+				
+				\textbf{Example: University Energy Consumption}
+				
+				Suppose a building normally consumes
+				
+				\begin{center}
+					\textbf{40--60 kWh per hour}.
+				\end{center}
+				
+				A reading of
+				
+				\begin{center}
+					\textbf{95 kWh at 6 PM}
+				\end{center}
+				
+				may be considered \textbf{unusual}.
+				
+			\end{column}
+			
+			%------------------------------------------------
+			% RIGHT COLUMN
+			%------------------------------------------------
+			\begin{column}{0.53\textwidth}
+				
+				\centering
+				\includegraphics[width=0.98\textwidth]{fig_anomaly.png}
+				
+				\vspace{0.15em}
+				
+				\begin{block}{Other Examples}
+					\begin{itemize}
+						\item Unusual energy consumption
+						\item Suspicious financial transactions
+						\item Faulty sensor readings
+						\item Unusual network activity
+					\end{itemize}
+				\end{block}
+				
+			\end{column}
+			
+		\end{columns}
+		
+		\vspace{0.2em}
+		
+		\begin{center}
+			\textcolor{Primary}{
+				\textbf{Anomaly Detection $\rightarrow$ Find observations that do not fit the normal pattern}
+			}
+		\end{center}
+		
+	\end{frame}
+	
+	
+	
+	\begin{frame}{Anomaly Detection: A Simple Numerical Example}
+		\small
+		
+		\begin{block}{Example: Energy Sensor Readings}
+			Suppose a sensor records the following energy consumption values
+			(in kWh):
+		\end{block}
+		
+		\vspace{0.15em}
+		
+		\begin{center}
+			\begin{tabular}{@{}cccccc@{}}
+				\toprule
+				5 & 5 & 6 & 5 & 6 & \textbf{20} \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.25em}
+		
+		\begin{columns}[T]
+			
+			\begin{column}{0.52\textwidth}
+				
+				\textbf{Step 1: Find the normal pattern}
+				
+				Most readings are between
+				
+				\[
+				\boxed{5\text{ and }6\text{ kWh}}
+				\]
+				
+				\vspace{0.2em}
+				
+				The value
+				
+				\[
+				\boxed{20\text{ kWh}}
+				\]
+				
+				is much larger than the other observations.
+				
+			\end{column}
+			
+			\begin{column}{0.43\textwidth}
+				
+				\begin{block}{Observation}
+					\centering
+					\textbf{20 kWh}\\[0.2em]
+					is very different from\\[0.2em]
+					\textbf{5--6 kWh}
+				\end{block}
+				
+				\begin{center}
+					\begin{tikzpicture}[x=0.62cm, font=\scriptsize]
+						\draw[->,Secondary] (0,0) -- (11.6,0);
+						\foreach \x/\lab in {1/5,2/5,3/5,4/6,5/6}
+						\fill[Primary] (\x,0) circle (2.2pt);
+						\fill[Accent] (10,0) circle (3.2pt);
+						\node[below,font=\tiny] at (3,-0.15) {normal cluster (5--6)};
+						\node[above,font=\tiny,text=Accent] at (10,0.18) {20};
+						\draw[Accent,dashed] (5.5,0.5) -- (9.4,0.12);
+						\node[font=\tiny,text=Accent] at (7.6,0.72) {far from normal};
+					\end{tikzpicture}
+				\end{center}
+				
+				\centering
+				$\Downarrow$
+				
+				\vspace{0.1em}
+				
+				\textcolor{Primary}{\textbf{Potential anomaly}}
+				
+			\end{column}
+			
+		\end{columns}
+		
+		\vspace{0.3em}
+		
+		\begin{block}{Key Idea}
+			\centering
+			Anomaly detection does not simply look for a large value.
+			It looks for an observation that is \textbf{unusual relative to the data}.
+		\end{block}
+		
+	\end{frame}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	\begin{frame}{Anomaly detection: two numerical examples}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\textbf{Example 1 -- the $2\sigma$ rule:}\\[2pt]
+				Readings: 5, 5, 6, 5, 6, 20.\\
+				Mean $=7.83$; \; $\sigma=5.46$ \;$\Rightarrow$\;
+				mean $+2\sigma = 18.75$.\\
+				$20 > 18.75 \Rightarrow$ flagged as \textbf{anomaly}.
+				
+				\vspace{0.6em}
+				\textbf{Example 2 -- the IQR rule:}\\[2pt]
+				Recycling rates: 12, 13, 14, 16, 19, 41.\\
+				$Q_1=13$, $Q_3=19$, $IQR=6$;\;
+				upper fence $= Q_3 + 1.5\,IQR = 28$.\\
+				$41 > 28 \Rightarrow$ flagged as \textbf{anomaly}.
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\centering
+				\includegraphics[width=0.95\textwidth]{fig_anom_examples.png}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ============================================================
+	% LINK ANALYSIS
+	% ============================================================
+	\begin{frame}{Link analysis: importance in a network}
+		\begin{columns}[T]
+		\begin{column}{0.42\textwidth}
+			\textbf{Data can be connected.}
+			
+			\begin{block}{Definition}\small
+				\textbf{Link analysis} ranks objects in a \textbf{network} (nodes and links)
+				by importance or authority, using the link structure.
+			\end{block}
+			
+			\begin{itemize}\small
+				\item Nodes = objects
+				\item Links = relationships
+				\item Example: ranking web pages (PageRank).
+			\end{itemize}
+		\end{column}
+		
+		\begin{column}{0.53\textwidth}
+			\centering
+			\includegraphics[width=0.95\textwidth]{fig_link_analysis.png}
+		\end{column}
+		\end{columns}
+		
+		\vspace{0.25em}
+		\textbf{Example:} ranking web pages according to link structure.\\
+		\small PageRank is a famous example of link-based ranking.
+	\end{frame}
+	
+	\begin{frame}{Link analysis: two numerical examples}
+		\begin{columns}[T]
+			\begin{column}{0.52\textwidth}
+				\textbf{Example 1 -- ranking by in-degree:}\\[2pt]
+				Edges: A$\rightarrow$B, C$\rightarrow$B, B$\rightarrow$C, D$\rightarrow$A.\\
+				In-links: B$=2$, A$=1$, C$=1$, D$=0$\\
+				$\Rightarrow$ ranking: \textbf{B} $>$ A $=$ C $>$ D.
+				
+				\vspace{0.6em}
+				\textbf{Example 2 -- mini PageRank ($d=0.85$):}\\[2pt]
+				Edges: 1$\rightarrow$3, 2$\rightarrow$3, 3$\rightarrow$1;
+				all ranks start at 1.\\
+				$r_3 = 0.15+0.85(1+1) = \mathbf{1.85}$\\
+				$r_1 = 0.15+0.85(1) = 1.0$;\quad $r_2 = 0.15$\\
+				$\Rightarrow$ ranking: \textbf{3} $>$ 1 $>$ 2.
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\includegraphics[width=0.95\textwidth]{fig_link_examples.png}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ============================================================
+	% EXPLORATORY
+	% ============================================================
+	\begin{frame}{Exploratory analysis: understand before modeling}
+		\begin{columns}[T]
+		\begin{column}{0.45\textwidth}
+			\begin{block}{Definition}\small
+				\textbf{Exploratory analysis} describes the data with \textbf{simple metrics
+				and plots} to understand it \emph{before} modeling.
+			\end{block}
+			
+			\textbf{Ask simple questions:}
+			\begin{itemize}\small
+				\item What does the data look like?
+				\item Are there unusual values?
+				\item Are variables related?
+				\item Are there trends?
+			\end{itemize}
+		\end{column}
+		
+		\begin{column}{0.50\textwidth}
+			\centering
+			\includegraphics[width=1.0\textwidth]{fig_exploratory.png}\\[2pt]
+			{\scriptsize Distribution of incoming links on the Web: heavy-tailed.}
+		\end{column}
+		\end{columns}
+		
+		\vspace{0.35em}
+		\begin{block}{Key idea}
+			\centering
+			\textbf{Before building a model, first understand your data.}
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Exploratory analysis: two numerical examples}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\textbf{Example 1 -- mean vs median (skew):}\\[2pt]
+				Solar production (kWh): 4, 5, 5, 6, 5, 20.\\
+				Mean $= 7.5$ \; $\gg$ \; median $= 5$
+				$\Rightarrow$ \textbf{right-skewed};\\
+				inspect the value 20 (sensor error? sunny outlier day?).
+				
+				\vspace{0.6em}
+				\textbf{Example 2 -- correlation:}\\[2pt]
+				(Temp, demand): (20,300), (24,340), (28,410),
+				(32,390), (36,460).\\
+				Pearson $r \approx \mathbf{0.94}$
+				$\Rightarrow$ strong \textbf{positive} relation.
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\centering
+				\includegraphics[width=0.95\textwidth]{fig_exploratory2.png}
+			\end{column}
+		\end{columns}
+	\end{frame}
+	
+	% ============================================================
+	% ONE DATASET MANY QUESTIONS
+	% ============================================================
+	\begin{frame}{One dataset, many questions}
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.2cm,
+				box/.style={draw=Primary,fill=white,rounded corners,
+					minimum width=2.9cm,minimum height=0.72cm,align=center,font=\scriptsize}]
+				\node[box,minimum width=3.8cm,minimum height=0.85cm] (data)
+				{\textbf{University energy dataset}};
+				
+				\node[box,above left=0.5cm and 0.65cm of data] (c)
+				{High / Low?\\\textbf{Classification}};
+				\node[box,above right=0.5cm and 0.65cm of data] (r)
+				{How much?\\\textbf{Regression}};
+				\node[box,below left=0.5cm and 0.65cm of data] (cl)
+				{Which buildings are similar?\\\textbf{Clustering}};
+				\node[box,below right=0.5cm and 0.65cm of data] (an)
+				{Which readings are unusual?\\\textbf{Anomaly}};
+				
+				\draw[-{Stealth},thick] (data)--(c);
+				\draw[-{Stealth},thick] (data)--(r);
+				\draw[-{Stealth},thick] (data)--(cl);
+				\draw[-{Stealth},thick] (data)--(an);
+			\end{tikzpicture}
+		\end{center}
+		
+		\vspace{0.4em}
+		\begin{block}{Remember}
+			\centering
+			\textbf{Same data + different question = different technique.}
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% DISCIPLINES
+	% ============================================================
+	\section*{Part D: Data Mining as a Confluence of Disciplines}
+	
+	\begin{frame}{Data mining connects several areas}
+		\begin{center}
+			\begin{tikzpicture}
+				\node[draw=Primary,fill=Primary,text=white,rounded corners,
+				minimum width=2.6cm,minimum height=1.0cm,align=center,font=\small\bfseries]
+				(dm) {DATA\\MINING};
+				
+				\node[draw=Secondary,fill=white,rounded corners,minimum width=2.4cm,minimum height=0.65cm,
+				above left=0.75cm and 1.0cm of dm] (db) {Databases};
+				\node[draw=Secondary,fill=white,rounded corners,minimum width=2.4cm,minimum height=0.65cm,
+				above right=0.75cm and 1.0cm of dm] (st) {Statistics};
+				\node[draw=Secondary,fill=white,rounded corners,minimum width=2.4cm,minimum height=0.65cm,
+				left=1.3cm of dm] (ml) {ML / AI};
+				\node[draw=Secondary,fill=white,rounded corners,minimum width=2.4cm,minimum height=0.65cm,
+				right=1.3cm of dm] (pr) {Pattern Recognition};
+				\node[draw=Secondary,fill=white,rounded corners,minimum width=2.4cm,minimum height=0.65cm,
+				below left=0.75cm and 1.0cm of dm] (al) {Algorithms};
+				\node[draw=Secondary,fill=white,rounded corners,minimum width=2.4cm,minimum height=0.65cm,
+				below right=0.75cm and 1.0cm of dm] (vi) {Visualization};
+				
+				\foreach \n in {db,st,ml,pr,al,vi}
+				\draw[-{Stealth},Secondary,thick] (\n)--(dm);
+			\end{tikzpicture}
+		\end{center}
+		
+		\vspace{0.25em}
+		\begin{itemize}
+			\item Data mining combines ideas from several disciplines.
+			\item Real-world data can be \textbf{large, high-dimensional, heterogeneous and distributed}.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{The practical data-analysis pipeline}
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.25cm,
+				box/.style={draw=Primary,fill=white,rounded corners,
+					minimum width=2.75cm,minimum height=0.9cm,align=center,font=\scriptsize}]
+				\node[box] (r) {\textbf{Raw data}};
+				\node[box,right=of r] (p) {\textbf{Preprocessing}\\clean / transform};
+				\node[box,right=of p] (m) {\textbf{Data mining}\\predict / discover};
+				\node[box,right=of m] (po) {\textbf{Post-processing}\\interpret / visualize};
+				\node[box,right=of po] (a) {\textbf{Insight / action}};
+				\draw[-{Stealth},thick] (r)--(p);
+				\draw[-{Stealth},thick] (p)--(m);
+				\draw[-{Stealth},thick] (m)--(po);
+				\draw[-{Stealth},thick] (po)--(a);
+			\end{tikzpicture}
+		\end{center}
+		
+		\vspace{0.45em}
+		\begin{block}{Big picture}
+			\centering
+			\textbf{Mining is important --- but it is only one part of the complete data-analysis process.}
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% COURSE MAP
+	% ============================================================
+%	\begin{frame}{Where these techniques appear in our course}
+%		\small
+%		\begin{tabular}{@{}lp{7.0cm}@{}}
+%			\toprule
+%			\textbf{Weeks} & \textbf{Focus}\\
+%			\midrule
+%			2 & Process, KDD and technique overview\\
+%			3--4 & Data types, data quality and preprocessing\\
+%			5--7 & Classification and predictive models\\
+%			8--9 & Association analysis and association rules\\
+%			10 & Clustering\\
+%			11 & Anomaly detection\\
+%			12--13 & Social and ethical issues\\
+%			14--15 & Big data, deep learning, IoT and future topics\\
+%			\bottomrule
+%		\end{tabular}
+%		
+%		\vspace{0.45em}
+%		\begin{block}{Today's role}
+%			\centering
+%			\textbf{Today is the map. Later weeks are the detailed journey.}
+%		\end{block}
+%	\end{frame}
+
+
+	% ============================================================
+	% READING / NEXT
+	% ============================================================
+	\begin{frame}{Reading \& Resources}
+		\begin{block}{This week's reading}
+			Tan, P.-N., Steinbach, M., Karpatne, A., \& Kumar, V.\\
+			\textit{Introduction to Data Mining}, 2nd ed., Pearson, 2019.\\
+			\textbf{Chapters 1--2}
+		\end{block}
+		
+		\begin{itemize}
+			\item Slides, lab sheets and datasets: \textbf{the course learning platform}
+			\item Use the reading to review the process and technique overview.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Week 2 takeaways}
+		\begin{columns}[T]
+			\begin{column}{0.48\textwidth}
+				\textbf{Process}
+				\begin{itemize}
+					\item Data mining is part of a larger process.
+					\item Data preparation matters.
+					\item Results must be evaluated and interpreted.
+				\end{itemize}
+				
+				\textbf{KDD}
+				\begin{itemize}
+					\item Nine detailed stages.
+					\item Five big ideas: understand, prepare, mine, interpret, act.
+					\item KDD is iterative.
+				\end{itemize}
+			\end{column}
+			
+			\begin{column}{0.48\textwidth}
+				\textbf{Techniques}
+				\begin{itemize}
+					\item Classification
+					\item Regression
+					\item Clustering
+					\item Association
+					\item Anomaly detection
+					\item Link analysis
+					\item Exploratory analysis
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		
+		\vspace{0.25em}
+		\begin{block}{Most important idea}
+			\centering
+			\Large \textbf{Start with the question, not the algorithm.}
+		\end{block}
+	\end{frame}
+
+	
+	
+	\begin{frame}{What's Next?}
+		\begin{block}{Week 3}
+			\textbf{Types of Data \& Data Quality Assessment}\\
+			Missing values, noise and inconsistencies.
+		\end{block}
+		
+		\vspace{0.4em}
+		\begin{block}{Remember}
+			\centering
+			\Large \textbf{Good mining starts with good data.}
+		\end{block}
+		
+		\vspace{0.3em}
+		\centering
+		\textcolor{Primary}{Bring your observations and questions from Lab 2.}
+	\end{frame}
+	
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad }
+		\end{center}
+	\end{frame}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+	
+	
+\end{document}

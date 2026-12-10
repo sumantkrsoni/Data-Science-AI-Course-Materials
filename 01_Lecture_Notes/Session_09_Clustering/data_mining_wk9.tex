@@ -1,0 +1,2074 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+\definecolor{CourseLight}{HTML}{f1f3f5} % Light diagram fill
+\definecolor{CourseGoldDark}{HTML}{0c0a82} % Theme-compatible dark accent
+\definecolor{CourseNavy}{HTML}{0c0a82} % Diagram navy
+\definecolor{LUblue}{HTML}{0c0a82}   % TikZ diagram blue
+\definecolor{LUgold}{RGB}{190,145,45} % TikZ diagram gold accent
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{listings}
+\usepackage{amsmath, mathrsfs, amssymb}
+\DeclareMathOperator{\relu}{relu} % ReLU activation
+\DeclareMathOperator{\support}{supp}
+\DeclareMathOperator{\conf}{conf}
+\DeclareMathOperator{\lift}{lift}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+% Custom boxes used throughout the deck
+\newenvironment{examplebox}{\begin{block}{Example}}{\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key takeaway}\centering #1\end{alertblock}}
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+%%% Present Graphics path
+
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT470/471]{
+	\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}
+}
+
+\subtitle{
+	Week 10: Clustering Analysis\\[4pt]
+	{\normalsize
+		Clustering Fundamentals, Algorithms, and Evaluation
+	}
+}
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+
+\institute[CIT470/471]{Fall Semester 2026}
+
+\date{}
+
+
+%%% ==================== Title Page ====================
+%}
+
+
+% ==================== Document ====================
+
+% [Copyright attribution] Figures taken from publicly available online
+% sources are marked with a 'Figure Ref: Online' footnote on each slide.
+\providecommand{\onlinefig}[2][]{%
+	\includegraphics[#1]{#2}\footnote{\scriptsize Figure Ref: Online}
+}
+
+\begin{document}
+
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+
+
+	\begin{frame}{Recall of Last Session}
+
+
+		\begin{block}{CLO3}
+			Apply association rules on large datasets to discover useful patterns
+			that support sustainability-related decision-making.
+		\end{block}
+
+		\begin{columns}[T]
+			\column{.48\textwidth}
+			\begin{block}{Apriori Algorithm}
+				\begin{enumerate}
+					\item Introduction and transaction representation
+					\item Frequent itemsets and minimum support
+					\item Support, confidence and lift
+					\item Apriori principle
+					\item Candidate generation and pruning
+					\item Association rule generation
+				\end{enumerate}
+			\end{block}
+
+			\column{.48\textwidth}
+			\begin{block}{FP-Growth Algorithm}
+				\begin{enumerate}
+					\item Limitations of Apriori
+					\item FP-Growth workflow
+					\item FP-Tree construction
+					\item Conditional pattern bases
+					\item Conditional FP-Trees
+					\item Frequent pattern and rule generation
+				\end{enumerate}
+			\end{block}
+		\end{columns}
+
+	\end{frame}
+
+	% ==================== Lecture Roadmap ====================
+	\begin{frame}{Outline of Today's Lecture}
+
+		\begin{block}{CLO4}
+			Analyze different techniques of clustering used in data mining.
+		\end{block}
+
+		\vspace{0.15cm}
+
+		\begin{enumerate}
+			\item \textbf{Clustering Fundamentals}
+			\begin{itemize}
+				\item Concepts, objectives, applications, and algorithm characteristics
+			\end{itemize}
+
+			\item \textbf{Similarity and Distance Measures}
+			\begin{itemize}
+				\item Distance measures, data types, and preprocessing
+			\end{itemize}
+
+			\item \textbf{Types of Clustering}
+			\begin{itemize}
+				\item K-means Clustering
+				\item Partition-Based Clustering
+				\item Hierarchical Clustering
+				\item Grid-Based Clustering
+				\item Density-Based Clustering
+			\end{itemize}
+
+%			\item \textbf{Hierarchical Clustering}
+%			\begin{itemize}
+%				\item Agglomerative and divisive approaches; linkage methods
+%			\end{itemize}
+%
+%			\item \textbf{Density-Based Clustering}
+%			\begin{itemize}
+%				\item DBSCAN: core points, border points, and noise
+%			\end{itemize}
+
+%			\item \textbf{Grid-Based Clustering}
+%			\begin{itemize}
+%				\item Grid construction, dense cells, STING, and CLIQUE
+%			\end{itemize}
+
+			\item \textbf{Cluster Evaluation}
+			\begin{itemize}
+				\item WCSS, Elbow Method, Silhouette Coefficient,
+				and algorithm comparison
+			\end{itemize}
+		\end{enumerate}
+
+		\vspace{0.05cm}
+		\centering
+		\scriptsize
+		\textit{Worked numerical examples, Python demonstrations,
+			and student exercises throughout the lecture.}
+
+	\end{frame}
+
+
+	% ================= CLUSTERING FUNDAMENTALS =================
+
+	% ==================== What Is Clustering? ====================
+	\begin{frame}{What Is Clustering?}
+
+		\textbf{Definition:} Clustering is an \textbf{unsupervised learning} technique
+			that groups data objects based on their similarity.
+
+		\begin{center}
+			\textbf{\textcolor{blue}{Mathematical Representation}}
+			\[
+			D=\{x_1,x_2,\ldots,x_n\}
+			\quad \longrightarrow \quad
+			C=\{C_1,C_2,\ldots,C_K\}
+			\]
+			\scriptsize
+			$D$: Dataset \qquad
+			$x_i$: Individual observation \qquad
+			$K$: Number of clusters
+		\end{center}
+
+		\begin{columns}[T]
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUblue}{High Intra-Cluster Similarity}}
+			\begin{itemize}
+				\item Similar observations are grouped together.
+				\item Objects within a cluster are relatively close.
+			\end{itemize}
+
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUgold}{Low Inter-Cluster Similarity}}
+			\begin{itemize}
+				\item Different clusters should be distinguishable.
+				\item No predefined class labels are required.
+			\end{itemize}
+		\end{columns}
+
+		\begin{center}
+			\begin{tikzpicture}[scale=.52]
+
+				% Cluster 1
+				\foreach \x/\y in {
+					0/0,.3/.4,.5/-.2,-.2/.3,-.4/-.2,.2/-.5
+				}
+				\fill[LUblue] (\x,\y) circle (2.8pt);
+
+				% Cluster 2
+				\foreach \x/\y in {
+					3/1,3.4/1.2,3.6/.7,2.8/.6,3.2/.4,3.8/1.1
+				}
+				\fill[LUgold] (\x,\y) circle (2.8pt);
+
+				% Cluster boundaries
+				\draw[dashed,LUblue,thick]
+				(-.9,-.9) rectangle (.9,.9);
+
+				\draw[dashed,LUgold,thick]
+				(2.4,.1) rectangle (4.2,1.6);
+
+				% Labels
+				\node[LUblue] at (0,-1.2)
+				{\scriptsize Cluster 1};
+
+				\node[LUgold] at (3.3,-.1)
+				{\scriptsize Cluster 2};
+
+				% Separation indicator
+				\draw[<->,thick,gray]
+				(1.05,.45) -- (2.25,.45);
+
+				\node[gray] at (1.65,.7)
+				{\scriptsize Separation};
+
+			\end{tikzpicture}
+		\end{center}
+
+		\begin{center}
+			\scriptsize
+			\textit{A good clustering result aims for compact and well-separated groups.}
+		\end{center}
+
+	\end{frame}
+
+
+% ==================== Customer Segmentation Example ====================
+\begin{frame}{Customer Segmentation Example}
+
+		A retail company wants to understand its customers:
+		\begin{itemize}
+		 \item  identify groups with similar purchasing behaviour;
+		 \item  no predefined customer categories exist, so groups must be
+		 discovered from the data.
+		\end{itemize}
+
+	\textbf{Customer Information}
+
+	\begin{center}
+		\scriptsize
+		\renewcommand{\arraystretch}{1.05}
+		\begin{tabular}{|c|c|c|c|}
+			\hline
+			\textbf{Customer} &
+			\textbf{Age} &
+			\textbf{Annual Income (AED)} &
+			\textbf{Spending Score} \\
+			\hline
+			C1 & 22 & 25,000 & 85 \\
+			\hline
+			C2 & 25 & 28,000 & 90 \\
+			\hline
+			C3 & 24 & 27,000 & 80 \\
+			\hline
+			C4 & 45 & 90,000 & 30 \\
+			\hline
+			C5 & 48 & 95,000 & 25 \\
+			\hline
+			C6 & 42 & 85,000 & 35 \\
+			\hline
+			C7 & 35 & 55,000 & 55 \\
+			\hline
+			C8 & 38 & 60,000 & 60 \\
+			\hline
+		\end{tabular}
+	\end{center}
+
+	\begin{columns}[T]
+		\column{0.48\textwidth}
+		\textbf{\textcolor{LUblue}{What do we want to discover?}}
+		\begin{itemize}
+			\item Customers with similar characteristics.
+			\item Groups with different purchasing patterns.
+		\end{itemize}
+
+		\column{0.48\textwidth}
+		\textbf{\textcolor{LUgold}{What does clustering do?}}
+		\begin{itemize}
+			\item Analyzes the available customer data.
+			\item Discovers groups without predefined labels.
+		\end{itemize}
+	\end{columns}
+
+\end{frame}
+
+
+% ==================== Customer Segmentation Visualization ====================
+\begin{frame}{Customer Segmentation: Discovering Customer Groups}
+
+	\begin{columns}[T]
+
+		\column{0.58\textwidth}
+
+		\begin{center}
+			\begin{tikzpicture}[scale=0.78]
+
+				\draw[->,thick] (0,0) -- (6.5,0)
+				node[right]{\scriptsize Annual Income};
+
+				\draw[->,thick] (0,0) -- (0,5.2)
+				node[above]{\scriptsize Spending Score};
+
+				% Cluster 1: Low income, high spending
+				\foreach \x/\y in {
+					1.1/4.0,1.4/4.3,1.3/3.7
+				}
+				\fill[LUblue] (\x,\y) circle (3pt);
+
+				% Cluster 2: High income, low spending
+				\foreach \x/\y in {
+					5.0/1.0,5.3/.7,4.7/1.3
+				}
+				\fill[LUgold] (\x,\y) circle (3pt);
+
+				% Cluster 3: Medium income, medium spending
+				\foreach \x/\y in {
+					3.0/2.6,3.3/2.9
+				}
+				\fill[green!60!black] (\x,\y) circle (3pt);
+
+				% Labels
+				\node[LUblue] at (1.4,4.8)
+				{\scriptsize Group 1};
+
+				\node[LUgold] at (5.0,1.8)
+				{\scriptsize Group 2};
+
+				\node[green!60!black] at (3.2,3.5)
+				{\scriptsize Group 3};
+
+				% Axis labels
+				\node[below] at (3.2,-0.35)
+				{\scriptsize Income increases};
+
+				\node[rotate=90] at (-0.55,2.5)
+				{\scriptsize Spending score};
+
+			\end{tikzpicture}
+		\end{center}
+
+		\column{0.42\textwidth}
+
+		\textbf{Possible customer segments}
+
+		\begin{itemize}
+			\item \textcolor{LUblue}{\textbf{Group 1:}} Lower-income customers with high spending scores.
+
+			\item \textcolor{LUgold}{\textbf{Group 2:}} Higher-income customers with lower spending scores.
+
+			\item \textcolor{green!60!black}{\textbf{Group 3:}} Medium-income customers with moderate spending scores.
+		\end{itemize}
+
+	\end{columns}
+
+	\vspace{0.2cm}
+
+	\textbf{Business Insight:}
+		The company can design different marketing strategies
+		for different customer segments.
+
+	\centering
+	\scriptsize
+	\textit{Illustrative grouping for conceptual understanding;
+		actual clusters depend on the selected algorithm and data.}
+
+\end{frame}
+
+
+% ==================== Why Do We Need Clustering? ====================
+\begin{frame}{Why Do We Need Clustering?}
+
+	\textbf{Clustering} is used to discover naturally occurring groups
+	of similar observations in data, \textbf{without predefined class labels}.
+
+	\vspace{0.25cm}
+
+	\begin{columns}[T,onlytextwidth]
+
+		% -------- Left Column --------
+		\column{0.49\textwidth}
+
+		\textbf{\textcolor{LUblue}{Understanding Data}}
+
+		\begin{itemize}
+			\item \textbf{Discover hidden patterns:}
+			Identify natural groupings and structures in datasets.
+
+			\item \textbf{Explore similarities:}
+			Group observations with similar characteristics.
+
+			\item \textbf{Summarise data:}
+			Represent large datasets using a smaller number
+			of meaningful groups.
+		\end{itemize}
+
+		% -------- Right Column --------
+		\column{0.49\textwidth}
+
+
+		\begin{figure}
+			\onlinefig[height=5.6cm, width=5cm]{appl}
+		\end{figure}
+
+
+	\end{columns}
+
+\end{frame}
+
+
+%% ==================== Why Do We Need Clustering? ====================
+%		% -------- Left Column --------
+%		% -------- Right Column --------
+
+
+%% ==================== Applications and Main Clustering Families ====================
+%		% -------- Left Column --------
+%		% -------- Right Column --------
+
+
+\begin{frame}{Applications and Main Clustering Families}
+	\begin{figure}
+		\onlinefig[scale=0.22]{kmeans_app}
+	\end{figure}
+\end{frame}
+%
+%
+%	% ==================== Characteristics of Clustering Algorithms ====================
+%	\begin{frame}{Characteristics of Clustering Algorithms}
+%
+%		\textbf{Algorithm Selection:}\\
+%			A clustering algorithm should be selected based on:
+%
+%			\begin{itemize}
+%				\item  the	characteristics of the dataset, 
+%				\item the clustering objective, and 
+%				\item the requirements of the application.
+%
+%			\end{itemize}
+%
+%		\vspace{0.15cm}
+%
+%		\begin{columns}[T,onlytextwidth]
+%
+%			% -------- Left Column --------
+%			\column{0.48\textwidth}
+%
+%			\textbf{\textcolor{LUblue}{Data and Cluster Characteristics}}
+%
+%			\begin{itemize}
+%				\item \textbf{Cluster shape and size:}
+%				Ability to identify spherical, irregular, or varying-size clusters.
+%
+%				\item \textbf{Data types:}
+%				Support for numerical, categorical, or mixed data.
+%
+%				\item \textbf{High-dimensional data:}
+%				Ability to handle datasets with many features.
+%			\end{itemize}
+%
+%			% -------- Right Column --------
+%			\column{0.48\textwidth}
+%
+%			\textbf{\textcolor{LUgold}{Algorithm and Performance Characteristics}}
+%
+%			\begin{itemize}
+%				\item \textbf{Scalability:}
+%				Computational complexity for large datasets.
+%
+%				\item \textbf{Noise and outliers:}
+%				Sensitivity to unusual observations.
+%
+%				\item \textbf{Interpretability and stability:}
+%				Ease of understanding and consistency of results.
+%			\end{itemize}
+%
+%		\end{columns}
+%
+%		\vspace{0.15cm}
+%
+%
+%	\end{frame}
+
+	% ================= DISTANCE MEASURES =================
+	\section{Similarity and Distance Measures}
+
+
+	% ==================== Motivation for Distance Measures ====================
+	\begin{frame}{Why Do We Need Distance Measures?}
+
+
+		Consider two customers described by their annual income
+		and spending score.
+
+		\begin{center}
+			\renewcommand{\arraystretch}{1.3}
+			\begin{tabular}{|c|c|c|}
+				\hline
+				\textbf{Customer} &
+				\textbf{Annual Income (AED)} &
+				\textbf{Spending Score} \\
+				\hline
+				A & 25,000 & 80 \\
+				B & 28,000 & 85 \\
+				C & 90,000 & 25 \\
+				\hline
+			\end{tabular}
+		\end{center}
+		\pause
+		\vspace{0.15cm}
+
+			\textbf{How can a computer determine whether two customers
+			have similar characteristics?}
+		\pause
+		\vspace{0.15cm}
+		\begin{columns}[T,onlytextwidth]
+
+			\column{0.48\textwidth}
+
+			\textcolor{LUblue}{\textbf{Customer A and B}}
+			\begin{itemize}
+				\item Similar income levels.
+				\item Similar spending scores.
+				\item Expected to be relatively close.
+			\end{itemize}
+
+			\column{0.48\textwidth}
+
+			\textcolor{LUgold}{\textbf{Customer A and C}}
+			\begin{itemize}
+				\item Very different income levels.
+				\item Very different spending scores.
+				\item Expected to be relatively far apart.
+			\end{itemize}
+
+		\end{columns}
+
+		\vspace{0.2cm}
+
+		\textbf{Key Idea:} Clustering algorithms use distance or similarity measures
+			to quantify how close or different data observations are.
+
+
+	\end{frame}
+
+
+	% ==================== Similarity and Distance Measures ====================
+	\begin{frame}{Similarity and Distance Measures}
+
+		\textbf{Distance:} Measures how far apart two observations are.
+			A smaller distance generally indicates greater similarity.\\
+	\textbf{Distance metrics: } Euclidean distance, Manhattan distance, etc. \\
+			\vspace{1em}
+		\textbf{Similarity:} Measures how alike two observations are.
+			A larger similarity value generally indicates greater similarity.\\
+			\textbf{Metrics: } Cosine, Jaccard similarity, etc.
+
+		\begin{figure}
+		\onlinefig[scale=0.13]{datatype}
+	\end{figure}
+
+	\end{frame}
+
+
+% ==================== Euclidean Distance ====================
+\begin{frame}{Euclidean Distance}
+
+	\textbf{Definition:}
+		Euclidean distance measures the straight-line distance
+		between two observations in a numerical feature space.\\
+
+	\vspace{0.2em}
+	For two observations
+	$x=(x_1,x_2,\ldots,x_n)$ and
+	$y=(y_1,y_2,\ldots,y_n)$:
+
+	\[
+	d_E(x,y)=
+	\sqrt{\sum_{i=1}^{n}(x_i-y_i)^2}
+	\]
+
+
+	\pause
+	\textbf{Example:}
+		Consider two observations: $A=(2,3),\qquad B=(6,6)$
+
+		\textbf{Step 1: Calculate the differences}
+		\[
+		\Delta x=6-2=4,\qquad
+		\Delta y=6-3=3
+		\]
+
+		\textbf{Step 2: Square and sum the differences}
+		\[
+		d_E^2=4^2+3^2=16+9=25
+		\]
+
+		\textbf{Step 3: Calculate the square root:}
+		$		d_E(A,B)=\sqrt{25}=\boxed{5}$
+
+	\vspace{0.2em}
+	Note: Euclidean Distance is suitable for \textbf{numerical data} when straight-line distance is
+		meaningful
+
+
+\end{frame}
+
+
+	% ==================== Manhattan Distance ====================
+	\begin{frame}{Manhattan Distance}
+		\small
+
+		\textbf{\textcolor{LUblue}{Definition}}
+
+		Measures the distance between two points by summing
+		the absolute differences along each coordinate dimension.
+
+		\[
+		d_1(x,y)=\sum_{i=1}^{n}|x_i-y_i|
+		\]
+
+		\textbf{Worked Example}
+
+		Consider two points:
+		\[
+		A=(2,3), \qquad B=(6,6)
+		\]
+
+		\[
+		\begin{aligned}
+			d_1(A,B)
+			&=|6-2|+|6-3|\\
+			&=4+3\\
+			&=\boxed{7}
+		\end{aligned}
+		\]
+
+		\textbf{Interpretation:}
+
+		Move 4 units horizontally and 3 units vertically.
+		The total distance travelled is 7 units --- like walking
+		blocks in a city grid.
+
+	\end{frame}
+
+
+	% ==================== Minkowski Distance ====================
+	\begin{frame}{Minkowski Distance}
+		\small
+
+		\textbf{\textcolor{LUgold}{Definition}}
+
+		A generalized distance measure that combines
+		coordinate differences using a parameter $p$:
+
+		\[
+		d_p(x,y)=
+		\left(\sum_{i=1}^{n}|x_i-y_i|^p\right)^{1/p}
+		\]
+
+		\textbf{Special cases} for the same points $A=(2,3)$, $B=(6,6)$:
+
+		\begin{itemize}
+			\item \textbf{$p=1$: Manhattan Distance}
+			\[
+			d_1(A,B)=4+3=\boxed{7}
+			\]
+
+			\item \textbf{$p=2$: Euclidean Distance}
+			\[
+			d_2(A,B)=\sqrt{4^2+3^2}=\boxed{5}
+			\]
+
+			\item \textbf{$p=3$: Minkowski Distance}
+			\[
+			d_3(A,B)=\sqrt[3]{4^3+3^3}=\sqrt[3]{91}\approx\boxed{4.498}
+			\]
+		\end{itemize}
+
+		\begin{alertblock}{Key Observation}
+			For the same two points, the distance changes with the
+			choice of $p$. The distance measure influences how
+			similarity is evaluated in clustering.
+		\end{alertblock}
+
+	\end{frame}
+
+
+	\begin{frame}{Graphical Representation of Distance Metrics}
+		\begin{figure}
+			\onlinefig[scale=0.2]{distance}
+		\end{figure}
+	\end{frame}
+
+	\begin{frame}{Numerical Exercise: Distance Measures}
+		\small
+
+		\textbf{Exercise:}		
+		Consider two observations represented by the following
+		two-dimensional coordinates:
+
+
+		\begin{itemize}
+			\item 	$A=(1,2), \qquad B=(4,6)$
+
+			\item 	$A=(1,2, 6), \qquad B=(4,6, 7)$
+
+		\end{itemize}
+
+
+		Calculate the following distances:
+
+		\begin{enumerate}
+			\item Euclidean Distance ($p=2$)
+			\item Manhattan Distance ($p=1$)
+			\item Minkowski Distance ($p=3$)
+		\end{enumerate}
+
+
+		\end{frame}
+\begin{frame}{Cosine Similarity}
+	\small
+
+	Cosine similarity measures the similarity between two vectors
+	based on the angle between them.
+
+	\[
+	\operatorname{cos}(x,y)=
+	\frac{x\cdot y}{\|x\|\|y\|}
+	\]
+
+
+ Cosine distance converts directional similarity into a distance measure : $\boxed{
+		d_{\text{cosine}}(A,B)=1-\operatorname{CosSim}(A,B)}$
+
+	\begin{figure}
+		\onlinefig[scale=0.15]{cosine_similarity}
+	\end{figure}
+
+
+\end{frame}
+
+
+	\begin{frame}{Distance for Categorical Data}
+		Numeric distance formulas cannot be applied directly to nominal categories without suitable representation.
+		\begin{block}{Simple Matching Dissimilarity}
+			For $m$ categorical attributes:
+			\[
+			d_{SM}(x,y)=\frac{\text{number of mismatches}}{m}
+			\]
+		\end{block}
+		\textbf{Worked Example}\\
+			\begin{tabular}{lccc}
+				\toprule&Weather&Day type&Season\\\midrule
+				A&Sunny&Working&Summer\\
+				B&Rainy&Working&Winter\\\bottomrule
+			\end{tabular}
+			There are two mismatches out of three:
+			\[
+			d_{SM}(A,B)=\frac{2}{3}\approx\boxed{0.667}
+			\]
+
+	\end{frame}
+
+	\begin{frame}{Mixed Data and Feature Scaling}
+		A dataset may contain numerical (age, temperature) and categorical (season, weather) features.
+		\begin{itemize}
+			\item Encode categorical features appropriately.
+			\item Standardize numerical variables when their scales differ.
+			\item Consider mixed-data measures such as Gower dissimilarity.
+		\end{itemize}
+		\textbf{Min--max normalization}
+		\[
+		x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}
+		\]
+		\textbf{Z-score standardization}
+		\[
+		z=\frac{x-\mu}{\sigma}
+		\]
+		\textbf{Example:}
+			If temperature has mean 30 and standard deviation 5, then for $x=40$:
+			\[
+			z=\frac{40-30}{5}=\boxed{2}
+			\]
+
+	\end{frame}
+
+	% ================= KMEANS =================
+	\section{K-means}
+	\begin{frame}{K-means: Core Idea}
+
+		\begin{minipage}{\textwidth}
+			\begin{minipage}{0.58\textwidth}
+						\textbf{Key characteristics:}
+
+				\begin{itemize}
+					\item K-means partitions $n$ observations into $K$ clusters. 
+					\item Each observation is assigned to the cluster with the nearest centroid.
+				\end{itemize}
+
+	\pause
+				\textbf{Objective: Within-Cluster Sum of Squares}
+				\[
+				WCSS=\sum_{k=1}^{K}\sum_{x_i\in C_k}\|x_i-\mu_k\|^2
+				\]
+				where $\mu_k$ is the centroid of cluster $C_k$.
+
+				\begin{itemize}
+					\item The value of $K$ must be specified.
+					\item A centroid is the mean of the observations assigned to a cluster.
+					\item Assignment and centroid update steps are repeated iteratively.
+				\end{itemize}
+			\end{minipage}
+			\begin{minipage}{0.38\textwidth}
+				\begin{figure}
+						\onlinefig[scale=0.25]{kmeans}
+				\end{figure}
+			\end{minipage}
+
+		\end{minipage}
+
+
+	\end{frame}
+
+
+	% ==================== K-Means Algorithm ====================
+	\begin{frame}{K-Means Algorithm}
+		\small
+
+		\begin{enumerate}
+			\item \textbf{Initialize K centroids:}
+			Specify the number of clusters ($K$-centroids), often using K-Means++.
+
+			\item \textbf{Assign observations:}
+			Assign each observation to its nearest centroid.
+
+			\item \textbf{Update centroids:}
+			Recalculate each centroid as the mean of all
+			observations assigned to that cluster.
+
+			\item \textbf{Check convergence:}
+			Repeat the assignment and update steps until
+			cluster assignments or centroids stop changing
+			significantly, or the maximum number of iterations is reached.
+		\end{enumerate}
+
+		\begin{center}
+			\begin{tikzpicture}[
+				node distance=0.55cm,
+				>=Latex,
+				b/.style={
+					draw,
+					rounded corners,
+					fill=blue!8,
+					minimum width=2.15cm,
+					minimum height=0.8cm,
+					align=center,
+					font=\scriptsize
+				}
+				]
+
+				\node[b] (a) {Initialize $K$\\centroids};
+				\node[b,right=of a] (b) {Assign observations\\to nearest centroid};
+				\node[b,right=of b] (c) {Recalculate\\centroids};
+				\node[b,right=of c] (d) {Converged?};
+
+				\draw[->,thick] (a)--(b);
+				\draw[->,thick] (b)--(c);
+				\draw[->,thick] (c)--(d);
+
+				\draw[->,thick]
+				(d.south) -- ++(0,-0.45) -|
+				node[pos=0.25,below,font=\scriptsize]{No: Repeat}
+				(b.south);
+
+				\node[font=\scriptsize,text=green!50!black]
+				at ([yshift=-0.85cm]d.south) {Yes: Stop};
+
+			\end{tikzpicture}
+		\end{center}
+
+	\end{frame}
+
+
+	\begin{frame}{K-Means: The Iterative Process}
+		\begin{center}
+			\onlinefig[width=0.85\textwidth]{kmeans_process}
+		\end{center}
+		\begin{center}
+			\scriptsize
+			\textit{Assignments and centroid updates alternate until the
+			assignments stop changing.}
+		\end{center}
+	\end{frame}
+
+
+	\begin{frame}{K-means: Worked Example}
+		\small
+
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.60\textwidth}
+				Consider four observations:
+				\[
+				P_1=(1,1),\ P_2=(1,2),\ P_3=(8,8),\ P_4=(9,8)
+				\]
+				Initial centroids for $K=2$:
+				\[
+				\mu_1^{(0)}=(1,1),\qquad \mu_2^{(0)}=(8,8)
+				\]
+				\begin{tabular}{c|cc|c}
+					\toprule
+					Point&$d(P,\mu_1)$&$d(P,\mu_2)$&Assignment\\\midrule
+					$P_1$&0&9.90&$C_1$\\
+					$P_2$&1&9.22&$C_1$\\
+					$P_3$&9.90&0&$C_2$\\
+					$P_4$&10.63&1&$C_2$\\\bottomrule
+				\end{tabular}
+
+				\[
+				C_1=\{(1,1),(1,2)\},\quad C_2=\{(8,8),(9,8)\}
+				\]
+			\end{column}
+			\begin{column}{0.38\textwidth}
+				\centering
+				\onlinefig[height=6.3cm]{kmeans_example}
+			\end{column}
+		\end{columns}
+
+	\end{frame}
+
+
+	% ==================== Centroid Update ====================
+	\begin{frame}{K-Means: Updating the Centroids}
+		\small
+
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.58\textwidth}
+				Based on the first iteration, the clusters are:
+				\[
+				C_1=\{(1,1),(1,2)\},\quad C_2=\{(8,8),(9,8)\}
+				\]
+
+				\textbf{Step 5: Calculate the new centroids}
+
+				The centroid is the mean of the coordinates of all
+				observations in a cluster.
+
+				\textbf{For Cluster 1:}
+				\[
+				\mu_1^{(1)}
+				=\left(\frac{1+1}{2},\frac{1+2}{2}\right)=\boxed{(1,1.5)}
+				\]
+
+				\textbf{For Cluster 2:}
+				\[
+				\mu_2^{(1)}
+				=\left(\frac{8+9}{2},\frac{8+8}{2}\right)=\boxed{(8.5,8)}
+				\]
+
+				The new centroids are used for the next assignment
+				iteration.
+			\end{column}
+			\begin{column}{0.38\textwidth}
+				\centering
+				\onlinefig[height=6.3cm]{kmeans_example}
+			\end{column}
+		\end{columns}
+
+	\end{frame}
+
+
+% ==================== K-Means Numerical Exercise ====================
+\begin{frame}{Numerical Example: K-Means Clustering}
+	\small
+
+	\textbf{Problem:} group six customers described by annual spending score
+	and purchase frequency:
+	\[
+	\begin{aligned}
+		P_1&=(2,2), & P_2&=(3,2), & P_3&=(4,3),\\
+		P_4&=(7,6), & P_5&=(8,7), & P_6&=(9,7)
+	\end{aligned}
+	\]
+
+	\textbf{Initial settings:} $K=2$ with
+	$\mu_1^{(0)}=(2,2)$ and $\mu_2^{(0)}=(7,6)$
+	\[d(P,\mu)=\sqrt{(x_1-\mu_x)^2+(x_2-\mu_y)^2}\]
+
+	\textbf{Tasks:}
+
+	\begin{enumerate}
+		\item Calculate the Euclidean distance of each observation
+		from both initial centroids.
+		\item Assign each observation to its nearest centroid
+		and form the two clusters $C_1$ and $C_2$.
+		\item Recalculate the centroids using the mean
+		of the assigned observations.
+		\item Repeat the assignment step with the updated centroids and
+		determine whether the algorithm has converged.
+	\end{enumerate}
+
+\end{frame}
+
+
+% ==================== Motivation: How Many Clusters? ====================
+\begin{frame}{How Many Clusters Are Sufficient?}
+	\small
+
+	\textbf{Consider the following dataset:}
+
+	Suppose we have collected a large number of observations
+	representing customers based on their purchasing behaviour.
+	Each point represents one customer.
+
+	\begin{center}
+		\onlinefig[width=0.6\textwidth,height=0.4\textheight,
+		keepaspectratio]{motivation_k}
+	\end{center}
+
+	\textbf{Think and Discuss}
+		\begin{itemize}
+			\item How many clusters are sufficient: $K=2$, $K=3$, $K=4$, or more?
+			\item How can we determine the most appropriate number of clusters?
+		\end{itemize}
+
+	\begin{center}
+		\textbf{\textcolor{LUblue}{Challenge: How do we select the optimal value of $K$?}}
+	\end{center}
+
+\end{frame}
+
+
+	% ==================== Elbow Method ====================
+	\begin{frame}{Choosing K: Elbow Method}
+		\small
+
+		The Elbow Method helps identify a suitable number of clusters
+		by examining the Within-Cluster Sum of Squares (WCSS), \\$WCSS=\sum_{k=1}^{K}\sum_{x_i\in C_k}\|x_i-\mu_k\|^2$.\\
+		
+		\vspace{3em}
+		\textbf{How does the Elbow Method work?}
+
+		\begin{enumerate}
+			\item Run K-Means for different values of $K$.
+			\item Calculate WCSS for each value of $K$.
+			\item Plot WCSS against the number of clusters.
+			\item Identify the elbow point where the reduction
+			in WCSS becomes less significant.
+		\end{enumerate}
+
+		\begin{center}
+			\begin{tikzpicture}
+				\begin{axis}[
+					width=.6\textwidth,
+					height=2.9cm,
+					xlabel={Number of clusters ($K$)},
+					ylabel={WCSS},
+					xmin=1,xmax=8,
+					ymin=0,ymax=110,
+					xtick={1,...,8},
+					grid=major,
+					tick label style={font=\scriptsize},
+					label style={font=\scriptsize}
+					]
+					\addplot[thick,blue,mark=*]
+					coordinates {
+						(1,100)(2,58)(3,34)(4,25)
+						(5,20)(6,17)(7,15)(8,14)
+					};
+
+					\draw[dashed,red,thick]
+					(axis cs:3,0)--(axis cs:3,34);
+
+					\node[font=\scriptsize,red,above right]
+					at (axis cs:3,34) {Elbow ($K=3$)};
+
+				\end{axis}
+			\end{tikzpicture}
+		\end{center}
+
+%		\begin{alertblock}{Key Idea}
+%			Choose a value of $K$ where adding more clusters produces
+%			only a relatively small improvement in WCSS.
+%		\end{alertblock}
+
+	\end{frame}
+
+
+%	% ==================== K-Means: Strengths and Limitations ====================
+%			%---------------- STRENGTHS ----------------
+%			%---------------- LIMITATIONS ----------------
+
+	\begin{frame}{K-means: Strengths and Limitations}
+		\small
+		\begin{columns}[T]
+			\column{.48\textwidth}
+			\textbf{Strengths}
+				\begin{itemize}
+					\item Simple and efficient.
+					\item Easy to interpret.
+					\item Works well for compact, roughly spherical clusters.
+					\item Scales to relatively large datasets.
+				\end{itemize}
+
+			\column{.48\textwidth}
+			\textbf{Limitations}
+				\begin{itemize}
+					\item Requires $K$ in advance.
+					\item Sensitive to initialization and outliers.
+					\item Sensitive to feature scaling.
+					\item Poor for irregular shapes or varying densities.
+					\item Designed for numerical features.
+				\end{itemize}
+
+		\end{columns}
+
+		\begin{center}
+			\onlinefig[scale=0.12]{kmeans_limitations}
+		\end{center}
+	\end{frame}
+
+
+	% ==================== Hierarchical Clustering ====================
+	\begin{frame}{Hierarchical Clustering}
+
+		\begin{center}
+			\onlinefig[width=0.66\textwidth]{hierarchical}
+		\end{center}
+
+		\textbf{Key Idea}
+			Hierarchical clustering produces a tree-like structure
+			of nested clusters, called a \textbf{dendrogram}.
+			The desired clusters can be obtained by cutting the
+			dendrogram at an appropriate level.
+
+	\end{frame}
+
+
+%	% ================= HIERARCHICAL =================
+
+
+% ==================== Agglomerative Clustering Example ====================
+\begin{frame}{Agglomerative Clustering: Example}
+	\small
+
+	Consider four observations: $A$, $B$, $C$, and $D$.
+
+	\textbf{Merging Process (Bottom-up):}
+
+	\begin{enumerate}
+		\item \textbf{Initialization:} each observation starts as an
+		individual cluster: $\{A\},\{B\},\{C\},\{D\}$.
+		\item \textbf{First merge:} merge the closest pair, assumed to be $A$ and $B$.
+		\item \textbf{Second merge:} merge the next closest pair, assumed to be $C$ and $D$.
+		\item \textbf{Final merge:} merge $\{A,B\}$ and $\{C,D\}$ at a higher dissimilarity.
+	\end{enumerate}
+
+	\begin{center}
+		\begin{tikzpicture}[x=1.15cm,y=0.55cm,>=Latex]
+
+			% Distance axis
+			\draw[->,thick] (0,0)--(0,4)
+			node[above] {\scriptsize Dissimilarity};
+
+			% Baseline
+			\draw[thick] (0,0)--(4.3,0);
+
+			% Leaves
+			\foreach \x/\name in {0.6/A,1.6/B,2.6/C,3.6/D}{
+				\draw[thick] (\x,0)--(\x,0.2);
+				\node[below] at (\x,-0.05) {\name};
+			}
+
+			% First merge A-B
+			\draw[blue,thick] (0.6,0.2)--(0.6,1);
+			\draw[blue,thick] (1.6,0.2)--(1.6,1);
+			\draw[blue,thick] (0.6,1)--(1.6,1);
+
+			% Second merge C-D
+			\draw[green!60!black,thick] (2.6,0.2)--(2.6,1.4);
+			\draw[green!60!black,thick] (3.6,0.2)--(3.6,1.4);
+			\draw[green!60!black,thick] (2.6,1.4)--(3.6,1.4);
+
+			% Final merge
+			\draw[purple,thick] (1.1,1)--(1.1,3.2);
+			\draw[purple,thick] (3.1,1.4)--(3.1,3.2);
+			\draw[purple,thick] (1.1,3.2)--(3.1,3.2);
+
+			% Merge labels
+			\node[blue,font=\scriptsize] at (1.1,0.75) {$d_1$};
+			\node[green!60!black,font=\scriptsize] at (3.1,1.15) {$d_2$};
+			\node[purple,font=\scriptsize,above] at (2.1,3.2) {$d_3$};
+
+			% Distance levels
+			\draw[dashed,gray] (0,1)--(1.1,1);
+			\draw[dashed,gray] (0,1.4)--(3.1,1.4);
+			\draw[dashed,gray] (0,3.2)--(3.1,3.2);
+
+			\node[left,font=\scriptsize] at (0,1) {$1.0$};
+			\node[left,font=\scriptsize] at (0,1.4) {$1.4$};
+			\node[left,font=\scriptsize] at (0,3.2) {$3.2$};
+
+		\end{tikzpicture}
+	\end{center}
+
+	\begin{alertblock}{Key Observation}
+		The height of each merge represents the dissimilarity at which
+		the two clusters join.
+	\end{alertblock}
+
+\end{frame}
+
+
+% ==================== Divisive Hierarchical Clustering ====================
+\begin{frame}{Divisive Hierarchical Clustering: Numerical Example}
+	\small
+
+	\begin{columns}[T,onlytextwidth]
+
+		%--------------- LEFT COLUMN: CALCULATIONS ---------------
+		\begin{column}{0.57\textwidth}
+
+			\textbf{Consider four observations:}
+			$A=(1,1),\ B=(2,1),\ C=(8,8),\ D=(9,8)$.
+
+			\textbf{Step 1:} all observations start in one cluster
+			$C=\{A,B,C,D\}$.
+
+			\textbf{Step 2:} choose the farthest pair $A$ and $D$ as
+			split representatives:
+			\[
+			d(A,D)=\sqrt{(9-1)^2+(8-1)^2}=\sqrt{113}=\boxed{10.63}
+			\]
+
+			\textbf{Step 3:} assign to the nearest representative:
+			\[
+			C_1=\{A,B\},\qquad C_2=\{C,D\}
+			\]
+
+			\textbf{Step 4:} split further if required:
+			\[
+			\{A,B\}\rightarrow\{A\},\{B\}
+			\qquad
+			\{C,D\}\rightarrow\{C\},\{D\}
+			\]
+
+		\end{column}
+
+		%--------------- RIGHT COLUMN: GRAPH ---------------
+		\begin{column}{0.41\textwidth}
+
+			\begin{center}
+				\begin{tikzpicture}[scale=0.33]
+
+					\draw[->,thick] (0,0)--(10,0) node[right]{\scriptsize $x$};
+					\draw[->,thick] (0,0)--(0,10) node[above]{\scriptsize $y$};
+
+					\draw[gray!20,step=1] (0,0) grid (9,9);
+
+					% Cluster 1
+					\fill[blue!15] (0.5,0.5) rectangle (2.7,2.0);
+					\fill[blue] (1,1) circle (0.09);
+					\fill[blue] (2,1) circle (0.09);
+
+					% Cluster 2
+					\fill[green!15] (7.5,7.5) rectangle (9.5,9);
+					\fill[green!60!black] (8,8) circle (0.09);
+					\fill[green!60!black] (9,8) circle (0.09);
+
+					% Labels
+					\node[below left,font=\scriptsize] at (1,1) {$A$};
+					\node[below right,font=\scriptsize] at (2,1) {$B$};
+					\node[above left,font=\scriptsize] at (8,8) {$C$};
+					\node[above right,font=\scriptsize] at (9,8) {$D$};
+
+					% Initial cluster annotation
+					\node[align=center,font=\scriptsize] at (5,5)
+					{One initial\\cluster};
+
+					% Representatives
+					\draw[red,dashed,thick] (1,1)--(9,8);
+					\node[red,font=\scriptsize,above,rotate=38] at (5,4.1)
+					{Farthest pair};
+
+				\end{tikzpicture}
+
+				\vspace{0.05cm}
+
+				\begin{tikzpicture}[node distance=0.35cm,
+					b/.style={draw,rounded corners,minimum width=1.05cm,
+						minimum height=0.45cm,font=\scriptsize,align=center}]
+
+					\node[b,fill=gray!15] (all) {$\{A,B,C,D\}$};
+					\node[b,fill=blue!12,below left=0.6cm and 0.05cm of all] (c1)
+					{$\{A,B\}$};
+					\node[b,fill=green!12,below right=0.6cm and 0.05cm of all] (c2)
+					{$\{C,D\}$};
+
+					\draw[->,thick] (all)--(c1);
+					\draw[->,thick] (all)--(c2);
+
+				\end{tikzpicture}
+
+			\end{center}
+
+		\end{column}
+
+	\end{columns}
+
+	\begin{alertblock}{Key Observation}
+		Divisive clustering starts with one cluster and progressively
+		splits it into smaller clusters.
+	\end{alertblock}
+
+\end{frame}
+
+
+% ==================== Linkage Methods ====================
+\begin{frame}{How Do We Measure Distance Between Clusters?}
+	\small
+
+	When two clusters contain multiple observations,
+	how do we determine the distance between them?
+
+	The answer depends on the \textbf{linkage method}.\\
+	
+	\vspace{2em}
+
+	\textbf{Common Linkage Methods}
+		\begin{itemize}
+			\item \textbf{Single Linkage:} Minimum distance
+			between any two observations in different clusters.
+
+			\item \textbf{Complete Linkage:} Maximum distance
+			between any two observations in different clusters.
+
+			\item \textbf{Average Linkage:} Average of all
+			pairwise distances between observations in different clusters.
+
+			\item \textbf{Ward's Method:} Merges clusters that
+			produce the smallest increase in within-cluster
+			sum of squared errors.
+		\end{itemize}
+
+
+\end{frame}
+
+
+%		Suppose observations are A, B, C and D.
+
+
+% ==================== Hierarchical Clustering: Linkage Calculation ====================
+\begin{frame}{Hierarchical Clustering: Linkage Calculation}
+	\small
+
+	Consider two clusters containing observations on a
+	one-dimensional line:
+	\[
+	A=\{1,2\}, \qquad B=\{5,8\}, \qquad d(x,y)=|x-y|
+	\]
+
+	\textbf{Step 1: Pairwise distances}
+
+	\begin{center}
+		\begin{tabular}{c|cc}
+			\toprule
+			& $5$ & $8$\\
+			\midrule
+			$1$ & 4 & 7\\
+			$2$ & 3 & 6\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+
+	\textbf{Step 2: Cluster distances}
+	\begin{itemize}
+		\item \textbf{Single linkage (minimum):}
+		$d_{\text{single}}(A,B)=\min(4,7,3,6)=\boxed{3}$
+		\item \textbf{Complete linkage (maximum):}
+		$d_{\text{complete}}(A,B)=\max(4,7,3,6)=\boxed{7}$
+		\item \textbf{Average linkage (mean):}
+		$d_{\text{average}}(A,B)=\frac{4+7+3+6}{4}=\boxed{5}$
+	\end{itemize}
+
+
+\end{frame}
+
+
+	% ==================== Dendrogram: How to Read It ====================
+	\begin{frame}{Dendrogram: How to Read It}
+		\small
+
+		\begin{itemize}
+			\item \textbf{Leaves:} Represent individual observations.
+			\item \textbf{Branches:} Show which observations or clusters are merged.
+			\item \textbf{Vertical height:} Indicates the dissimilarity
+			at which clusters are merged.
+			\item \textbf{Horizontal cut:} Determines the final number
+			of clusters.
+		\end{itemize}
+
+		\vspace{0.1cm}
+
+		\begin{center}
+			\begin{tikzpicture}[x=1.05cm,y=0.7cm,>=Latex]
+
+				% Vertical axis
+				\draw[->,thick] (0,0)--(0,4.1)
+				node[above,align=center] {\scriptsize Dissimilarity};
+
+				% Dendrogram branches: A and B
+				\draw[blue,thick] (0.7,0)--(0.7,1);
+				\draw[blue,thick] (1.5,0)--(1.5,1);
+				\draw[blue,thick] (0.7,1)--(1.5,1);
+
+				% C and D
+				\draw[green!60!black,thick] (2.7,0)--(2.7,1);
+				\draw[green!60!black,thick] (3.5,0)--(3.5,1);
+				\draw[green!60!black,thick] (2.7,1)--(3.5,1);
+
+				% Merge CD with E
+				\draw[green!60!black,thick] (3.1,1)--(3.1,1.7);
+				\draw[green!60!black,thick] (4.3,0)--(4.3,1.7);
+				\draw[green!60!black,thick] (3.1,1.7)--(4.3,1.7);
+
+				% Final merge
+				\draw[purple,thick] (1.1,1)--(1.1,3.4);
+				\draw[purple,thick] (3.7,1.7)--(3.7,3.4);
+				\draw[purple,thick] (1.1,3.4)--(3.7,3.4);
+
+				% Horizontal cut
+				\draw[red,dashed,thick] (0.3,2.1)--(4.8,2.1);
+				\node[red,right,font=\scriptsize] at (4.8,2.1) {Cut};
+
+				% Leaves
+				\foreach \x/\name in {
+					0.7/A,1.5/B,2.7/C,3.5/D,4.3/E}
+				{
+					\node[below] at (\x,-0.05) {\name};
+				}
+
+				% Height labels
+				\node[left,font=\scriptsize] at (0,1) {1.0};
+				\node[left,font=\scriptsize] at (0,1.7) {1.7};
+				\node[left,font=\scriptsize] at (0,3.4) {3.4};
+
+				% Resulting clusters
+				\node[blue,font=\scriptsize] at (1.1,2.35) {$C_1=\{A,B\}$};
+				\node[green!50!black,font=\scriptsize] at (3.7,2.35) {$C_2=\{C,D,E\}$};
+
+			\end{tikzpicture}
+		\end{center}
+
+%		\begin{alertblock}{Interpretation}
+%			Cutting the dendrogram at the indicated height produces
+%			two clusters: $\{A,B\}$ and $\{C,D,E\}$.
+%		\end{alertblock}
+
+	\end{frame}
+
+
+\begin{frame}{Hierarchical Clustering: Pros and Cons}
+	\centering
+	\onlinefig[width=0.92\textwidth]{pros_cons}
+\end{frame}
+
+
+	% ================= DBSCAN =================
+	\section{Density-Based Clustering}
+
+	\begin{frame}{DBSCAN: Core Idea}
+		\small
+
+	\begin{minipage}{\textwidth}
+			\begin{minipage}{0.58\textwidth}
+					\textbf{DBSCAN: Density-Based Spatial Clustering
+				of Applications with Noise}
+
+			\textbf{Core idea:}
+			\begin{itemize}
+				\item Groups data points based on their density.
+				\item High-density regions form clusters.
+				\item Isolated points are identified as noise.
+			\end{itemize}
+
+			\textbf{Two important parameters}
+			\begin{itemize}
+				\item $\varepsilon$: neighbourhood radius around a data point.
+
+				\item MinPts: minimum number of points required within
+				the $\varepsilon$-neighbourhood for a point to be
+				classified as a core point (including the point itself).
+			\end{itemize}
+
+			\textbf{Difference from K-Means}
+				\begin{itemize}
+					\item No need to specify the number of clusters $K$ in advance.
+					\item Can identify noise and outliers.
+					\item Can discover clusters with irregular shapes.
+				\end{itemize}
+
+		\end{minipage}
+			\begin{minipage}{0.38\textwidth}
+			\onlinefig[width=\linewidth]{dbscan}
+		\end{minipage}
+
+	\end{minipage}
+
+
+	\end{frame}
+
+
+	\begin{frame}{DBSCAN: Core, Border and Noise}
+
+		\begin{itemize}
+			\item \textbf{Core point:} Has at least MinPts points
+			in its $\varepsilon$-neighbourhood (including itself).
+
+			\item \textbf{Border point:} Has fewer than MinPts
+			points in its own neighbourhood but lies within the
+			$\varepsilon$-neighbourhood of a core point.
+
+			\item \textbf{Noise point:} Neither a core point nor
+			density-reachable from any core point (outlier).
+		\end{itemize}
+
+		\begin{center}
+
+
+			\begin{figure}
+				\onlinefig[scale=0.11]{dbscan_2}
+			\end{figure}
+
+
+%				% Labels
+		\end{center}
+
+	\end{frame}
+
+
+	\begin{frame}{DBSCAN: How it Works}
+		\centering
+		\onlinefig[width=0.92\textwidth]{dbscan_works}
+	\end{frame}
+
+
+\begin{frame}{DBSCAN: Worked Example}
+
+	\begin{columns}[T,onlytextwidth]
+
+		% -------- Left column: Numerical example --------
+		\column{0.61\textwidth}
+
+		\small
+		\textbf{Given:} $\varepsilon=1.1$ and MinPts$=3$
+		(including the point itself):
+		\[
+		A=(0,0),\ B=(0.5,0),\ C=(0,0.5),\ D=(0.5,0.5),\ E=(3,3)
+		\]
+
+		\textbf{Distances from A:}
+		$d(A,B)=0.5$, $d(A,C)=0.5$, $d(A,D)=\sqrt{0.5}\approx0.707$.
+
+		All are less than $\varepsilon=1.1$, so A's neighbourhood
+		contains A, B, C and D.
+
+		\textbf{Classification of points:}
+
+		\begin{center}
+			\scriptsize
+			\renewcommand{\arraystretch}{1.05}
+			\begin{tabular}{|c|c|c|}
+				\hline
+				\textbf{Point} &
+				\textbf{Neighbourhood count} &
+				\textbf{Classification}\\
+				\hline
+				A & 4 & Core\\
+				\hline
+				B & 4 & Core\\
+				\hline
+				C & 4 & Core\\
+				\hline
+				D & 4 & Core\\
+				\hline
+				E & 1 & Noise\\
+				\hline
+			\end{tabular}
+		\end{center}
+
+		\textbf{Conclusion:} A, B, C and D form one cluster; E is noise
+		because it has no nearby points.
+
+		% -------- Right column: Supporting graph --------
+		\column{0.37\textwidth}
+
+		\centering
+		\onlinefig[width=\linewidth,height=0.62\textheight,
+		keepaspectratio]{dbscan_ex1}
+
+	\end{columns}
+
+\end{frame}
+
+
+%		Thus A's neighbourhood contains A, B, C and D: four points. A is a core point.
+
+	\begin{frame}{DBSCAN: Choosing Parameters}
+
+
+		\begin{minipage}{\textwidth}
+
+			\begin{minipage}{0.38\textwidth}
+
+				\textbf{Effect of $\varepsilon$}
+				\begin{itemize}
+					\item Too small: many points may be noise; clusters may fragment.
+					\item Too large: distinct clusters may merge.
+				\end{itemize}
+				\textbf{Effect of MinPts}
+				\begin{itemize}
+					\item Larger MinPts requires stronger local density.
+					\item Smaller MinPts may allow sparse groups to form clusters.
+				\end{itemize}
+				\textbf{k-distance plot}
+				\begin{enumerate}
+					\item Compute each point's distance to its $k$-th nearest neighbour.
+					\item Sort these distances.
+					\item Inspect a bend as a possible $\varepsilon$ choice.
+				\end{enumerate}
+
+
+			\end{minipage}
+				\begin{minipage}{0.58\textwidth}
+
+
+				\begin{figure}
+					\onlinefig[width=\linewidth]{dbscan_ex2}
+				\end{figure}
+			\end{minipage}	
+		\end{minipage}
+
+
+	\end{frame}
+
+
+	\begin{frame}{DBSCAN: Strengths and Limitations}
+
+
+		\begin{figure}
+			\onlinefig[scale=0.22]{dbscan_lim}
+		\end{figure}
+
+	\end{frame}
+
+
+	% ================= GRID METHODS =================
+	\section{Grid-Based Clustering}
+
+
+	\begin{frame}{Grid-Based Clustering}
+
+		\textbf{Core idea}
+
+		\begin{itemize}
+			\item 	Grid-based methods partition the data space into a
+			finite number of cells. 
+			\item Clustering is performed
+			using the grid cells and their density rather than
+			processing every data point individually.
+		\end{itemize}
+
+
+			\onlinefig[width=0.95\textwidth]{clustering_process}
+
+	\end{frame}
+
+
+	\begin{frame}{Grid-Based Methods: STING and CLIQUE}
+
+
+				\begin{minipage}{\textwidth}
+						\begin{minipage}{0.48\textwidth}
+									\textbf{STING -- Statistical Information Grid}
+									\begin{itemize}
+										\item Divides the spatial data space into hierarchical
+										rectangular cells at different levels of resolution.
+										\item Stores statistical summaries for each cell
+										(e.g., count, mean, and variance).
+										\item Uses cell statistics and hierarchical structure
+										to efficiently process spatial queries.
+									\end{itemize}
+
+							\end{minipage}
+							\begin{minipage}{0.48\textwidth}
+
+							\textbf{CLIQUE -- Clustering In QUEst}
+								\begin{itemize}
+									\item Grid-based, density-based subspace clustering method.
+									\item Identifies dense grid units and connected dense
+									regions in multidimensional subspaces.
+									\item Discovers clusters that may exist only in
+									selected subsets of dimensions.
+								\end{itemize}
+
+
+							\end{minipage}
+					\end{minipage}
+
+		\begin{figure}
+			\onlinefig[scale=0.1]{clique}
+		\end{figure}
+
+	\end{frame}
+
+
+	\begin{frame}{Grid-Based Methods: Strengths and Limitations}
+
+		\begin{figure}
+			\onlinefig[scale=0.22]{grid_strenth}
+		\end{figure}
+	\end{frame}
+
+
+	% ================= EVALUATION =================
+	\section{Cluster Evaluation}
+
+
+	\begin{frame}{Why Evaluate Clustering?}
+			Clustering does not usually have predefined labels.
+		Therefore, we need to assess the quality and usefulness
+		of the resulting clusters.
+
+		\begin{figure}
+				\onlinefig[scale=0.18]{eval}
+		\end{figure}
+
+	\end{frame}
+
+%		of the resulting clusters.
+
+
+	\begin{frame}{Within-Cluster Sum of Squares (WCSS)}
+		\textbf{Within-Cluster Sum of Squares (WCSS)}
+		$=\sum_{k=1}^{K}\sum_{x_i\in C_k}
+		\|x_i-\mu_k\|^2$
+
+
+		\begin{figure}
+			\onlinefig[scale=0.2]{wcss}
+		\end{figure}
+
+
+	\end{frame}
+
+
+	\begin{frame}{Silhouette Coefficient}
+
+		\textbf{Definition:} The silhouette score (or silhouette coefficient) is a clustering evaluation metric that measures how similar a data point is to its own cluster compared to other clusters.
+
+
+				\begin{columns}[T]
+						\column{.48\textwidth}
+						\textbf{Strengths}
+								For observation $i$:
+							\begin{itemize}
+								\item $a(i)$: average distance from $i$ to other points in its own cluster.
+								\item $b(i)$: lowest average distance from $i$ to points in another cluster.
+							\end{itemize}
+							\[
+							s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}
+							\]
+							\begin{itemize}
+								\item Range: $-1$ to $+1$.
+								\item Near $+1$: well matched to its own cluster.
+								\item Near $0$: close to a cluster boundary.
+								\item Negative: another cluster may be a better fit.
+							\end{itemize}
+
+						\column{.48\textwidth}
+
+
+					\begin{figure}
+						\onlinefig[width=\linewidth]{silhoutte}
+					\end{figure}
+					\end{columns}
+
+
+	\end{frame}
+
+
+	\begin{frame}{Silhouette: Numerical Example}
+
+		For an observation $i$, suppose:
+		\[
+		a(i)=2,\qquad b(i)=5
+		\]
+
+		\begin{itemize}
+			\item $a(i)=2$: average distance to points in its own cluster.
+			\item $b(i)=5$: average distance to the nearest other cluster.
+		\end{itemize}
+
+		\vspace{0.15cm}
+
+		\textbf{Step 1: Apply the Silhouette formula}
+		\[
+		s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}
+		\]
+
+		\textbf{Step 2: Substitute the values}
+		\[
+		s(i)=\frac{5-2}{\max\{2,5\}}
+		=\frac{3}{5}
+		=\boxed{0.6}
+		\]
+
+
+		\footnotesize
+		The average Silhouette Score is obtained by averaging
+		the individual scores across all observations.
+
+	\end{frame}
+
+
+	\begin{frame}{Silhouette: Your Turn (Practice)}
+
+	Consider the following two clusters:
+
+	\[
+	C_1=\{2,3,4\}, \qquad C_2=\{8,9,10\}
+	\]
+
+	Evaluate observation $i=4$, which belongs to cluster $C_1$.
+
+	\begin{block}{Tasks}
+		\begin{enumerate}
+			\item Calculate $a(i)$: average distance from
+			observation $4$ to the other points in $C_1$.
+			\item Calculate $b(i)$: average distance from
+			observation $4$ to the points in $C_2$.
+			\item Calculate the Silhouette Coefficient:
+			\[
+			s(i)=\frac{b(i)-a(i)}
+			{\max\{a(i),b(i)\}}
+			\]
+			\item Interpret the resulting score.
+		\end{enumerate}
+	\end{block}
+
+\end{frame}
+
+
+	\begin{frame}{Comparing the Main Algorithms}
+		\scriptsize
+		\setlength{\tabcolsep}{3pt}
+	\begin{tabular}{p{.14\textwidth}p{.19\textwidth}p{.19\textwidth}p{.19\textwidth}p{.19\textwidth}}
+			\toprule
+			\textbf{Feature}&\textbf{K-means}&\textbf{Hierarchical}&\textbf{DBSCAN}&\textbf{Grid-based}\\\midrule
+			Need cluster count?&Yes, $K$&Not initially&No&Method-dependent\\
+			Cluster shape&Compact groups&Linkage-dependent&Dense arbitrary shapes&Grid-dependent\\
+			Noise handling&Sensitive&Sensitive&Explicit noise&Method-dependent\\
+			Parameters&$K$, init.&Distance, linkage, cut&$\varepsilon$, MinPts&Resolution, density\\
+			Typical data&Numerical&Distance-based&Numeric/spatial&Spatial/high-dimensional\\\bottomrule
+		\end{tabular}
+	\end{frame}
+%	% ================= APPLICATION =================
+
+
+	% ================= EXERCISES =================
+	\section{Student Exercises}
+	\begin{frame}{Exercise 1: Distance Calculation}
+		Given:
+		\[
+		A=(2,4),\qquad B=(7,1)
+		\]
+		Calculate:
+		\begin{enumerate}
+			\item Euclidean distance between A and B.
+			\item Manhattan distance between A and B.
+			\item Minkowski distance for $p=3$.
+		\end{enumerate}
+		\textbf{Extension:} Which distance is more appropriate for movement on a grid where only horizontal and vertical steps are allowed? Explain.
+	\end{frame}
+
+	\begin{frame}{Exercise 2: Categorical Similarity}
+		\begin{center}
+			\begin{tabular}{lccc}
+				\toprule&Weather&Season&Working day\\\midrule
+				A&Clear&Summer&Yes\\
+				B&Rainy&Summer&No\\\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{enumerate}
+			\item Count the matching attributes.
+			\item Calculate simple matching similarity.
+			\item Calculate simple matching dissimilarity.
+			\item Explain why Euclidean distance cannot be directly applied to these nominal values.
+		\end{enumerate}
+	\end{frame}
+
+	\begin{frame}{Exercise 3: K-means by Hand}
+		Consider:
+		\[
+		P_1=(1,1),\ P_2=(2,1),\ P_3=(7,7),\ P_4=(8,7)
+		\]
+		Let $K=2$ with initial centroids:
+		\[
+		\mu_1=(1,1),\qquad \mu_2=(7,7)
+		\]
+		\begin{enumerate}
+			\item Calculate each point's distance to both centroids.
+			\item Assign each point to its nearest centroid.
+			\item Calculate updated centroids.
+			\item Calculate WCSS for the resulting clusters.
+		\end{enumerate}
+	\end{frame}
+
+	\begin{frame}{Exercise 4: Hierarchical Linkage}
+		Two clusters are:
+		\[
+		A=\{2,4\},\qquad B=\{7,10\}
+		\]
+		\begin{enumerate}
+			\item List all pairwise distances between points in A and B.
+			\item Calculate single-linkage distance.
+			\item Calculate complete-linkage distance.
+			\item Calculate average-linkage distance.
+			\item Explain how linkage choice can affect the merge sequence.
+		\end{enumerate}
+	\end{frame}
+
+	\begin{frame}{Exercise 5: DBSCAN Classification}
+		Assume $\varepsilon=1$ and MinPts$=4$ (including the point itself).
+		\begin{center}
+			\begin{tabular}{c|c}
+				\toprule
+				Point&Number of points in its $\varepsilon$-neighbourhood\\\midrule
+				A&5\\B&3\\C&4\\D&1\\E&2\\\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{enumerate}
+			\item Identify the core points.
+			\item What additional information is needed to identify border points?
+			\item Which points could be noise?
+			\item Why may neighbourhood counts alone not determine final clusters?
+		\end{enumerate}
+	\end{frame}
+
+	\begin{frame}{Exercise 6: Silhouette Calculation}
+		For an observation, suppose:
+		\[
+		a(i)=3.2,\qquad b(i)=4.8
+		\]
+		\begin{enumerate}
+			\item Calculate the silhouette coefficient.
+			\item Interpret the result.
+			\item What would a negative silhouette value suggest?
+			\item Why examine the mean silhouette across all observations?
+		\end{enumerate}
+	\end{frame}
+
+	\begin{frame}{Key Takeaways}
+		\begin{itemize}
+			\item Clustering discovers groups without predefined class labels.
+			\item Distance measures must match the data representation.
+			\item Scaling is important for distance-based methods.
+			\item K-means is efficient for compact numerical clusters but requires $K$.
+			\item Hierarchical clustering provides a nested structure and dendrogram.
+			\item DBSCAN discovers dense regions and can identify noise.
+			\item Grid-based methods analyse data through cells and density summaries.
+			\item WCSS and silhouette help evaluate results, but interpretation remains essential.
+		\end{itemize}
+	\end{frame}
+
+
+	\begin{frame}{Suggested Reading and Further Practice}
+		\small
+	\begin{itemize}
+		\item Han, Kamber and Pei, \textit{Data Mining: Concepts and Techniques} --
+		chapter on cluster analysis: partitioning, hierarchical, density-based
+		and grid-based methods.
+		\item Tan, Steinbach, Karpatne and Kumar, \textit{Introduction to Data Mining} --
+		clustering chapters; scikit-learn documentation for \texttt{KMeans},
+		\texttt{AgglomerativeClustering} and \texttt{DBSCAN}.
+	\end{itemize}
+	\begin{block}{Before the next session}
+		Complete the numerical exercises (distances, K-means, linkage, silhouette),
+		re-run the Week 10 lab notebook, and bring one question on choosing between
+		K-means, DBSCAN and hierarchical clustering. Next lecture: anomaly detection.
+	\end{block}
+	\end{frame}
+
+
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad \\[4pt]
+				Next lecture: Week 11 -- Anomaly Detection}
+		\end{center}
+	\end{frame}
+
+\end{document}

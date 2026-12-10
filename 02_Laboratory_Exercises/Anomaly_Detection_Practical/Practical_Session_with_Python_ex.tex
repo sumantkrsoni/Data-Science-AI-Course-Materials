@@ -1,0 +1,719 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,booktabs,array,longtable,tabularx}
+\usepackage{xcolor,enumitem,listings,hyperref,fancyhdr,tcolorbox,graphicx}
+\usepackage{xurl} % allow URLs to break across lines
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\definecolor{navy}{HTML}{0C0A82}
+\definecolor{lightblue}{HTML}{EEF2FF}
+\definecolor{lightgray}{HTML}{F4F5F7}
+\definecolor{darkgreen}{HTML}{176B4D}
+\lstdefinestyle{python}{language=Python,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{navy}\bfseries,commentstyle=\color{darkgreen},stringstyle=\color{red!65!black},showstringspaces=false,breaklines=true,frame=single,rulecolor=\color{gray!50},backgroundcolor=\color{lightgray},numbers=left,numberstyle=\tiny\color{gray},tabsize=4}
+\pagestyle{fancy}\fancyhf{}\lhead{CIT470/471 -- Fundamentals of Data Mining}\rhead{Week 11 Practical: Anomaly Detection}\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newtcolorbox{keybox}{colback=lightblue,colframe=navy,title=Key idea,fonttitle=\bfseries}
+\newtcolorbox{solbox}{colback=green!4,colframe=darkgreen,title=Solved example,fonttitle=\bfseries}
+\newtcolorbox{taskbox}{colback=lightgray,colframe=gray!70,title=Student task,fonttitle=\bfseries}
+\begin{document}
+	\begin{titlepage}
+		\centering\vspace*{1.0cm}
+		{\Large\bfseries CIT470/471 -- Fundamentals of Data Mining\par}
+		\vspace{1.5cm}{\Huge\bfseries CIT470/471\\[8pt] Week 11 Practical Session\par}
+		\vspace{0.5cm}{\LARGE Anomaly Detection: Environmental, Energy and Sustainability Data\par}
+		\vspace{0.8cm}{\large Manual Outlier Calculation, Python Visualisation, Isolation Forest and Copilot-Assisted Interpretation\par}
+		\vfill
+		\begin{tabular}{rl}\textbf{Instructor:} & Dr. Sumant Kumar\\\textbf{Course:} & Fundamentals of Data Mining\\\textbf{Lab duration:} & 2 hours\\\textbf{Lab theme:} & Detect and investigate unusual patterns in real-world data\end{tabular}
+		\vfill{\large Fall Semester 2026\par}
+	\end{titlepage}
+
+	%=====================================================
+	\section{Objectives and workflow}
+	Anomaly detection identifies observations or patterns that differ substantially
+	from expected behaviour. In this lab you will first calculate outliers by hand,
+	then reproduce the same analysis in Python and visualise the results. You will
+	then apply the workflow to environmental sensor data, building energy
+	consumption, and a sustainability indicator.
+
+	\begin{keybox}
+		A statistical or machine-learning method \emph{flags} an observation as
+		unusual; it does not establish the cause. A flag may indicate a genuine
+		event, a sensor or meter fault, a data-entry problem, or a legitimate but
+		rare operating condition. Always investigate context before drawing a conclusion.
+	\end{keybox}
+
+	\textbf{By the end of this lab you should be able to:}
+	\begin{enumerate}[leftmargin=*]
+		\item calculate the mean, standard deviation, Z-scores, quartiles, IQR and outlier fences step by step;
+		\item implement Z-score and IQR outlier detection in Python and visualise flagged observations;
+		\item apply Isolation Forest to multivariate data and interpret its output cautiously;
+		\item apply the workflow to environmental, energy and sustainability datasets, including year-to-year changes in a long-term trend;
+		\item use Copilot to assist with interpretation and code generation, while independently verifying every claim.
+	\end{enumerate}
+
+	\textbf{Suggested 2-hour schedule:} 25 min solved example and hand calculation;
+	25 min Python replication and visualisation; 25 min environmental data;
+	25 min energy and sustainability analysis; 20 min Copilot activities,
+	discussion and report preparation.
+
+	%=====================================================
+	\section{Detection methods and supporting equations}
+	All equations needed in this lab are collected here for reference.
+
+	\textbf{Z-score.} For an observation $x_i$ with mean $\mu$ and population
+	standard deviation $\sigma$:
+	\[z_i=\frac{x_i-\mu}{\sigma}.\]
+	A common screening rule flags $|z_i|>2$ (more sensitive) or $|z_i|>3$ (more
+	conservative). These are heuristics, not universal laws, and are most
+	appropriate for roughly symmetric, approximately normal data. In Python, the
+	population standard deviation corresponds to \texttt{std(ddof=0)}.
+
+	\textbf{Interquartile range (IQR).}
+	\[IQR=Q_3-Q_1,\qquad L=Q_1-1.5\,(IQR),\qquad U=Q_3+1.5\,(IQR).\]
+	Values below $L$ or above $U$ are flagged as potential outliers. IQR is more
+	robust to extreme values than the mean and standard deviation. Quartile
+	calculations vary slightly across software conventions; this lab uses the
+	\emph{median-of-halves} convention --- state it whenever you report results.
+
+	\textbf{Isolation Forest.} An ensemble method that isolates observations by
+	random feature splits. The \emph{path length} $h(x)$ is the number of edges
+	from the root of an isolation tree to the leaf that isolates $x$. For a
+	subsample of size $\psi$, the expected path length is
+	\[c(\psi)=2H(\psi-1)-\frac{2(\psi-1)}{\psi},\qquad H(i)\approx\ln(i)+0.5772,\]
+	and the anomaly score is
+	\[s(x,\psi)=2^{-\,E[h(x)]/c(\psi)}.\]
+	A short average path length yields a score close to $1$ (anomalous); a score
+	near $0.5$ indicates ordinary behaviour. The \texttt{contamination} parameter
+	sets the alert threshold; it is an assumption, not the true anomaly rate, and
+	\texttt{decision\_function} returns a score, not a probability.
+
+	\textbf{Annual percentage change} (used for the sustainability trend in
+	Section 8):
+	\[\%\Delta_t=\frac{x_t-x_{t-1}}{x_{t-1}}\times 100.\]
+
+	%=====================================================
+	\section{Solved numerical exercise: identify outliers by hand}
+	\textbf{Scenario.} An environmental monitoring station records hourly carbon
+	monoxide (CO) concentration. The following small illustrative dataset is used
+	for hand calculation (mg/m$^3$); it is not a subset of the UCI dataset.
+	\begin{center}\begin{tabular}{c|rrrrrrr}\toprule Hour & 1&2&3&4&5&6&7\\\midrule CO & 1.0&1.1&0.9&1.0&1.2&1.1&3.5\\\bottomrule\end{tabular}\end{center}
+	\begin{solbox}
+		\textbf{Part A -- Z-score method (step by step)}
+
+		\textbf{Step 1: Mean.} With $n=7$ readings:
+		\[\mu=\frac{1.0+1.1+0.9+1.0+1.2+1.1+3.5}{7}=\frac{9.8}{7}=1.4.\]
+		\textbf{Step 2: Squared deviations and standard deviation.}
+		\begin{center}\begin{tabular}{c|rrrrrrr}\toprule $x_i$ &1.0&1.1&0.9&1.0&1.2&1.1&3.5\\\midrule $(x_i-1.4)^2$ &.16&.09&.25&.16&.04&.09&4.41\\\bottomrule\end{tabular}\end{center}
+		The sum of squared deviations is $5.20$, so
+		\[\sigma=\sqrt{\frac{5.20}{7}}=0.8619.\]
+		\textbf{Step 3: Z-scores.} Using $z_i=(x_i-1.4)/0.8619$:
+		\[z\approx-0.46,\ -0.35,\ -0.58,\ -0.46,\ -0.23,\ -0.35,\ \boxed{2.44}.\]
+		\textbf{Step 4: Threshold.} With $|z|>2$, hour 7 is flagged ($|2.44|>2$);
+		with $|z|>3$, nothing is flagged. The chosen threshold changes the number of alerts.
+
+		\medskip\textbf{Part B -- IQR method (step by step)}
+
+		\textbf{Step 1: Sorted readings:} $0.9,\,1.0,\,1.0,\,1.1,\,1.1,\,1.2,\,3.5$.
+		\textbf{Step 2: Median:} $1.1$.
+		\textbf{Step 3: Quartiles (median-of-halves, overall median excluded):}
+		lower half $0.9,1.0,1.0$ gives $Q_1=1.0$; upper half $1.1,1.2,3.5$ gives $Q_3=1.2$.
+		\textbf{Step 4: IQR and fences:}
+		\[IQR=1.2-1.0=0.2,\quad L=1.0-0.3=0.7,\quad U=1.2+0.3=1.5.\]
+		\textbf{Step 5: Flag:} $3.5>1.5$, so 3.5 is a potential outlier.
+
+		\textbf{Conclusion.} Both IQR and the $|z|>2$ rule flag the 3.5 mg/m$^3$
+		reading. This is a candidate for investigation, not proof of a pollution
+		incident or sensor failure.
+	\end{solbox}
+
+	%=====================================================
+	\section{Student numerical exercise}
+	\begin{taskbox}
+		A smart building records hourly electricity consumption (kWh) over seven
+		selected hours: $18,\ 19,\ 17,\ 20,\ 18,\ 19,\ 34$. Calculate the mean,
+		population standard deviation, all Z-scores, and the IQR fences. Apply both
+		$|z|>2$ and $|z|>3$. Show every calculation and state which observation(s)
+		are flagged by each method.
+	\end{taskbox}
+	\textbf{Required steps:}
+	\begin{enumerate}[leftmargin=*]
+		\item Write $n$ and calculate the sum and mean.
+		\item Tabulate $(x_i-\mu)$ and $(x_i-\mu)^2$ for each observation.
+		\item Calculate the population standard deviation, then each Z-score.
+		\item Sort the data; calculate the median, $Q_1$, $Q_3$, IQR and both fences (median-of-halves; state the convention).
+		\item Compare the flags from both methods and explain, in one or two sentences, why a high electricity reading is not automatically a fault.
+	\end{enumerate}
+
+	%=====================================================
+	\section{Python exercise 1: verify the solved example and visualise it}
+	Use exactly the seven environmental readings from Section 3. The purpose is
+	to verify your hand calculations and to see how outliers appear in plots.
+
+	\subsection*{5.1 Enter data and calculate Z-scores and IQR}
+	\begin{lstlisting}[style=python]
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Same illustrative environmental readings as the solved example
+co = pd.DataFrame({
+    "Hour": [1, 2, 3, 4, 5, 6, 7],
+    "CO_mg_m3": [1.0, 1.1, 0.9, 1.0, 1.2, 1.1, 3.5]
+})
+
+# Z-score using population standard deviation (ddof=0)
+mu = co["CO_mg_m3"].mean()
+sigma = co["CO_mg_m3"].std(ddof=0)
+co["z_score"] = (co["CO_mg_m3"] - mu) / sigma
+co["z_flag_2"] = co["z_score"].abs() > 2
+co["z_flag_3"] = co["z_score"].abs() > 3
+
+# Median-of-halves quartiles (same convention as the hand solution)
+sorted_values = np.sort(co["CO_mg_m3"].to_numpy())
+q1 = np.median(sorted_values[:3])    # lower half, median excluded
+q3 = np.median(sorted_values[4:])    # upper half, median excluded
+iqr = q3 - q1
+lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+co["iqr_flag"] = (co["CO_mg_m3"] < lower) | (co["CO_mg_m3"] > upper)
+
+print("Mean:", mu, "| Population SD:", sigma)
+print("Q1:", q1, "Q3:", q3, "IQR:", iqr, "| Fences:", lower, upper)
+print(co.round(3).to_string(index=False))
+	\end{lstlisting}
+
+	\subsection*{5.2 Visualise the data and the flagged observations}
+	\begin{lstlisting}[style=python]
+fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
+
+# Sequence plot: blue line = readings; red X = IQR flags
+ax[0].plot(co["Hour"], co["CO_mg_m3"], marker="o", linewidth=1.5,
+           label="CO reading")
+flagged = co[co["iqr_flag"]]
+ax[0].scatter(flagged["Hour"], flagged["CO_mg_m3"],
+              color="red", marker="X", s=130, label="IQR outlier", zorder=3)
+ax[0].axhline(upper, color="darkorange", linestyle="--",
+              label=f"Upper IQR fence = {upper:.2f}")
+ax[0].set(title="CO readings with detected outlier", xlabel="Hour",
+          ylabel="CO concentration (mg/m^3)")
+ax[0].legend(); ax[0].grid(alpha=0.25)
+
+# Boxplot: central spread and the unusual high value
+ax[1].boxplot(co["CO_mg_m3"], vert=True, patch_artist=True,
+              labels=["CO readings"])
+ax[1].set(title="Boxplot of CO readings", ylabel="CO concentration (mg/m^3)")
+ax[1].grid(axis="y", alpha=0.25)
+plt.tight_layout(); plt.show()
+	\end{lstlisting}
+	\textbf{Check your output:} the mean should be 1.4, the population SD
+	approximately 0.862, and IQR should flag 3.5. Compare with your hand
+	calculation; if quartiles differ, inspect the convention your software used.
+
+	%=====================================================
+	\section{Python exercise 2: real environmental sensor data}
+	\textbf{Dataset:} UCI Air Quality --- hourly air-quality and sensor
+	measurements, with $-200$ as the missing-value code, which must be replaced
+	by missing values before computing statistics.
+	\url{https://archive.ics.uci.edu/dataset/360/air+quality}.
+
+	\subsection*{6.1 Download and prepare the data}
+	\begin{lstlisting}[style=python]
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import zipfile, io, requests
+
+# Download the original UCI file (semicolon-separated, decimal comma)
+url = "https://archive.ics.uci.edu/static/public/360/air+quality.zip"
+# If the direct ZIP download is unavailable, download it manually from
+# the UCI page and point read_csv to the extracted AirQualityUCI.csv.
+response = requests.get(url)
+response.raise_for_status()
+with zipfile.ZipFile(io.BytesIO(response.content)) as z:
+    csv_name = [n for n in z.namelist() if n.lower().endswith(".csv")][0]
+    air = pd.read_csv(z.open(csv_name), sep=";", decimal=",")
+
+air = air.dropna(axis=1, how="all")   # drop empty trailing columns
+air = air.replace(-200, np.nan)       # -200 is the missing-value code
+print(air.shape)
+print(air.head())
+print(air.isna().sum().sort_values(ascending=False).head())
+	\end{lstlisting}
+
+	\subsection*{6.2 Select a sensor variable and flag outliers}
+	\begin{lstlisting}[style=python]
+# Choose one measurement column; 'NOx(GT)' or 'NO2(GT)' also work.
+variable = "CO(GT)"
+values = pd.to_numeric(air[variable], errors="coerce").dropna()
+
+# Z-score flags (population SD)
+mean_val, std_val = values.mean(), values.std(ddof=0)
+z = (values - mean_val) / std_val
+z_outliers = values[z.abs() > 3]
+
+# IQR fences
+q1, q3 = values.quantile([0.25, 0.75])
+iqr = q3 - q1
+low_fence, high_fence = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+iqr_outliers = values[(values < low_fence) | (values > high_fence)]
+
+print("Valid observations:", len(values))
+print("Mean / population SD:", mean_val, std_val)
+print("Z-score flags (|z| > 3):", len(z_outliers))
+print("IQR fences:", low_fence, high_fence, "| IQR flags:", len(iqr_outliers))
+	\end{lstlisting}
+
+	\subsection*{6.3 Visualise the distribution and the time pattern}
+	\begin{lstlisting}[style=python]
+# Keep the original row index to show the sequence of valid readings
+plot_df = air[[variable]].copy()
+plot_df[variable] = pd.to_numeric(plot_df[variable], errors="coerce")
+plot_df = plot_df.dropna().reset_index(names="record")
+q1, q3 = plot_df[variable].quantile([0.25, 0.75])
+lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+plot_df["iqr_outlier"] = (plot_df[variable] < lo) | (plot_df[variable] > hi)
+
+fig, ax = plt.subplots(1, 2, figsize=(13, 4.5))
+ax[0].plot(plot_df["record"], plot_df[variable], linewidth=0.7)
+ax[0].scatter(plot_df.loc[plot_df.iqr_outlier, "record"],
+              plot_df.loc[plot_df.iqr_outlier, variable],
+              color="red", marker="x", s=22, label="IQR flag")
+ax[0].set(title=f"{variable}: readings and IQR flags",
+          xlabel="Record number (chronological order)", ylabel=variable)
+ax[0].legend(); ax[0].grid(alpha=0.2)
+ax[1].boxplot(plot_df[variable], labels=[variable])
+ax[1].set(title="Distribution and potential outliers", ylabel=variable)
+ax[1].grid(axis="y", alpha=0.2)
+plt.tight_layout(); plt.show()
+	\end{lstlisting}
+	\textbf{Student tasks:} (i) repeat with a second pollutant variable;
+	(ii) compare the counts flagged by $|z|>2$, $|z|>3$ and IQR;
+	(iii) pick two flagged records and inspect the neighbouring records;
+	(iv) state whether the plot suggests isolated spikes or sustained high
+	readings. The row sequence is used for visualisation here; a formal
+	time-series study would parse the dataset's date and time fields.
+
+	%=====================================================
+	\section{Python exercise 3: energy-consumption anomalies}
+	\textbf{Dataset:} UCI Appliances Energy Prediction --- appliance energy use
+	in Wh at 10-minute intervals, with lighting, indoor conditions and weather
+	variables. \url{https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction}.
+
+	\subsection*{7.1 Load the dataset}
+	\begin{lstlisting}[style=python]
+# Download the CSV from the UCI page and save it as energydata_complete.csv
+energy = pd.read_csv("energydata_complete.csv", parse_dates=["date"])
+energy = energy.sort_values("date").reset_index(drop=True)
+print(energy.shape)
+print(energy[["date", "Appliances", "lights", "T1", "RH_1", "T_out"]].head())
+print(energy["Appliances"].describe())
+	\end{lstlisting}
+
+	\subsection*{7.2 Apply IQR and visualise energy usage}
+	\begin{lstlisting}[style=python]
+col = "Appliances"
+q1, q3 = energy[col].quantile([0.25, 0.75])
+iqr = q3 - q1
+lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+energy["iqr_flag"] = (energy[col] < lower) | (energy[col] > upper)
+print("IQR fences:", lower, upper)
+print("Potential outliers:", energy.iqr_flag.sum())
+
+fig, ax = plt.subplots(2, 1, figsize=(13, 7))
+ax[0].plot(energy.date, energy[col], linewidth=0.6, label="Appliance use")
+ax[0].scatter(energy.loc[energy.iqr_flag, "date"],
+              energy.loc[energy.iqr_flag, col], color="red", s=12,
+              label="IQR flag", zorder=3)
+ax[0].set(title="Appliance energy use over time", ylabel="Energy (Wh)")
+ax[0].legend(); ax[0].grid(alpha=0.2)
+ax[1].boxplot(energy[col], labels=["Appliances"])
+ax[1].set(title="Distribution of appliance energy use", ylabel="Energy (Wh)")
+ax[1].grid(axis="y", alpha=0.2)
+plt.tight_layout(); plt.show()
+	\end{lstlisting}
+
+	\subsection*{7.3 Apply Isolation Forest and compare}
+	\begin{lstlisting}[style=python]
+from sklearn.ensemble import IsolationForest
+
+features = ["Appliances", "lights", "T1", "RH_1", "T_out"]
+model_data = energy[features].replace([np.inf, -np.inf], np.nan).dropna()
+
+model = IsolationForest(n_estimators=200, contamination=0.02,
+                        random_state=42)
+pred = model.fit_predict(model_data)
+energy.loc[model_data.index, "iforest_flag"] = (pred == -1)
+energy.loc[model_data.index, "iforest_score"] = model.decision_function(model_data)
+
+print("Isolation Forest alerts:", (pred == -1).sum())
+print(energy.loc[energy.iforest_flag.fillna(False),
+      ["date", "Appliances", "lights", "T1", "RH_1", "iforest_score"]]
+      .sort_values("iforest_score").head(10))
+
+fig, ax = plt.subplots(figsize=(13, 4.5))
+ax.plot(energy.date, energy.Appliances, linewidth=0.6, label="Appliance use")
+alerts = energy[energy.iforest_flag.fillna(False)]
+ax.scatter(alerts.date, alerts.Appliances, color="red", marker="x",
+           s=18, label="Isolation Forest flag")
+ax.set(title="Isolation Forest alerts in appliance energy data",
+       xlabel="Date", ylabel="Energy (Wh)")
+ax.legend(); ax.grid(alpha=0.2); plt.tight_layout(); plt.show()
+	\end{lstlisting}
+	\textbf{Interpretation tasks.} Compare the IQR and Isolation Forest alerts;
+	inspect three flagged timestamps and their surrounding records; discuss
+	whether they could be normal appliance cycles, occupancy changes, unusual
+	loads, or data problems. Recall from Section 2:
+	\texttt{contamination=0.02} only sets the alert threshold --- it does not
+	prove that 2\% of the data are genuine faults --- and the decision function
+	is an anomaly score, not a probability.
+
+	%=====================================================
+	\section{Python exercise 4: sustainability data --- electricity carbon intensity}
+	\textbf{Industry context.} Sustainability teams monitor the carbon intensity
+	of electricity: how much CO$_2$ is associated with each unit of electricity
+	generated. Unusual year-to-year movements may reflect changes in the
+	generation mix, fuel availability, reporting revisions, or data-quality
+	issues --- an anomaly is not automatically evidence of environmental
+	improvement or deterioration.
+
+	\textbf{Dataset:} Our World in Data (OWID), \emph{Electricity Mix}
+	indicator, metric \emph{Lifecycle carbon intensity of electricity
+	generation} (gCO$_2$/kWh), compiled from Ember and other cited sources.
+	\url{https://ourworldindata.org/grapher/electricity-mix?frequency=annual&metric=carbon_intensity&source=total}.
+
+	\subsection*{8.1 Download and inspect the dataset}
+	\begin{lstlisting}[style=python]
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+owid_url = (
+    "https://ourworldindata.org/grapher/electricity-mix.csv"
+    "?v=1&csvType=full&useColumnShortNames=true"
+    "&source=total&metric=carbon_intensity&frequency=annual"
+)
+sus = pd.read_csv(owid_url,
+                  storage_options={"User-Agent": "CIT470 student lab"})
+print(sus.columns.tolist())
+print(sus.head())
+	\end{lstlisting}
+
+	\subsection*{8.2 Select a country and identify the indicator column}
+	\begin{lstlisting}[style=python]
+# Locate the carbon-intensity column; OWID may change its schema.
+value_candidates = [c for c in sus.columns
+                    if "co2_intensity" in c.lower()]
+if not value_candidates:
+    value_candidates = [c for c in sus.columns
+                        if "carbon intensity" in c.lower()]
+if not value_candidates:
+    raise ValueError("Carbon-intensity column not found; inspect sus.columns")
+value_col = value_candidates[0]
+
+# Choose a country present in the data.
+country = "United Arab Emirates"
+country_df = sus.loc[sus["Entity"] == country,
+                     ["Entity", "Year", value_col]].copy()
+country_df = country_df.dropna().sort_values("Year")
+country_df[value_col] = pd.to_numeric(country_df[value_col], errors="coerce")
+country_df = country_df.dropna()
+print(country_df.head()); print(country_df.tail())
+print("Number of annual observations:", len(country_df))
+	\end{lstlisting}
+	\textbf{If no UAE records are returned:} run
+	\texttt{sus['Entity'].dropna().unique()} and select a country that appears
+	in the data (for example India, United States, or United Kingdom). Record
+	your selected country in the report.
+
+	\subsection*{8.3 Visualise the sustainability indicator}
+	\begin{lstlisting}[style=python]
+fig, ax = plt.subplots(2, 1, figsize=(12, 7))
+ax[0].plot(country_df["Year"], country_df[value_col], marker="o")
+ax[0].set(title=f"Electricity carbon intensity: {country}",
+          xlabel="Year", ylabel="gCO2 per kWh")
+ax[0].grid(alpha=0.25)
+ax[1].boxplot(country_df[value_col], labels=[country])
+ax[1].set(title="Distribution across available years",
+          ylabel="gCO2 per kWh")
+ax[1].grid(axis="y", alpha=0.25)
+plt.tight_layout(); plt.show()
+	\end{lstlisting}
+
+	\subsection*{8.4 Flag unusual years using year-to-year changes}
+	A long-term trend makes a global Z-score or IQR flag misleading. Instead,
+	screen the annual percentage changes
+	$\%\Delta_t=\frac{x_t-x_{t-1}}{x_{t-1}}\times100$ with IQR. This detects
+	unusually large annual movements, not unusual absolute levels.
+	\begin{lstlisting}[style=python]
+country_df = country_df.sort_values("Year").copy()
+country_df["pct_change"] = country_df[value_col].pct_change() * 100
+changes = country_df.dropna(subset=["pct_change"]).copy()
+
+q1, q3 = changes["pct_change"].quantile([0.25, 0.75])
+lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+changes["change_flag"] = (changes["pct_change"] < lo) | (changes["pct_change"] > hi)
+print("Annual-change IQR fences (%):", lo, hi)
+print(changes.loc[changes.change_flag, ["Year", value_col, "pct_change"]])
+
+fig, ax = plt.subplots(figsize=(12, 4.5))
+ax.plot(changes["Year"], changes["pct_change"], marker="o",
+        label="Annual percentage change")
+flags = changes[changes.change_flag]
+ax.scatter(flags["Year"], flags["pct_change"], color="red", marker="X",
+           s=110, label="Potential unusual annual change", zorder=3)
+ax.axhline(hi, color="darkorange", linestyle="--", label="Upper IQR fence")
+ax.axhline(lo, color="darkorange", linestyle=":", label="Lower IQR fence")
+ax.set(title=f"Unusual year-to-year movements: {country}",
+       xlabel="Year", ylabel="Change from previous year (%)")
+ax.legend(); ax.grid(alpha=0.25); plt.tight_layout(); plt.show()
+	\end{lstlisting}
+	\textbf{Sustainability investigation tasks:}
+	\begin{enumerate}[leftmargin=*]
+		\item Report the first and last year available, the number of observations, and the units.
+		\item Describe the long-term pattern: does carbon intensity generally rise, fall, or fluctuate?
+		\item Identify the year(s) flagged by the annual-change IQR method and report the change and the fences.
+		\item Research the country's electricity generation mix for one flagged year from an authoritative source; suggest a possible explanation and distinguish evidence from hypothesis.
+		\item Explain why an unusual annual percentage change does not necessarily mean the absolute carbon intensity is high.
+	\end{enumerate}
+
+	%=====================================================
+	\section{Copilot industry-enhancement activities}
+	In this section you will use Microsoft Copilot (university account or web
+	interface) as an AI-assisted analysis tool to interpret flagged
+	observations, generate detection code, and critically evaluate
+	AI-generated recommendations. \textbf{Workflow for each activity:} copy the
+	prompt into Copilot, examine the response, execute any generated code in
+	Colab or Jupyter, and verify every calculation independently.
+
+	\textbf{Important:} Copilot is an assistant, not an authority. Verify all
+	numerical results, generated code and interpretations. An unusual
+	observation is not necessarily a measurement error or a genuine incident.
+
+	% ------------------------------------------------------------
+	\subsection*{Activity 1: interpret an unusual PM2.5 reading}
+	\textbf{Scenario.} An environmental station records hourly PM2.5
+	(fine particulate matter, $\mu$g/m$^3$):
+	\begin{center}
+		\begin{tabular}{|c|c|}\hline
+			\textbf{Time} & \textbf{PM2.5 ($\mu$g/m$^3$)}\\\hline
+			08:00 & 18\\ 09:00 & 20\\ 10:00 & 19\\ 11:00 & 21\\
+			12:00 & 22\\ 13:00 & 20\\ 14:00 & 85\\ 15:00 & 23\\ 16:00 & 21\\\hline
+		\end{tabular}
+	\end{center}
+	\textbf{Prompt for Copilot:}
+	\begin{quote}
+		Act as an environmental data analyst. Analyse the hourly PM2.5
+		measurements 18, 20, 19, 21, 22, 20, 85, 23, 21.
+		Explain: (1) which observation appears unusual and why; (2) what could
+		cause a sudden increase in PM2.5; (3) whether the reading could represent
+		a sensor malfunction; (4) what additional environmental information should
+		be collected; (5) which anomaly detection methods are appropriate.
+		Distinguish possible explanations from confirmed facts, and do not assume
+		an unusual observation is necessarily an error.
+	\end{quote}
+	\textbf{Student tasks:} identify the unusual observation; classify each
+	cause suggested by Copilot as a possible environmental event or a possible
+	measurement problem; list the additional information needed for validation;
+	write a short recommendation for the monitoring authority.
+
+	\subsubsection*{Solution / instructor reference}
+	The 14:00 reading of $85\ \mu$g/m$^3$ (surrounding values 18--23) is the
+	candidate. Possible explanations: traffic emissions, nearby construction or
+	industrial activity, dust or smoke from a local event, or a sensor fault.
+	Additional data: wind speed and direction, temperature, humidity, nearby
+	traffic and construction activity, and neighbouring stations' readings.
+	\textbf{Expected conclusion:} flag for investigation; do not remove the
+	reading until it is established whether it is a genuine event or a
+	measurement problem.
+
+	% ------------------------------------------------------------
+	\subsection*{Activity 2: interpret an unusual energy reading}
+	\textbf{Scenario.} A commercial building records hourly electricity
+	consumption (kWh): 12, 10, 9, 8, 9, 10, 14, 18, 22, \textbf{75}, 24 at
+	00:00--10:00; the sudden increase occurs at 09:00.
+	\textbf{Prompt for Copilot:}
+	\begin{quote}
+		Act as an energy data analyst. Analyse the hourly electricity
+		consumption readings 12, 10, 9, 8, 9, 10, 14, 18, 22, 75, 24.
+		Explain: (1) which reading appears anomalous and why; (2) whether
+		equipment malfunction could explain it; (3) whether operating schedules
+		could explain it; (4) which additional variables should be collected;
+		(5) how anomaly detection can support energy efficiency. Suggest a
+		practical investigation plan for the building manager.
+	\end{quote}
+	\textbf{Student tasks:} identify the unusual reading; classify Copilot's
+	suggested causes; list the additional variables needed; recommend how the
+	building manager should respond.
+
+	\subsubsection*{Solution / instructor reference}
+	The 09:00 reading of $75$ kWh (surrounding values 8--24) is the candidate.
+	Possible causes: simultaneous operation of high-power equipment, unexpected
+	HVAC operation, equipment malfunction, an incorrectly recorded meter value,
+	or an unusual operational activity. Additional variables: equipment status,
+	occupancy, HVAC schedules, temperature, working hours, and historical
+	consumption for the same time of day. \textbf{Expected conclusion:}
+	investigate equipment and schedule before concluding that energy was wasted.
+
+	% ------------------------------------------------------------
+	\subsection*{Activity 3: generate and verify IQR detection code}
+	\textbf{Objective:} ask Copilot to generate outlier-detection code, then
+	verify it against your Section 3--4 hand calculations.
+	\textbf{Prompt for Copilot:}
+	\begin{quote}
+		Write Python code using pandas, numpy and matplotlib to detect outliers
+		in the dataset [12, 14, 13, 15, 16, 14, 13, 15, 14, 45] using the IQR
+		method. The code must: store the observations in a pandas DataFrame;
+		calculate Q1 and Q3 with the median-of-halves method; calculate the IQR
+		and both fences; identify all outliers; draw a boxplot and a histogram;
+		and print a clear interpretation. Explain the code step by step.
+	\end{quote}
+	\textbf{Reference solution (for checking Copilot's answer):}
+	\begin{lstlisting}[style=python]
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+data = [12, 14, 13, 15, 16, 14, 13, 15, 14, 45]
+df = pd.DataFrame({"Value": data})
+
+# Median-of-halves quartiles
+sorted_data = np.sort(df["Value"].values)
+n = len(sorted_data)
+Q1 = np.median(sorted_data[:n // 2])
+Q3 = np.median(sorted_data[n // 2:])
+
+IQR = Q3 - Q1
+lower_fence = Q1 - 1.5 * IQR
+upper_fence = Q3 + 1.5 * IQR
+df["Outlier"] = (df["Value"] < lower_fence) | (df["Value"] > upper_fence)
+
+print("Q1:", Q1, "| Q3:", Q3, "| IQR:", IQR)
+print("Fences:", lower_fence, upper_fence)
+print(df[df["Outlier"]])
+
+plt.figure(figsize=(7, 4))
+plt.boxplot(df["Value"], vert=False)
+plt.title("Boxplot of Observations"); plt.xlabel("Value")
+plt.grid(True, alpha=0.3); plt.show()
+
+plt.figure(figsize=(7, 4))
+plt.hist(df["Value"], bins=8, edgecolor="black")
+plt.title("Distribution of Observations")
+plt.xlabel("Value"); plt.ylabel("Frequency")
+plt.grid(True, alpha=0.3); plt.show()
+	\end{lstlisting}
+	\textbf{Expected numerical output:}
+	\begin{center}
+		\begin{tabular}{|l|c|}\hline
+			Q1 & 13\\ Q3 & 15\\ IQR & 2\\
+			Lower fence & 10\\ Upper fence & 18\\
+			Identified outlier & 45\\\hline
+		\end{tabular}
+	\end{center}
+	\textbf{Student tasks:} execute Copilot's code and the reference code;
+	compare the quartiles and fences with the hand calculations in Sections
+	3--4; identify any difference between Copilot's code and the reference
+	solution (especially the quartile convention used).
+
+	% ------------------------------------------------------------
+	\subsection*{Activity 4: when Z-score and IQR disagree}
+	\textbf{Scenario.} An analyst records $D=[10,11,12,10,13,11,12,10,11,50]$
+	and wants to compare both detection methods.
+	\textbf{Prompt for Copilot:}
+	\begin{quote}
+		Consider the dataset 10, 11, 12, 10, 13, 11, 12, 10, 11, 50.
+		Identify outliers using (1) the Z-score method with the population
+		standard deviation and threshold $|z|>3$, and (2) the IQR method with
+		median-of-halves quartiles. Show the mean, standard deviation, Z-scores,
+		quartiles, IQR and fences. Compare the observations flagged by both
+		methods and explain why the results may differ.
+	\end{quote}
+	\subsubsection*{Solution / instructor reference}
+	\textbf{Z-score:} $\mu=150/10=15$ and
+	\[\sigma=\sqrt{\frac{\sum(x_i-\mu)^2}{n}}=\sqrt{\frac{1370}{10}}=\sqrt{137}\approx 11.705\]
+	so that
+	\[z_{50}=\frac{50-15}{11.705}\approx 2.99.\]
+	Since $|2.99|<3$, the value 50 is \emph{not} flagged by the Z-score rule.
+	\textbf{IQR:} sorted data
+	\[10,\ 10,\ 10,\ 11,\ 11,\ \mathbf{11},\ 12,\ 12,\ 13,\ 50;\]
+	lower half $\to Q_1=10$, upper half $\to Q_3=12$;
+	\[IQR=2,\qquad LF=10-1.5(2)=7,\qquad UF=12+1.5(2)=15.\]
+	Since $50>15$, IQR \emph{does} flag 50.
+	\begin{center}
+		\begin{tabular}{|l|c|}\hline
+			\textbf{Method} & \textbf{Result for 50}\\\hline
+			Z-score ($|z|>3$) & Not flagged\\\hline
+			IQR method & Flagged\\\hline
+		\end{tabular}
+	\end{center}
+	\textbf{Discussion:} the extreme value inflates the mean and standard
+	deviation, which shrinks its own Z-score (masking). The IQR method uses
+	quartiles and is far less affected by extreme observations.
+
+	% ------------------------------------------------------------
+	\subsection*{Activity 5: challenge Copilot --- critical evaluation}
+	\textbf{Scenario.} Copilot generates this recommendation:
+	\begin{quote}
+		The unusually high environmental sensor reading is an error. Remove this
+		observation from the dataset before performing further analysis.
+	\end{quote}
+	\textbf{Prompt for Copilot:}
+	\begin{quote}
+		Critically evaluate the recommendation: ``The unusually high
+		environmental sensor reading is an error. Remove this observation from
+		the dataset before performing further analysis.'' Explain (1) why an
+		anomaly should not automatically be deleted; (2) how a genuine
+		environmental event differs from sensor error; (3) how historical
+		patterns can help validate the observation; (4) why domain knowledge
+		matters; (5) which steps should be completed before removing an
+		observation. Provide a more responsible recommendation.
+	\end{quote}
+	\textbf{Student tasks:} identify at least two assumptions in the original
+	recommendation; explain the difference between an anomaly and an error;
+	prepare a revised recommendation; justify why human verification matters.
+	\subsubsection*{Solution / instructor reference}
+	The recommendation is incomplete: an unusual observation is not necessarily
+	an error. A responsible process: flag the observation with a suitable
+	method; check sensor calibration and maintenance records; compare with
+	nearby sensors; investigate relevant environmental or operational events;
+	then decide to retain, correct or exclude the observation --- and document
+	the decision. \textbf{Expected conclusion:} anomaly detection identifies
+	observations that deserve attention; it does not establish their cause or
+	justify deletion.
+
+	%=====================================================
+	\section{Student deliverables}
+	Each student or pair submits a short report containing:
+	\begin{enumerate}[leftmargin=*]
+		\item the Copilot prompt used for each completed activity and a brief summary of each response;
+		\item the relevant Python code and execution results;
+		\item screenshots of the generated plots;
+		\item independent verification of the important calculations;
+		\item any errors or unsupported statements found in Copilot's responses;
+		\item your own interpretation and recommendations.
+	\end{enumerate}
+
+	%=====================================================
+	\section{Discussion questions}
+	\begin{enumerate}[leftmargin=*]
+		\item Why can an extreme value affect the mean and standard deviation used to calculate its own Z-score, and how does this explain different flags from the Z-score and IQR methods (see Activity 4)?
+		\item Which method is more suitable for detecting extreme values in a single skewed variable --- Z-score or IQR? Justify your answer.
+		\item Why should a time-series plot be examined in addition to a boxplot?
+		\item Why can annual percentage changes be more informative than a global threshold on a long-term sustainability trend?
+		\item What is the difference between an anomaly score and the probability that a record is anomalous?
+		\item Why can an observation be unusual yet perfectly valid?
+		\item Can Copilot independently determine whether an anomaly is a genuine event or a measurement error? Which conclusions require independent evidence?
+		\item How can anomaly detection support energy efficiency and environmental sustainability, and what are the limitations of AI assistants in this process?
+	\end{enumerate}
+
+	%=====================================================
+	\section{References and data access}
+	\begin{enumerate}[leftmargin=*]
+		\item UCI Machine Learning Repository, \emph{Air Quality}. \url{https://archive.ics.uci.edu/dataset/360/air+quality}. The dataset documentation describes the hourly measurements and the $-200$ missing-value code.
+		\item Candanedo, L. (2017), \emph{Appliances Energy Prediction}, UCI Machine Learning Repository. \url{https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction}.
+		\item Our World in Data, \emph{Electricity Mix -- Lifecycle carbon intensity of electricity generation}. \url{https://ourworldindata.org/grapher/electricity-mix?frequency=annual&metric=carbon_intensity&source=total}. Consult the page for source attribution, methodology and current coverage.
+		\item scikit-learn documentation, \emph{IsolationForest}. \url{https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html}.
+	\end{enumerate}
+\end{document}

@@ -1,0 +1,1587 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+\definecolor{CourseLight}{HTML}{f1f3f5} % Light diagram fill
+\definecolor{CourseGoldDark}{HTML}{0c0a82} % Theme-compatible dark accent
+\definecolor{CourseNavy}{HTML}{0c0a82} % Diagram navy
+\definecolor{LUblue}{HTML}{0c0a82}   % TikZ diagram blue
+\definecolor{LUgold}{RGB}{190,145,45} % TikZ diagram gold accent
+\definecolor{myblue}{HTML}{0c0a82}   % TikZ box border
+\definecolor{lightblue}{HTML}{EEF2FF} % TikZ box fill
+\definecolor{lightred}{HTML}{FDEAEA}  % TikZ warning-box fill
+\definecolor{mygreen}{HTML}{2a9d8f}  % TikZ green border
+\definecolor{lightgreen}{HTML}{E8F6F3} % TikZ green fill
+\definecolor{navy}{HTML}{0C0A82}     % DNN diagram color
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{listings}
+\usepackage{amsmath, mathrsfs, amssymb}
+\DeclareMathOperator{\relu}{relu} % ReLU activation
+\DeclareMathOperator{\support}{supp}
+\DeclareMathOperator{\conf}{conf}
+\DeclareMathOperator{\lift}{lift}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+% Custom boxes used throughout the deck
+\newenvironment{examplebox}{\begin{block}{Example}}{\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key takeaway}\centering #1\end{alertblock}}
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% Global TikZ styles used throughout the deck
+\tikzset{
+	process/.style={rectangle,rounded corners,draw=myblue,fill=lightblue,
+		minimum width=2.2cm,minimum height=0.6cm,align=center,font=\scriptsize},
+	arrow/.style={-{Latex},thick}
+}
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT470/471]{
+	\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}
+}
+
+\subtitle{
+	Week 13: Advanced Topics in Data Mining\\[4pt]
+	{\normalsize
+		Big-Data Mining, IoT Analytics,
+		and Future Trends in Sustainable Data Mining
+	}
+}
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+
+\institute[CIT470/471]{Fall Semester 2026}
+
+\date{}
+
+\begin{document}
+	
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+	
+	
+	\begin{frame}{Learning Objectives and Lecture Outline}
+	
+		\begin{columns}[T]
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUblue}{Part A -- Scaling Up Analytics}}
+			\begin{itemize}\setlength{\itemsep}{0pt}
+				\item Why advanced data mining
+				\item Big data: the 5 Vs and architecture
+				\item Distributed, batch, and stream processing
+				\item Deep learning models and applications
+			\end{itemize}
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUgold}{Part B -- Intelligence and Sustainability}}
+			\begin{itemize}\setlength{\itemsep}{0pt}
+				\item IoT data analytics and edge/fog/cloud
+				\item Sustainable data mining and green computing
+				\item Future trends (GenAI, multimodal, edge AI, XAI)
+				\item Integrated case study and course wrap-up
+			\end{itemize}
+		\end{columns}
+		\vspace{-0.08cm}
+		{\scriptsize\textit{Central question: how can we extract valuable knowledge from massive and continuously generated data while ensuring scalability, intelligence, efficiency, and sustainability?}}
+	\end{frame}
+
+	% -----------------------------------------------------
+	% Slide: Roadmap
+	% -----------------------------------------------------
+	\begin{frame}{Lecture Roadmap}
+
+		\begin{enumerate}
+			\item Introduction to Advanced Data Mining
+			\item Big-Data Mining
+			\item Deep-Learning Applications
+			\item IoT Data Analytics
+			\item Sustainable Data Mining
+			\item Future Trends
+		\end{enumerate}
+
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.45cm]
+				\node[process] (a) {Massive Data};
+				\node[process,right=of a] (b) {Advanced Analytics};
+				\node[process,right=of b] (c) {Knowledge};
+				\node[process,right=of c] (d) {Decisions};
+
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+			\end{tikzpicture}
+		\end{center}
+
+
+	\end{frame}
+	
+	% =====================================================
+	% SECTION 1
+	% =====================================================
+	\section{Introduction to Advanced Data Mining}
+	
+	% -----------------------------------------------------
+	% Slide 4
+	% -----------------------------------------------------
+	\begin{frame}{Why Advanced Data Mining?}
+
+		Traditional data-mining systems were designed for structured
+		and manageable datasets.
+
+		Modern applications generate:
+		
+		\begin{itemize}
+			\item Massive amounts of data
+			\item Data at high speed
+			\item Different data formats
+			\item Complex relationships
+			\item Continuous data streams
+			\item High-dimensional data
+		\end{itemize}
+		
+		\begin{alertblock}{The Challenge}
+			Traditional analytical methods may not scale to process,
+			analyze, and extract knowledge from modern data.
+		\end{alertblock}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 5
+	% -----------------------------------------------------
+	\begin{frame}{Evolution of Data Mining}
+
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.3cm]
+
+				\node[process,minimum width=2.3cm] (a)
+				{Traditional\\Data Mining};
+
+				\node[process,right=0.4cm of a,minimum width=2.3cm] (b)
+				{Machine\\Learning};
+
+				\node[process,right=0.4cm of b,minimum width=2.3cm] (c)
+				{Big-Data\\Analytics};
+
+				\node[process,right=0.4cm of c,minimum width=2.3cm] (d)
+				{Deep\\Learning};
+
+				\node[process,right=0.4cm of d,minimum width=2.3cm] (e)
+				{Intelligent\\Analytics};
+
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				\draw[arrow] (d)--(e);
+
+			\end{tikzpicture}
+		\end{center}
+
+		\begin{block}{Evolution}
+			The field has evolved from discovering patterns in stored datasets
+			toward intelligent systems that learn, predict, adapt, and act.
+		\end{block}
+
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 6
+	% -----------------------------------------------------
+	\begin{frame}{Advanced Data Mining}
+		
+		\begin{block}{Definition}
+			Advanced data mining refers to the application of sophisticated
+			computational, statistical, machine-learning, and deep-learning
+			techniques to discover useful patterns, relationships, anomalies,
+			and knowledge from complex and large-scale datasets.
+		\end{block}
+		
+		\textbf{Key characteristics}
+		
+		\begin{itemize}
+			\item Scalability
+			\item Intelligent pattern discovery
+			\item Automation
+			\item Real-time analysis
+			\item Multimodal data processing
+			\item Predictive and prescriptive capabilities
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 7
+	% -----------------------------------------------------
+	\begin{frame}{Modern Data Sources}
+		
+		\begin{columns}
+			
+			\column{0.50\textwidth}
+			
+			\begin{itemize}
+				\item Social media
+				\item Financial transactions
+				\item Smart sensors
+				\item Images and videos
+				\item Medical records
+				\item Satellite data
+				\item Network logs
+				\item Scientific data
+			\end{itemize}
+			
+			\column{0.50\textwidth}
+			
+			\begin{tikzpicture}[node distance=0.25cm]
+				
+				\node[process] (a) {Social Data};
+				\node[process,below=of a] (b) {Sensor Data};
+				\node[process,below=of b] (c) {Images};
+				\node[process,below=of c] (d) {Transactions};
+				
+				\node[process,right=1.1cm of b,minimum width=2.7cm] (e)
+				{Advanced Analytics};
+				
+				\draw[arrow] (a)--(e);
+				\draw[arrow] (b)--(e);
+				\draw[arrow] (c)--(e);
+				\draw[arrow] (d)--(e);
+				
+			\end{tikzpicture}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	% =====================================================
+	% SECTION 2
+	% =====================================================
+	\section{Big-Data Mining}
+	
+	% -----------------------------------------------------
+	% Slide 8
+	% -----------------------------------------------------
+	\begin{frame}{Big Data: Definition}
+		
+		\begin{block}{Definition}
+			Big data refers to datasets whose volume, velocity, variety,
+			complexity, or processing requirements exceed the capabilities of
+			traditional data-processing approaches.
+		\end{block}
+		
+		\begin{itemize}
+			\item Data may be structured, semi-structured, or unstructured.
+			\item Data may arrive continuously.
+			\item Processing may require distributed computing.
+			\item Analytical models may need to operate across multiple machines.
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 9
+	% -----------------------------------------------------
+	\begin{frame}{The 5 Vs of Big Data}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.5cm]
+				
+				\node[process,minimum width=2.3cm,minimum height=1cm] (v)
+				{\textbf{Volume}};
+				
+				\node[process,right=of v,minimum width=2.3cm] (ve)
+				{\textbf{Velocity}};
+				
+				\node[process,right=of ve,minimum width=2.3cm] (var)
+				{\textbf{Variety}};
+				
+				\node[process,below=of ve,minimum width=2.3cm] (ver)
+				{\textbf{Veracity}};
+				
+				\node[process,below=of v,minimum width=2.3cm] (val)
+				{\textbf{Value}};
+				
+			\end{tikzpicture}
+		\end{center}
+		
+		\begin{description}
+			\item[Volume:] Amount of data generated and stored.
+			\item[Velocity:] Speed at which data is generated and processed.
+			\item[Variety:] Different formats and sources of data.
+			\item[Veracity:] Quality, reliability, and uncertainty of data.
+			\item[Value:] Useful information extracted from data.
+		\end{description}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 10
+	% -----------------------------------------------------
+	\begin{frame}{Example: Big Data in an Online Retail Platform}
+		
+		An online platform generates data from:
+		
+		\begin{itemize}
+			\item Customer transactions
+			\item Website clicks
+			\item Product searches
+			\item Reviews
+			\item Customer location
+			\item Mobile application activity
+		\end{itemize}
+		
+		\begin{exampleblock}{Analytical Objectives}
+			\begin{itemize}
+				\item Predict customer churn
+				\item Recommend products
+				\item Detect fraudulent transactions
+				\item Identify purchasing trends
+				\item Forecast demand
+			\end{itemize}
+		\end{exampleblock}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 11
+	% -----------------------------------------------------
+	\begin{frame}{Big-Data Mining Architecture}
+
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.3cm]
+
+				\node[process,minimum width=3.2cm] (a) {Data Sources};
+
+				\node[process,below=of a,minimum width=3.2cm] (b)
+				{Data Ingestion};
+
+				\node[process,below=of b,minimum width=3.2cm] (c)
+				{Distributed Storage};
+
+				\node[process,below=of c,minimum width=3.2cm] (d)
+				{Distributed Processing};
+
+				\node[process,below=of d,minimum width=3.2cm] (e)
+				{Data Mining / ML};
+
+				\node[process,below=of e,minimum width=3.2cm] (f)
+				{Visualization / Decisions};
+
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				\draw[arrow] (d)--(e);
+				\draw[arrow] (e)--(f);
+
+			\end{tikzpicture}
+		\end{center}
+
+		\begin{center}
+			\scriptsize
+			\textit{Each stage can scale out across multiple machines
+			(distributed storage and processing).}
+		\end{center}
+
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 12
+	% -----------------------------------------------------
+	\begin{frame}{Distributed Computing for Big Data}
+		
+		\begin{block}{Distributed Computing}
+			Distributed computing divides a computational task into smaller
+			subtasks that can be executed across multiple machines.
+		\end{block}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.5cm]
+				
+				\node[process,minimum width=3cm] (m) {Master / Coordinator};
+				
+				\node[process,below left=1cm and 1.4cm of m] (w1) {Worker 1};
+				\node[process,below=1cm of m] (w2) {Worker 2};
+				\node[process,below right=1cm and 1.4cm of m] (w3) {Worker 3};
+				
+				\draw[arrow] (m)--(w1);
+				\draw[arrow] (m)--(w2);
+				\draw[arrow] (m)--(w3);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+		\textbf{Benefits}
+		\begin{itemize}
+			\item Parallel processing
+			\item Faster computation
+			\item Scalability
+			\item Fault tolerance
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 13
+	% -----------------------------------------------------
+	\begin{frame}{Batch vs. Stream Processing}
+		
+		\begin{columns}
+			
+			\column{0.48\textwidth}
+			
+			\begin{block}{Batch Processing}
+				\begin{itemize}
+					\item Processes stored data
+					\item Large data collections
+					\item Scheduled execution
+					\item Suitable for historical analysis
+				\end{itemize}
+				
+				\textbf{Example:}
+				
+				Monthly customer purchasing analysis.
+			\end{block}
+			
+			\column{0.48\textwidth}
+			
+			\begin{block}{Stream Processing}
+				\begin{itemize}
+					\item Processes data continuously
+					\item Immediate response
+					\item Low-latency analysis
+					\item Suitable for monitoring
+				\end{itemize}
+				
+				\textbf{Example:}
+				
+				Detecting fraud during a transaction.
+			\end{block}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 14
+	% -----------------------------------------------------
+	\begin{frame}{Big-Data Mining Applications}
+		
+		\begin{columns}
+			
+			\column{0.50\textwidth}
+			
+			\textbf{Finance}
+			\begin{itemize}
+				\item Fraud detection
+				\item Risk analysis
+				\item Credit scoring
+			\end{itemize}
+			
+			\textbf{Healthcare}
+			\begin{itemize}
+				\item Disease prediction
+				\item Patient monitoring
+				\item Medical analytics
+			\end{itemize}
+			
+			\column{0.50\textwidth}
+			
+			\textbf{Retail}
+			\begin{itemize}
+				\item Recommendation systems
+				\item Customer segmentation
+				\item Demand prediction
+			\end{itemize}
+			
+			\textbf{Transportation}
+			\begin{itemize}
+				\item Traffic prediction
+				\item Route optimization
+				\item Fleet analytics
+			\end{itemize}
+			
+		\end{columns}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 15
+	% -----------------------------------------------------
+	\begin{frame}{Challenges in Big-Data Mining}
+		
+		\begin{enumerate}
+			\item Data integration
+			\item Data quality
+			\item Scalability
+			\item Storage cost
+			\item Computational complexity
+			\item Security and privacy
+			\item Real-time processing
+			\item Interpretation of analytical results
+		\end{enumerate}
+		
+		\begin{alertblock}{Important}
+			More data does not automatically mean better knowledge.
+			Data quality, appropriate analytical methods, and domain knowledge
+			remain essential.
+		\end{alertblock}
+		
+	\end{frame}
+	
+	% =====================================================
+	% SECTION 3
+	% =====================================================
+	\section{Deep-Learning Applications}
+%	
+%	% -----------------------------------------------------
+%	% Slide 16
+%	% -----------------------------------------------------
+%	\begin{frame}{Deep Learning: Definition}
+%		
+%		\begin{block}{Definition}
+%			Deep learning is a branch of machine learning that uses neural
+%			networks containing multiple computational layers to learn complex
+%			representations from data.
+%		\end{block}
+%		
+%		\begin{itemize}
+%			\item Learns features automatically
+%			\item Models complex nonlinear relationships
+%			\item Supports image, text, audio, and time-series analysis
+%			\item Can process large and high-dimensional datasets
+%		\end{itemize}
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 17
+%	% -----------------------------------------------------
+%	\begin{frame}{Deep Neural Network Architecture}
+%		
+%		\begin{center}
+%			\begin{tikzpicture}[node distance=0.9cm]
+%				
+%				% Input
+%				\node[circle,draw=navy,fill=lightblue] (i1) at (0,1.5) {};
+%				\node[circle,draw=navy,fill=lightblue] (i2) at (0,0.5) {};
+%				\node[circle,draw=navy,fill=lightblue] (i3) at (0,-0.5) {};
+%				
+%				% Hidden layer 1
+%				\node[circle,draw=teal,fill=lightgreen] (h1) at (2,2) {};
+%				\node[circle,draw=teal,fill=lightgreen] (h2) at (2,1) {};
+%				\node[circle,draw=teal,fill=lightgreen] (h3) at (2,0) {};
+%				\node[circle,draw=teal,fill=lightgreen] (h4) at (2,-1) {};
+%				
+%				% Hidden layer 2
+%				\node[circle,draw=teal,fill=lightgreen] (g1) at (4,1.5) {};
+%				\node[circle,draw=teal,fill=lightgreen] (g2) at (4,0.5) {};
+%				\node[circle,draw=teal,fill=lightgreen] (g3) at (4,-0.5) {};
+%				
+%				% Output
+%				\node[circle,draw=orange,fill=orange!20] (o1) at (6,1) {};
+%				\node[circle,draw=orange,fill=orange!20] (o2) at (6,0) {};
+%				
+%				\foreach \i in {i1,i2,i3}
+%				\foreach \h in {h1,h2,h3,h4}
+%				\draw[gray,thin] (\i)--(\h);
+%				
+%				\foreach \h in {h1,h2,h3,h4}
+%				\foreach \g in {g1,g2,g3}
+%				\draw[gray,thin] (\h)--(\g);
+%				
+%				\foreach \g in {g1,g2,g3}
+%				\foreach \o in {o1,o2}
+%				\draw[gray,thin] (\g)--(\o);
+%				
+%				\node[below=0.7cm of i2] {Input Layer};
+%				\node[below=1.1cm of h3] {Hidden Layers};
+%				\node[below=0.7cm of o2] {Output Layer};
+%				
+%			\end{tikzpicture}
+%		\end{center}
+%		
+%	\end{frame}
+%	
+	% -----------------------------------------------------
+	% Slide 18
+%	% -----------------------------------------------------
+%	\begin{frame}{How Deep Learning Learns}
+%		
+%		\begin{enumerate}
+%			\item Input data is passed through the network.
+%			\item Each layer transforms the input representation.
+%			\item The model generates a prediction.
+%			\item The prediction is compared with the true target.
+%			\item The loss function measures the prediction error.
+%			\item Backpropagation calculates gradients.
+%			\item Optimizer updates model parameters.
+%		\end{enumerate}
+%		
+%		\[
+%		\theta_{t+1} = \theta_t - \eta \nabla_{\theta} L
+%		\]
+%		
+%		\begin{itemize}
+%			\item $\theta$ = model parameters
+%			\item $\eta$ = learning rate
+%			\item $L$ = loss function
+%		\end{itemize}
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 19
+%	% -----------------------------------------------------
+%	\begin{frame}{Deep Learning Models and Their Applications}
+%		
+%		\begin{table}
+%			\centering
+%			\small
+%			\begin{tabular}{p{2.4cm}p{3.2cm}p{4cm}}
+%				\toprule
+%				\textbf{Model} & \textbf{Suitable Data} & \textbf{Applications} \\
+%				\midrule
+%				
+%				CNN &
+%				Images and spatial data &
+%				Object detection, medical imaging \\
+%				
+%				RNN / LSTM &
+%				Sequential and temporal data &
+%				Forecasting, speech, sensor analysis \\
+%				
+%				Transformer &
+%				Text, sequences, multimodal data &
+%				Language models, translation, AI assistants \\
+%				
+%				Autoencoder &
+%				Unlabeled or high-dimensional data &
+%				Anomaly detection, representation learning \\
+%				
+%				GAN &
+%				Image and synthetic data &
+%				Image generation, data augmentation \\
+%				
+%				\bottomrule
+%			\end{tabular}
+%		\end{table}
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 20
+%	% -----------------------------------------------------
+%	\begin{frame}{Application 1: Computer Vision}
+%		
+%		\begin{block}{Problem}
+%			Automatically identify objects, patterns, or abnormalities
+%			from images and videos.
+%		\end{block}
+%		
+%		\textbf{Example: Manufacturing Quality Inspection}
+%		
+%		\begin{enumerate}
+%			\item Capture product images.
+%			\item Preprocess the images.
+%			\item Train a CNN or vision model.
+%			\item Classify products.
+%			\item Identify defective products.
+%		\end{enumerate}
+%		
+%		\begin{exampleblock}{Data Mining Task}
+%			Classification and anomaly detection.
+%		\end{exampleblock}
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 21
+%	% -----------------------------------------------------
+%	\begin{frame}{Application 2: Predictive Analytics}
+%		
+%		\textbf{Example: Predicting Equipment Failure}
+%		
+%		Industrial machines generate:
+%		\begin{itemize}
+%			\item Temperature
+%			\item Vibration
+%			\item Pressure
+%			\item Operating speed
+%			\item Energy consumption
+%		\end{itemize}
+%		
+%		A deep-learning model learns relationships between sensor
+%		measurements and machine failures.
+%		
+%		\begin{block}{Goal}
+%			Predict the probability of equipment failure before it occurs.
+%		\end{block}
+%		
+%		\[
+%		P(\text{Failure within next 24 hours} \mid X)
+%		\]
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 22
+%	% -----------------------------------------------------
+%	\begin{frame}{Application 3: Recommendation Systems}
+%		
+%		\begin{block}{Problem}
+%			Identify products, services, or content that a user may find relevant.
+%		\end{block}
+%		
+%		\textbf{Example: E-Commerce Recommendation}
+%		
+%		\begin{itemize}
+%			\item User purchases
+%			\item Product views
+%			\item Search history
+%			\item Ratings
+%			\item Similar users
+%			\item Product characteristics
+%		\end{itemize}
+%		
+%		\begin{center}
+%			\begin{tikzpicture}[node distance=0.5cm]
+%				
+%				\node[process] (a) {User Data};
+%				\node[process,right=of a] (b) {Learning Model};
+%				\node[process,right=of b] (c) {User Preferences};
+%				\node[process,right=of c] (d) {Recommendations};
+%				
+%				\draw[arrow] (a)--(b);
+%				\draw[arrow] (b)--(c);
+%				\draw[arrow] (c)--(d);
+%				
+%			\end{tikzpicture}
+%		\end{center}
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 23
+%	% -----------------------------------------------------
+%	\begin{frame}{Deep Learning: Benefits and Challenges}
+%		
+%		\begin{columns}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{Benefits}
+%				\begin{itemize}
+%					\item Automatic feature learning
+%					\item High performance on complex data
+%					\item Handles unstructured data
+%					\item Supports large-scale applications
+%				\end{itemize}
+%			\end{block}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\begin{alertblock}{Challenges}
+%				\begin{itemize}
+%					\item Large data requirements
+%					\item Computational cost
+%					\item GPU requirements
+%					\item Limited interpretability
+%					\item Overfitting
+%					\item Environmental impact
+%				\end{itemize}
+%			\end{alertblock}
+%			
+%		\end{columns}
+%		
+%	\end{frame}
+%	
+	% =====================================================
+	% SECTION 4
+	% =====================================================
+	\section{IoT Data Analytics}
+	
+	% -----------------------------------------------------
+	% Slide 24
+	% -----------------------------------------------------
+	\begin{frame}{Internet of Things: Definition}
+		
+		\begin{block}{Definition}
+			The Internet of Things (IoT) is a network of physical devices
+			embedded with sensors, software, and communication capabilities
+			that collect and exchange data.
+		\end{block}
+		
+		\textbf{Examples}
+		
+		\begin{itemize}
+			\item Smart homes
+			\item Smart cities
+			\item Wearable devices
+			\item Industrial sensors
+			\item Connected vehicles
+			\item Environmental monitoring systems
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 25
+	% -----------------------------------------------------
+	\begin{frame}{IoT Data Characteristics}
+		
+		IoT systems produce data that is often:
+		
+		\begin{itemize}
+			\item Continuous
+			\item Time-dependent
+			\item High-volume
+			\item Noisy
+			\item Heterogeneous
+			\item Distributed
+			\item Real-time
+		\end{itemize}
+		
+		\begin{exampleblock}{Example}
+			A temperature sensor may generate one reading every second.
+			Thousands of sensors may generate millions of observations
+			within a short period.
+		\end{exampleblock}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 26
+	% -----------------------------------------------------
+	\begin{frame}{IoT Analytics Architecture}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.45cm]
+				
+				\node[process] (a) {Sensors / Devices};
+				
+				\node[process,right=of a] (b) {Edge Gateway};
+				
+				\node[process,right=of b] (c) {Cloud / Storage};
+				
+				\node[process,right=of c] (d) {Analytics};
+				
+				\node[process,right=of d] (e) {Decision / Action};
+				
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				\draw[arrow] (d)--(e);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+		\begin{itemize}
+			\item Sensors collect physical measurements.
+			\item Gateways aggregate and preprocess data.
+			\item Cloud systems store and process large datasets.
+			\item Analytical models identify patterns.
+			\item Decisions may trigger automated actions.
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 27
+	% -----------------------------------------------------
+	\begin{frame}{Edge, Fog, and Cloud Computing}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.7cm]
+				
+				\node[process,minimum width=2.8cm] (a) {IoT Devices};
+				
+				\node[process,right=of a,minimum width=2.8cm] (b)
+				{Edge Computing};
+				
+				\node[process,right=of b,minimum width=2.8cm] (c)
+				{Fog Computing};
+				
+				\node[process,right=of c,minimum width=2.8cm] (d)
+				{Cloud Computing};
+				
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+		\begin{description}
+			\item[Edge:] Processing close to the data source.
+			\item[Fog:] Intermediate distributed processing.
+			\item[Cloud:] Centralized large-scale storage and computing.
+		\end{description}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 28
+	% -----------------------------------------------------
+	\begin{frame}{IoT Application: Smart City}
+		\small
+
+		\begin{columns}[T]
+
+			\column{0.48\textwidth}
+
+			\textbf{Data Sources}
+
+			\begin{itemize}
+				\item Traffic sensors
+				\item CCTV systems
+				\item Smart parking
+				\item Air-quality sensors
+				\item Energy meters
+				\item Weather stations
+			\end{itemize}
+
+			\column{0.48\textwidth}
+
+			\textbf{Analytical Tasks}
+
+			\begin{itemize}
+				\item Traffic prediction
+				\item Pollution forecasting
+				\item Accident detection
+				\item Parking optimization
+				\item Energy demand prediction
+			\end{itemize}
+
+		\end{columns}
+
+		\begin{block}{Expected Outcome}
+			Improved resource utilization, reduced congestion, and
+			more efficient urban services.
+		\end{block}
+
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 29
+	% -----------------------------------------------------
+	\begin{frame}{IoT Application: Predictive Maintenance}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.55cm]
+				
+				\node[process] (a) {Machine};
+				\node[process,right=of a] (b) {Sensor Data};
+				\node[process,right=of b] (c) {ML / DL Model};
+				\node[process,right=of c] (d) {Failure Prediction};
+				\node[process,right=of d] (e) {Maintenance};
+				
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				\draw[arrow] (d)--(e);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+		\textbf{Example}
+		
+		A machine's vibration gradually increases.
+		
+		The analytical model identifies an abnormal pattern
+		and estimates the likelihood of failure.
+		
+		\begin{alertblock}{Business Impact}
+			Maintenance can be scheduled before a machine breaks down,
+			reducing downtime and unnecessary maintenance.
+		\end{alertblock}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 30
+	% -----------------------------------------------------
+	\begin{frame}{IoT Analytics: Challenges}
+		
+		\begin{itemize}
+			\item Sensor reliability
+			\item Missing observations
+			\item Noise and calibration errors
+			\item Network connectivity
+			\item Latency
+			\item Data synchronization
+			\item Privacy and security
+			\item Limited edge-device resources
+			\item Scalability
+		\end{itemize}
+		
+		\begin{block}{Analytical Challenge}
+			How can we make accurate decisions when data is incomplete,
+			noisy, distributed, and continuously changing?
+		\end{block}
+		
+	\end{frame}
+	
+	% =====================================================
+	% SECTION 5
+	% =====================================================
+	\section{Sustainable Data Mining}
+	
+	% -----------------------------------------------------
+	% Slide 31
+	% -----------------------------------------------------
+	\begin{frame}{Sustainable Data Mining}
+		
+		\begin{block}{Definition}
+			Sustainable data mining aims to extract useful knowledge from data
+			while minimizing computational, environmental, economic, and
+			societal costs throughout the data-mining lifecycle.
+		\end{block}
+		
+		\textbf{Key objectives}
+		
+		\begin{itemize}
+			\item Reduce energy consumption
+			\item Reduce computational requirements
+			\item Improve resource utilization
+			\item Minimize unnecessary data storage
+			\item Develop efficient algorithms
+			\item Support environmentally responsible decisions
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 32
+	% -----------------------------------------------------
+	\begin{frame}{Why Sustainable Data Mining Matters}
+		
+		Data-mining systems consume resources through:
+		
+		\begin{itemize}
+			\item Data collection
+			\item Data transmission
+			\item Data storage
+			\item Model training
+			\item Model inference
+			\item Data-center infrastructure
+		\end{itemize}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.4cm]
+				
+				\node[process] (a) {Data};
+				\node[process,right=of a] (b) {Processing};
+				\node[process,right=of b] (c) {Model};
+				\node[process,right=of c] (d) {Deployment};
+				
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				
+				\node[below=0.6cm of b] {\textbf{Energy and Resource Consumption}};
+				\draw[arrow] (b)--++(0,-0.3);
+				\draw[arrow] (c)--++(0,-0.3);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 33
+	% -----------------------------------------------------
+	\begin{frame}{Green Computing in Data Mining}
+		
+		\begin{block}{Green Computing}
+			Green computing involves designing, using, and managing computing
+			systems in ways that reduce environmental impact and improve
+			resource efficiency.
+		\end{block}
+		
+		\textbf{Strategies}
+		
+		\begin{itemize}
+			\item Energy-efficient hardware
+			\item Efficient algorithms
+			\item Reduced data storage
+			\item Optimized computation
+			\item Renewable energy
+			\item Efficient cooling systems
+			\item Virtualization and resource sharing
+		\end{itemize}
+		
+	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 34
+%	% -----------------------------------------------------
+%	\begin{frame}{Efficient Machine Learning}
+%		
+%		\begin{columns}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\textbf{Traditional Approach}
+%			
+%			\begin{itemize}
+%				\item Train large models
+%				\item Use extensive computation
+%				\item Store all available data
+%				\item Perform repeated experiments
+%			\end{itemize}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\textbf{Sustainable Approach}
+%			
+%			\begin{itemize}
+%				\item Model selection
+%				\item Feature selection
+%				\item Data reduction
+%				\item Early stopping
+%				\item Efficient hyperparameter tuning
+%				\item Model compression
+%			\end{itemize}
+%			
+%		\end{columns}
+%		
+%	\end{frame}
+%	
+%	% -----------------------------------------------------
+%	% Slide 35
+%	% -----------------------------------------------------
+%	\begin{frame}{Techniques for Sustainable AI}
+%		
+%		\begin{table}
+%			\centering
+%			\small
+%			\begin{tabular}{p{3.0cm}p{6.5cm}}
+%				\toprule
+%				\textbf{Technique} & \textbf{Purpose} \\
+%				\midrule
+%				Pruning & Remove unnecessary model parameters \\
+%				Quantization & Reduce numerical precision \\
+%				Knowledge distillation & Transfer knowledge to a smaller model \\
+%				Feature selection & Remove irrelevant features \\
+%				Data sampling & Train using representative data subsets \\
+%				Early stopping & Avoid unnecessary training iterations \\
+%				Efficient architectures & Reduce computational requirements \\
+%				Edge inference & Reduce communication and cloud dependence \\
+%				\bottomrule
+%			\end{tabular}
+%		\end{table}
+%		
+%	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 36
+	% -----------------------------------------------------
+	\begin{frame}{Sustainability Trade-Offs}
+
+		\begin{center}
+			\begin{tikzpicture}
+
+				\node[process,minimum width=2.6cm] (a)
+				{Model Accuracy};
+
+				\node[process,right=2cm of a,minimum width=2.6cm] (b)
+				{Computational Cost};
+
+				\node[process,minimum width=3.2cm] (c)
+				at ($(a.south)!0.5!(b.south) + (0,-1.3)$)
+				{Environmental Impact};
+
+				\draw[arrow] (a.south)--(c.north west);
+				\draw[arrow] (b.south)--(c.north east);
+
+			\end{tikzpicture}
+		\end{center}
+
+		\begin{block}{Key Question}
+			Should we always choose the model with the highest accuracy?
+
+			\medskip
+			Not necessarily. Model selection should consider accuracy,
+			cost, latency, energy consumption, and practical requirements.
+		\end{block}
+
+	\end{frame}
+	
+%	% -----------------------------------------------------
+%	% Slide 37
+%	% -----------------------------------------------------
+%	\begin{frame}{Case Study: Sustainable Smart Agriculture}
+%		
+%		\textbf{Problem}
+%		
+%		Agriculture consumes significant water and energy resources.
+%		
+%		\textbf{Data Sources}
+%		
+%		\begin{itemize}
+%			\item Soil moisture
+%			\item Temperature
+%			\item Humidity
+%			\item Weather forecasts
+%			\item Water consumption
+%		\end{itemize}
+%		
+%		\textbf{Data Mining Approach}
+%		
+%		\begin{itemize}
+%			\item Predict irrigation requirements
+%			\item Detect abnormal sensor readings
+%			\item Estimate soil conditions
+%			\item Optimize irrigation schedules
+%		\end{itemize}
+%		
+%		\begin{block}{Sustainability Outcome}
+%			Reduce unnecessary water consumption while maintaining
+%			crop productivity.
+%		\end{block}
+%		
+%	\end{frame}
+%	
+	% =====================================================
+	% SECTION 6
+	% =====================================================
+	\section{Future Trends}
+	
+	% -----------------------------------------------------
+	% Slide 38
+	% -----------------------------------------------------
+	\begin{frame}{Future Trends in Data Mining}
+		
+		\begin{itemize}
+			\item Generative AI and data mining
+			\item Foundation models
+			\item Multimodal data analytics
+			\item Autonomous AI agents
+			\item Federated learning
+			\item Explainable AI
+			\item Privacy-preserving analytics
+			\item Edge AI
+			\item Real-time intelligent systems
+			\item Sustainable AI
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 39
+	% -----------------------------------------------------
+	\begin{frame}{Trend 1: Generative AI and Data Mining}
+		
+		\begin{block}{Generative AI}
+			Generative AI models learn patterns from training data and generate
+			new content, such as text, images, code, audio, or other data.
+		\end{block}
+		
+		\textbf{Potential applications}
+		
+		\begin{itemize}
+			\item Data augmentation
+			\item Synthetic data generation
+			\item Exploratory data analysis
+			\item Automated report generation
+			\item Knowledge discovery
+			\item Natural-language interaction with datasets
+		\end{itemize}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 40
+	% -----------------------------------------------------
+	\begin{frame}{Trend 2: Multimodal Data Mining}
+		
+		\begin{block}{Definition}
+			Multimodal data mining analyzes and integrates information from
+			multiple types of data, such as text, images, audio, video,
+			and sensor measurements.
+		\end{block}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.5cm]
+				
+				\node[process] (a) {Text};
+				\node[process,right=of a] (b) {Images};
+				\node[process,right=of b] (c) {Audio};
+				\node[process,right=of c] (d) {Sensor Data};
+				
+				\node[process,below=1cm of b,minimum width=3.3cm] (e)
+				{Multimodal Model};
+				
+				\node[process,below=of e,minimum width=3.3cm] (f)
+				{Integrated Knowledge};
+				
+				\draw[arrow] (a)--(e);
+				\draw[arrow] (b)--(e);
+				\draw[arrow] (c)--(e);
+				\draw[arrow] (d)--(e);
+				\draw[arrow] (e)--(f);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 41
+	% -----------------------------------------------------
+	\begin{frame}{Trend 3: Federated Learning}
+		
+		\begin{block}{Definition}
+			Federated learning is a distributed machine-learning approach
+			in which multiple devices or organizations collaboratively train
+			a model without necessarily transferring their raw data
+			to a central location.
+		\end{block}
+		
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.5cm]
+				
+				\node[process] (a) {Hospital A};
+				\node[process,below=of a] (b) {Hospital B};
+				\node[process,below=of b] (c) {Hospital C};
+				
+				\node[process,right=2cm of b,minimum width=2.8cm] (d)
+				{Central Model};
+				
+				\draw[arrow] (a)--(d);
+				\draw[arrow] (b)--(d);
+				\draw[arrow] (c)--(d);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 42
+	% -----------------------------------------------------
+	\begin{frame}{Trend 4: Edge AI}
+		\small
+
+		\begin{block}{Edge AI}
+			Edge AI refers to deploying AI models close to where data is
+			generated, such as sensors, mobile devices, vehicles, or
+			industrial equipment.
+		\end{block}
+
+		\begin{columns}[T]
+
+			\column{0.48\textwidth}
+
+			\textbf{Benefits}
+
+			\begin{itemize}
+				\item Lower latency
+				\item Reduced network traffic
+				\item Faster local decisions
+				\item Improved availability
+				\item Potentially improved privacy
+			\end{itemize}
+
+			\column{0.48\textwidth}
+
+			\textbf{Challenges}
+
+			\begin{itemize}
+				\item Limited memory
+				\item Limited computational capacity
+				\item Power constraints
+				\item Model optimization
+			\end{itemize}
+
+		\end{columns}
+
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 43
+	% -----------------------------------------------------
+	\begin{frame}{Trend 5: Explainable AI}
+		
+		\begin{block}{Explainable AI (XAI)}
+			Explainable AI refers to approaches that help humans understand
+			how an AI system produces its predictions or decisions.
+		\end{block}
+		
+		\textbf{Why is it important?}
+		
+		\begin{itemize}
+			\item Trust
+			\item Accountability
+			\item Decision transparency
+			\item Error identification
+			\item Regulatory requirements
+		\end{itemize}
+		
+		\textbf{Example}
+		
+		A loan-prediction model should provide insight into why
+		an applicant was classified as high-risk.
+		
+	\end{frame}
+	
+	% =====================================================
+	% CASE STUDY
+	% =====================================================
+	\section{Integrated Case Study}
+	
+	% -----------------------------------------------------
+	% Slide 44
+	% -----------------------------------------------------
+	\begin{frame}{Integrated Case Study: Smart Energy System}
+		
+		\textbf{Scenario}
+		
+		A city wants to develop an intelligent energy-management system
+		to reduce electricity consumption and improve efficiency.
+		
+		\textbf{Available Data}
+		
+		\begin{itemize}
+			\item Smart meter readings
+			\item Temperature
+			\item Occupancy
+			\item Historical energy consumption
+			\item Weather conditions
+			\item Electricity prices
+		\end{itemize}
+		
+		\textbf{Objectives}
+		
+		\begin{enumerate}
+			\item Forecast energy demand.
+			\item Detect abnormal energy usage.
+			\item Identify inefficient buildings.
+			\item Optimize energy allocation.
+			\item Reduce environmental impact.
+		\end{enumerate}
+		
+	\end{frame}
+	
+	% -----------------------------------------------------
+	% Slide 45
+	% -----------------------------------------------------
+	\begin{frame}{Integrated Data Mining Pipeline}
+
+		\begin{center}
+			\begin{tikzpicture}[node distance=0.08cm]
+
+				\node[process] (a) {IoT Sensors};
+				\node[process,right=of a] (b) {Data Collection};
+				\node[process,right=of b] (c) {Data Cleaning};
+				\node[process,right=of c] (d) {Feature Eng.};
+				\node[process,right=of d] (e) {ML / DL};
+				\node[process,right=of e] (f) {Prediction};
+				
+				\draw[arrow] (a)--(b);
+				\draw[arrow] (b)--(c);
+				\draw[arrow] (c)--(d);
+				\draw[arrow] (d)--(e);
+				\draw[arrow] (e)--(f);
+				
+			\end{tikzpicture}
+		\end{center}
+		
+		\textbf{Possible models}
+		
+		\begin{itemize}
+			\item Regression for energy forecasting
+			\item Isolation Forest for anomaly detection
+			\item LSTM for temporal forecasting
+			\item Clustering for building profiles
+		\end{itemize}
+		
+	\end{frame}
+	
+
+	%------------------------------------------------
+	\begin{frame}{Suggested Reading and Further Practice}
+		\small
+		\begin{itemize}
+			\item Han, Kamber and Pei, \textit{Data Mining: Concepts and
+			Techniques} -- advanced topics: data streams, big data,
+			and trends in data mining.
+			\item Goodfellow, Bengio and Courville, \textit{Deep Learning} --
+			application chapters (vision, sequences, representation learning).
+			\item Strubell, Ganesh and McCallum, \textit{Energy and Policy
+			Considerations for Deep Learning in NLP}; Schwartz et al.,
+			\textit{Green AI} -- sustainable and efficient ML.
+			\item Scikit-learn / PyTorch / TensorFlow documentation; Al-Fuqaha
+			et al., \textit{IEEE survey on IoT enabling technologies} (IoT
+			protocols, edge--fog--cloud analytics).
+		\end{itemize}
+		\begin{block}{This session: project presentations}
+			Present your sustainability project (10 minutes + 3 minutes
+			Q\&A) against the published rubric: dataset, mining technique,
+			evaluation, results, and sustainability impact.
+		\end{block}
+	\end{frame}
+
+
+	%------------------------------------------------
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad \\[4pt]
+				Next: group project presentations --- good luck!}
+		\end{center}
+	\end{frame}
+	
+\end{document}

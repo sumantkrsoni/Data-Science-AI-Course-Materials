@@ -1,0 +1,144 @@
+% fig_standalone.tex -- renders the 7 lecture figures (one per page).
+% Compile: pdflatex fig_standalone.tex
+% Then:    pdftoppm -r 200 -png fig_standalone.pdf fig   -> fig-1.png .. fig-7.png
+\documentclass[border=3pt,multi=tikzpicture]{standalone}
+\usepackage{xcolor}
+\definecolor{Primary}{HTML}{0c0a82}
+\definecolor{Secondary}{HTML}{6c757d}
+\definecolor{Accent}{HTML}{e63946}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\sffamily
+
+% ---------- 1: preprocessing (raw vs cleaned) ----------
+\begin{tikzpicture}[x=0.50cm,y=0.19cm,font=\scriptsize]
+  % top panel: raw
+  \draw[->,Secondary] (0,0) -- (25.2,0) node[right]{hour};
+  \draw[->,Secondary] (0,0) -- (0,14) node[above]{energy (kW)};
+  \foreach \i/\v in {0/6.1,1/5.9,2/6.0,3/6.2,4/6.5,5/6.8,6/7.5,7/8.4,11/9.3,12/8.9,13/9.0,14/9.2,15/9.4,16/9.1,17/8.7,19/7.7,20/7.1,21/6.7,22/6.4,23/6.2}
+    {\fill[Primary] (\i,\v) circle (0.09);}
+  \fill[Accent] (18,12.8) circle (0.14);
+  \node[text=Accent,anchor=west] at (18.6,12.8) {outlier?};
+  \draw[Accent,dashed,rounded corners] (7.5,8.0) rectangle (10.5,9.6);
+  \node[text=Accent] at (9,7.2) {missing (3 h)};
+  \node[text=Secondary] at (13.6,11.0) {noise};
+  \draw[->,Secondary] (13.6,10.8) -- (12.2,9.2);
+  \node[font=\scriptsize\bfseries,anchor=west] at (0.3,13.2) {Raw data: noisy, missing, outlier};
+  % arrow between panels
+  \draw[-{Stealth},thick,Secondary] (12.5,-1.0) -- (12.5,-3.6)
+    node[midway,right,font=\tiny]{clean $\cdot$ transform $\cdot$ reduce};
+  % bottom panel: cleaned
+  \begin{scope}[yshift=-3.8cm]
+    \draw[->,Secondary] (0,0) -- (25.2,0) node[right]{hour};
+    \draw[->,Secondary] (0,0) -- (0,14) node[above]{energy (kW)};
+    \draw[Primary,thick] plot coordinates
+      {(0,6.1)(1,6.0)(2,6.0)(3,6.1)(4,6.4)(5,6.7)(6,7.4)(7,8.3)(8,9.0)(9,9.3)(10,9.2)(11,9.3)(12,8.9)(13,9.0)(14,9.2)(15,9.4)(16,9.1)(17,8.7)(18,8.2)(19,7.7)(20,7.1)(21,6.7)(22,6.4)(23,6.2)};
+    \foreach \i/\v in {0/6.1,1/6.0,2/6.0,3/6.1,4/6.4,5/6.7,6/7.4,7/8.3,8/9.0,9/9.3,10/9.2,11/9.3,12/8.9,13/9.0,14/9.2,15/9.4,16/9.1,17/8.7,18/8.2,19/7.7,20/7.1,21/6.7,22/6.4,23/6.2}
+      {\fill[Primary] (\i,\v) circle (0.07);}
+    \node[text=Secondary] at (4.4,11.2) {gap filled (interpolated)};
+    \draw[->,Secondary] (5.0,11.0) -- (8.9,9.6);
+    \node[text=Secondary,anchor=west] at (17.0,10.6) {outlier removed};
+    \draw[->,Secondary] (17.6,10.4) -- (18.0,8.5);
+    \node[font=\scriptsize\bfseries,anchor=west] at (0.3,13.2) {Cleaned data: ready for mining};
+  \end{scope}
+\end{tikzpicture}
+
+% ---------- 2: classification boundary ----------
+\begin{tikzpicture}[x=1.55cm,y=1.05cm,font=\scriptsize]
+  \fill[Primary!7] (0.5,4.0) -- (4.2,0.3) -- (0.5,0.3) -- cycle;
+  \fill[Accent!7] (0.5,4.0) -- (4.2,0.3) -- (7.2,0.3) -- (7.2,4.5) -- (0.5,4.5) -- cycle;
+  \draw[->,Secondary] (0.3,0.1) -- (7.5,0.1) node[right]{Visits (feature 1)};
+  \draw[->,Secondary] (0.3,0.1) -- (0.3,4.6) node[above]{Time on site (feature 2)};
+  \draw[Primary,very thick] (0.5,4.0) -- (4.2,0.3)
+    node[midway,sloped,above,font=\tiny,text=Primary]{decision boundary};
+  \foreach \x/\y in {1.0/1.2,1.4/1.1,1.8/1.4,1.2/1.8,2.0/1.9,1.6/2.2}
+    {\fill[Primary] (\x,\y) circle (0.075);}
+  \foreach \x/\y in {5.0/3.2,5.4/3.0,5.8/3.4,6.2/3.1,5.6/3.9,6.5/3.7}
+    {\fill[Accent] (\x-0.1,\y-0.08) -- (\x+0.12,\y-0.08) -- (\x,\y+0.13) -- cycle;}
+  \node[text=Primary] at (1.1,0.55) {predicted: No};
+  \node[text=Accent] at (5.5,4.2) {predicted: Click};
+  \node at (4.9,2.9) {\textcolor{Accent}{$\bigstar$}};
+  \node[font=\tiny,text=Accent,anchor=north] at (4.9,2.75) {new record};
+  \node[Primary] at (1.55,3.9) {$\bullet$ No click};
+  \node[Accent] at (1.55,3.55) {$\blacktriangle$ Click};
+\end{tikzpicture}
+
+% ---------- 3: regression ----------
+\begin{tikzpicture}[x=0.55cm,y=0.030cm,font=\scriptsize]
+  \draw[->,Secondary] (13,130) -- (35,130) node[right]{average temperature ($^\circ$C)};
+  \draw[->,Secondary] (13,130) -- (13,350) node[above]{energy (kWh)};
+  \draw[Secondary,thick,dashed] (14,157.7) -- (34,318.7) node[midway,below,sloped,font=\tiny]{regression model};
+  \foreach \x/\y in {15/172,17/198,19/204,21/222,23/255,25/244,27/285,29/304,31/322,33/330}
+    {\fill[Primary] (\x,\y) circle (0.55);}
+  \node at (25,246.2) {\textcolor{Accent}{$\bigstar$}};
+  \draw[Accent,dashed] (25,130) -- (25,246.2) -- (13,246.2);
+  \node[text=Accent,anchor=south,font=\tiny] at (25,252) {prediction (25$^\circ$C)};
+  \node[Primary,anchor=west] at (14.2,335) {$\bullet$ observed days};
+\end{tikzpicture}
+
+% ---------- 4: clustering ----------
+\begin{tikzpicture}[x=1.95cm,y=1.2cm,font=\scriptsize]
+  \draw[Primary,dashed] (0.98,0.87) ellipse (0.85 and 0.75);
+  \draw[Accent,dashed]  (4.05,2.67) ellipse (0.80 and 0.72);
+  \draw[Secondary,dashed] (2.27,4.40) ellipse (0.75 and 0.62);
+  \foreach \x/\y in {0.5/0.6,0.9/0.8,1.2/0.5,0.8/1.1,1.4/0.9,1.1/1.3}
+    {\fill[Primary] (\x,\y) circle (0.055);}
+  \foreach \x/\y in {3.6/2.4,4.0/2.2,4.3/2.5,3.9/2.8,4.4/2.9,4.1/3.2}
+    {\fill[Accent] (\x,\y) circle (0.055);}
+  \foreach \x/\y in {2.0/4.0,2.4/4.2,2.2/4.5,2.6/4.7,1.9/4.6,2.5/4.4}
+    {\fill[Secondary] (\x,\y) circle (0.055);}
+  \draw[very thick] (0.93,0.82) -- (1.03,0.92);
+  \draw[very thick] (0.93,0.92) -- (1.03,0.82);
+  \draw[very thick] (4.00,2.62) -- (4.10,2.72);
+  \draw[very thick] (4.00,2.72) -- (4.10,2.62);
+  \draw[very thick] (2.22,4.35) -- (2.32,4.45);
+  \draw[very thick] (2.22,4.45) -- (2.32,4.35);
+  \node[Primary] at (0.98,0.12) {cluster 1};
+  \node[Accent] at (4.05,1.72) {cluster 2};
+  \node[Secondary] at (2.27,5.12) {cluster 3};
+  \node[anchor=north west,font=\tiny] at (3.6,0.65) {$\times$ = centroid (group mean)};
+  \node[anchor=south west,font=\tiny,text=Secondary] at (0.05,5.25) {feature 1 $\uparrow$ nighttime use \quad feature 2 $\uparrow$ daytime use};
+\end{tikzpicture}
+
+% ---------- 5: anomaly ----------
+\begin{tikzpicture}[x=0.52cm,y=0.062cm,font=\scriptsize]
+  \fill[Secondary!14] (-0.5,36) rectangle (23.5,58);
+  \node[text=Secondary,anchor=west] at (-0.2,60) {normal range};
+  \draw[->,Secondary] (-0.5,28) -- (24,28) node[right]{hour};
+  \draw[->,Secondary] (-0.5,28) -- (-0.5,102) node[above]{energy use (kW)};
+  \draw[Primary,thick] (0,42.5) -- (1,44.8) -- (2,45.2) -- (3,48.0) -- (4,50.6) -- (5,49.8) -- (6,47.4) -- (7,44.9) -- (8,43.2) -- (9,42.0) -- (10,43.8) -- (11,46.9) -- (12,48.4) -- (13,45.6) -- (14,92.0) -- (15,44.2) -- (16,42.8) -- (17,41.9) -- (18,44.7) -- (19,48.1) -- (20,50.9) -- (21,47.8) -- (22,44.5) -- (23,42.9);
+  \foreach \x/\y in {0/42.5,1/44.8,2/45.2,3/48.0,4/50.6,5/49.8,6/47.4,7/44.9,8/43.2,9/42.0,10/43.8,11/46.9,12/48.4,13/45.6,15/44.2,16/42.8,17/41.9,18/44.7,19/48.1,20/50.9,21/47.8,22/44.5,23/42.9}
+    {\fill[Primary] (\x,\y) circle (0.28);}
+  \fill[Accent] (14,92.0) circle (0.5);
+  \node[text=Accent,anchor=west] at (14.9,92.0) {anomaly (faulty sensor?)};
+\end{tikzpicture}
+
+% ---------- 6: link analysis ----------
+\begin{tikzpicture}[x=2.1cm,y=1.3cm,font=\scriptsize]
+  \node[circle,draw=Primary,fill=Primary!40,text=white,minimum size=0.95cm,font=\scriptsize\bfseries] (A) at (0.6,3.0) {A {\tiny (1)}};
+  \node[circle,draw=Primary,fill=Primary,text=white,minimum size=1.75cm,font=\scriptsize\bfseries] (B) at (3.4,2.2) {B {\tiny (3)}};
+  \node[circle,draw=Primary,fill=Primary!40,text=white,minimum size=0.95cm,font=\scriptsize\bfseries] (C) at (1.0,0.6) {C {\tiny (1)}};
+  \node[circle,draw=Secondary,fill=Secondary!25,text=Primary,minimum size=0.78cm,font=\scriptsize\bfseries] (D) at (4.2,4.3) {D {\tiny (0)}};
+  \draw[-{Stealth},thick,Secondary] (A) -- (B);
+  \draw[-{Stealth},thick,Secondary] (C) -- (B);
+  \draw[-{Stealth},thick,Secondary] (D) -- (A);
+  \draw[-{Stealth},thick,Secondary] (D) to[bend left=12] (B);
+  \draw[-{Stealth},thick,Secondary] (D) -- (C);
+  \node[anchor=north west,text=Secondary,font=\tiny] at (0.05,5.15)
+    {node size = authority (number of in-links)};
+\end{tikzpicture}
+
+% ---------- 7: exploratory (heavy tail) ----------
+\begin{tikzpicture}[x=0.64cm,y=0.052cm,font=\scriptsize]
+  \draw[->,Secondary] (0,0) -- (16,0) node[right]{number of in-links to a page};
+  \draw[->,Secondary] (0,0) -- (0,108) node[above]{pages (thousands)};
+  \foreach \i/\h in {1/100,2/62,3/42,4/30,5/22,6/17,7/13,8/10,9/8,10/6,11/5,12/4,13/3,14/2.5,15/2}
+    {\draw[fill=Primary!70,draw=Primary] (\i-0.31,0) rectangle (\i+0.31,\h);}
+  \draw[->,Primary] (4.1,90) -- (1.75,97) node[anchor=west,font=\tiny,text=Primary]{few pages, many in-links};
+  \draw[->,Primary] (9.3,28) -- (13.0,6) node[anchor=west,font=\tiny,text=Primary]{many pages, few in-links};
+  \foreach \i in {1,3,5,7,9,11,13,15} \node[font=\tiny,below] at (\i,0) {\i};
+\end{tikzpicture}
+
+\end{document}

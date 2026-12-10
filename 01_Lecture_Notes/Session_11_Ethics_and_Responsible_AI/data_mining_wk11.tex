@@ -1,0 +1,1811 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+\definecolor{CourseLight}{HTML}{f1f3f5} % Light diagram fill
+\definecolor{CourseGoldDark}{HTML}{0c0a82} % Theme-compatible dark accent
+\definecolor{CourseNavy}{HTML}{0c0a82} % Diagram navy
+\definecolor{LUblue}{HTML}{0c0a82}   % TikZ diagram blue
+\definecolor{LUgold}{RGB}{190,145,45} % TikZ diagram gold accent
+\definecolor{myblue}{HTML}{0c0a82}   % TikZ box border
+\definecolor{lightblue}{HTML}{EEF2FF} % TikZ box fill
+\definecolor{lightred}{HTML}{FDEAEA}  % TikZ warning-box fill
+\definecolor{mygreen}{HTML}{2a9d8f}  % TikZ green border
+\definecolor{lightgreen}{HTML}{E8F6F3} % TikZ green fill
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{listings}
+\usepackage{amsmath, mathrsfs, amssymb}
+\DeclareMathOperator{\relu}{relu} % ReLU activation
+\DeclareMathOperator{\support}{supp}
+\DeclareMathOperator{\conf}{conf}
+\DeclareMathOperator{\lift}{lift}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+% Custom boxes used throughout the deck
+\newenvironment{examplebox}{\begin{block}{Example}}{\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key takeaway}\centering #1\end{alertblock}}
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT470/471]{
+	\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}
+}
+
+\subtitle{
+	Week 12: Social and Ethical Issues in Data Mining\\[4pt]
+	{\normalsize
+		Privacy, Bias, Fairness, GDPR Compliance, Sustainability and Green Computing
+	}
+}
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+
+\institute[CIT470/471]{Fall Semester 2026}
+
+\date{}
+
+
+% [Copyright attribution] Figures taken from publicly available online
+% sources are marked with a 'Figure Ref: Online' footnote on each slide.
+\providecommand{\onlinefig}[2][]{%
+	\includegraphics[#1]{#2}\footnote{\scriptsize Figure Ref: Online}
+}
+
+\begin{document}
+	
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+	
+	
+	\begin{frame}{Learning Objectives and Lecture Outline}
+%		\small
+%		\begin{block}{By the end of this lecture, you should be able to}
+%			\begin{enumerate}\setlength{\itemsep}{0pt}
+%				\item Explain privacy risks associated with data mining.
+%				\item Identify sources of bias in datasets and ML models.
+%				\item Explain fairness in data mining and AI systems.
+%				\item Describe the main GDPR principles relevant to data processing.
+%				\item Evaluate sustainability impacts of data mining and AI.
+%				\item Apply green computing practices for sustainable AI.
+%				\item Critically evaluate data mining applications from ethical,
+%				legal, social, and environmental perspectives.
+%			\end{enumerate}
+%		\end{block}
+		\begin{columns}[T]
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUblue}{Part A -- Responsible Foundations}}
+			\begin{itemize}\setlength{\itemsep}{1pt}
+				\item Why ethics matters
+				\item Privacy and protection techniques
+				\item Bias: types, example, and mitigation
+				\item Fairness concepts and metrics
+			\end{itemize}
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUgold}{Part B -- Compliance and Sustainability}}
+			\begin{itemize}\setlength{\itemsep}{1pt}
+				\item GDPR principles and the data lifecycle
+				\item Sustainability impact assessment
+				\item Green computing and Green AI
+				\item Case study, discussion, and framework
+			\end{itemize}
+		\end{columns}
+		\vfill
+		
+		\textit{A highly accurate data mining model is not automatically
+		ethical, responsible, or legally acceptable.}
+	\end{frame}
+
+	
+	%=====================================================
+	% PART A -- RESPONSIBLE FOUNDATIONS
+	%=====================================================
+
+	% =====================================================
+	% FRAME: WHY ETHICS MATTERS
+	% =====================================================
+
+	
+	
+	% =====================================================
+	% FRAME: WHY ETHICS MATTERS
+	% =====================================================
+%	\begin{frame}{Why Should We Care About Ethical Data Mining?}
+%		
+%		\centering
+%		\large
+%		\textbf{Data Mining Creates Opportunities --- But Also Risks}
+%		
+%		\vspace{0.3cm}
+%		
+%		\begin{columns}[T,onlytextwidth]
+%			
+%			% ================= LEFT: BENEFITS =================
+%			\column{0.48\textwidth}
+%			
+%			\begin{beamercolorbox}[rounded=true,shadow=true,wd=\linewidth,sep=0.3cm]{block body}
+%				\centering
+%				{\large\textcolor{LUblue}{\textbf{The Benefits}}}
+%				
+%				\vspace{0.2cm}
+%				{\small Data mining helps us make better decisions.}
+%				
+%				\vspace{0.3cm}
+%				
+%				\begin{itemize}
+%					\setlength{\itemsep}{6pt}
+%					\item[\textcolor{LUblue}{$\blacktriangleright$}] Predict customer behavior
+%					\item[\textcolor{LUblue}{$\blacktriangleright$}] Detect financial fraud
+%					\item[\textcolor{LUblue}{$\blacktriangleright$}] Support medical diagnosis
+%					\item[\textcolor{LUblue}{$\blacktriangleright$}] Recommend products
+%					\item[\textcolor{LUblue}{$\blacktriangleright$}] Identify students at risk
+%					\item[\textcolor{LUblue}{$\blacktriangleright$}] Support financial decisions
+%				\end{itemize}
+%				
+%			\end{beamercolorbox}
+%			
+%			% ================= RIGHT: RISKS =================
+%			\column{0.48\textwidth}
+%			
+%			\begin{beamercolorbox}[rounded=true,shadow=true,wd=\linewidth,sep=0.3cm]{block body}
+%				\centering
+%				{\large\textcolor{Accent}{\textbf{The Risks}}}
+%				
+%				\vspace{0.2cm}
+%				{\small Data mining can also create unintended harm.}
+%				
+%				\vspace{0.3cm}
+%				
+%				\begin{itemize}
+%					\setlength{\itemsep}{6pt}
+%					\item[\textcolor{Accent}{$\blacktriangleright$}] Violate personal privacy
+%					\item[\textcolor{Accent}{$\blacktriangleright$}] Reinforce discrimination
+%					\item[\textcolor{Accent}{$\blacktriangleright$}] Make unfair decisions
+%					\item[\textcolor{Accent}{$\blacktriangleright$}] Misuse personal information
+%					\item[\textcolor{Accent}{$\blacktriangleright$}] Consume excessive resources
+%					\item[\textcolor{Accent}{$\blacktriangleright$}] Increase environmental impact
+%				\end{itemize}
+%				
+%			\end{beamercolorbox}
+%			
+%		\end{columns}
+%		
+%		\vspace{0.4cm}
+%		
+%		% ================= KEY QUESTION =================
+%		\begin{alertblock}{Think About It!}
+%			\centering
+%			\textbf{If an AI model is 99\% accurate, does that automatically make it ethical?}
+%		\end{alertblock}
+%		
+%	\end{frame}
+%	
+	
+	\begin{frame}{Why Should We Care About Ethical Data Mining?}
+		
+		
+
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{data_mining_risk}
+		\end{figure}
+	\end{frame}
+	
+	
+	
+	
+	% =====================================================
+	% FRAME 4
+	% =====================================================
+	\begin{frame}{Ethical Issues Across the Data Mining Lifecycle}
+
+		\centering
+
+		\begin{tikzpicture}[
+			node distance=0.3cm,
+			box/.style={
+				rectangle,
+				rounded corners,
+				draw=myblue,
+				fill=lightblue,
+				minimum width=3.4cm,
+				minimum height=0.55cm,
+				align=center,
+				font=\small
+			},
+			arrow/.style={-{Latex},thick}
+			]
+
+			\node[box] (data) {Data Collection};
+			\node[box,right=0.5cm of data] (prep) {Data Preparation};
+			\node[box,right=0.5cm of prep] (train) {Model Training};
+			\node[box,below=0.55cm of data] (eval) {Evaluation};
+			\node[box,right=0.5cm of eval] (deploy) {Deployment};
+			\node[box,right=0.5cm of deploy] (monitor) {Monitoring};
+
+			\draw[arrow] (data)--(prep);
+			\draw[arrow] (prep)--(train);
+			\draw[arrow] (eval)--(deploy);
+			\draw[arrow] (deploy)--(monitor);
+			\draw[arrow] (train.south) |- ++(0,-0.28) -| (eval.north);
+
+		\end{tikzpicture}
+
+		\vspace{0.25cm}
+
+		\begin{block}{Ethical Considerations}
+			Privacy, bias, fairness, security, transparency, accountability,
+			legal compliance, and sustainability must be considered
+			\textbf{throughout the entire lifecycle} --- not only at the end.
+		\end{block}
+
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 5
+	% =====================================================
+	% =====================================================
+	% FRAME: PRIVACY -- WHO OWNS YOUR DIGITAL LIFE?
+	% =====================================================
+	\begin{frame}{Privacy in Digital Life}
+%		\centering
+%		\textbf{\large Every digital interaction leaves a trace!}
+%		
+%		\vspace{0.25cm}
+%		
+%		\begin{columns}[T,onlytextwidth]
+%			
+%			% ================= LEFT: DIGITAL FOOTPRINT =================
+%			\column{0.47\textwidth}
+%			
+%			\begin{beamercolorbox}[rounded=true,shadow=true,wd=\linewidth,sep=0.25cm]{block body}
+%				\centering
+%				{\Large\textcolor{LUblue}{\textbf{Your Digital Footprint}}}
+%				
+%				\vspace{0.15cm}
+%				{\small What do you leave behind online?}
+%				
+%				\vspace{0.2cm}
+%				
+%				\begin{tikzpicture}[scale=0.85, every node/.style={font=\small}]
+%					% Central smartphone
+%					\node[draw=LUblue,fill=LUblue!10,rounded corners=0.3cm,
+%					minimum width=1.5cm,minimum height=2.5cm,thick] (phone) at (0,0) {};
+%					
+%					\node at (0,0.55) {\Large\textcolor{LUblue}{\faMobile}};
+%					\node at (0,-0.15) {\tiny Apps};
+%					\node at (0,-0.65) {\tiny Data};
+%					
+%					% Digital traces
+%					\node[draw=LUblue!70,fill=blue!10,rounded corners] at (-2,1.2) 
+%					{\faSearch\ Search};
+%					
+%					\node[draw=LUblue!70,fill=blue!10,rounded corners] at (2,1.2) 
+%					{\faMapMarker\ Location};
+%					
+%					\node[draw=LUblue!70,fill=blue!10,rounded corners] at (-2,-1.2) 
+%					{\faShoppingCart\ Purchases};
+%					
+%					\node[draw=LUblue!70,fill=blue!10,rounded corners] at (2,-1.2) 
+%					{\faHeart\ Likes};
+%					
+%					% Connecting lines
+%					\draw[->,thick,LUblue] (-1.3,0.8)--(-0.7,0.4);
+%					\draw[->,thick,LUblue] (1.3,0.8)--(0.7,0.4);
+%					\draw[->,thick,LUblue] (-1.3,-0.8)--(-0.7,-0.4);
+%					\draw[->,thick,LUblue] (1.3,-0.8)--(0.7,-0.4);
+%				\end{tikzpicture}
+%				
+%				\vspace{0.15cm}
+%				
+%				\begin{itemize}
+%					\setlength{\itemsep}{2pt}
+%					\item Social media activity
+%					\item Online searches
+%					\item Location history
+%					\item Shopping and app usage
+%				\end{itemize}
+%			\end{beamercolorbox}
+%			
+%			% ================= RIGHT: WHAT CAN BE INFERRED =================
+%			\column{0.49\textwidth}
+%			
+%			\begin{beamercolorbox}[rounded=true,shadow=true,wd=\linewidth,sep=0.25cm]{block body}
+%				\centering
+%				{\Large\textcolor{LUgold}{\textbf{What Can AI Infer?}}}
+%				
+%				\vspace{0.2cm}
+%				{\small Data mining connects seemingly unrelated information.}
+%				
+%				\vspace{0.3cm}
+%				
+%				\begin{tikzpicture}[
+%					node distance=0.35cm,
+%					box/.style={rounded corners,draw=LUgold!80,
+%						fill=LUgold!15,minimum width=3.6cm,minimum height=0.65cm,
+%						align=center,font=\small},
+%					result/.style={rounded corners,draw=red!70,
+%						fill=red!10,minimum width=3.6cm,minimum height=0.75cm,
+%						align=center,font=\small\bfseries}
+%					]
+%					
+%					\node[box] (a) {Search history};
+%					\node[box,below=of a] (b) {Location patterns};
+%					\node[box,below=of b] (c) {Purchase history};
+%					\node[box,below=of c] (d) {Social media activity};
+%					
+%					\node[result,below=0.55cm of d] (e) {Personal Profile};
+%					
+%					\draw[->,thick,LUgold] (a)--(b);
+%					\draw[->,thick,LUgold] (b)--(c);
+%					\draw[->,thick,LUgold] (c)--(d);
+%					\draw[->,thick,red] (d)--(e);
+%					
+%				\end{tikzpicture}
+%				
+%				\vspace{0.2cm}
+%				
+%				\textbf{\textcolor{red}{Potentially Revealing Information}}
+%				
+%				\begin{itemize}
+%					\setlength{\itemsep}{2pt}
+%					\item Interests and habits
+%					\item Lifestyle and routines
+%					\item Preferences
+%					\item Behavioral patterns
+%				\end{itemize}
+%			\end{beamercolorbox}
+%			
+%		\end{columns}
+%		
+%		\vspace{0.35cm}
+%		
+%		% ================= DISCUSSION =================
+%		\begin{alertblock}{Think About It!}
+%			\centering
+%			\textbf{You never explicitly shared certain personal information.\\
+%				Can AI still discover it from your digital footprint?}
+%		\end{alertblock}
+		
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{privacy}
+		\end{figure}
+		
+	\end{frame}
+	
+	
+	
+%	\begin{frame}{Privacy in Data Mining}
+%		\small
+%		
+%		\begin{block}{Definition}
+%			Privacy refers to an individual's ability to control how their
+%			personal information is collected, used, stored, shared, and
+%			processed.
+%		\end{block}
+%		
+%		Data mining may involve information such as:
+%		
+%		\begin{itemize}
+%			\item Personal identification information.
+%			\item Financial information.
+%			\item Medical records.
+%			\item Location information.
+%			\item Online activity and browsing behavior.
+%			\item Educational records.
+%			\item Biometric information.
+%		\end{itemize}
+%		
+%		\begin{alertblock}{Privacy Risk}
+%			Large-scale data analysis may reveal information about individuals
+%			that they did not explicitly provide or expect to be inferred.
+%		\end{alertblock}
+%		
+%	\end{frame}
+	
+	\begin{frame}{Privacy in Data Mining}
+		
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{privacy_dm}
+		\end{figure}
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 6
+	% =====================================================
+	\begin{frame}{A Practical Privacy Example}
+		\centering
+	\onlinefig[scale=0.22]{privacy_ex}
+		
+	\end{frame}
+	
+%	% =====================================================
+%	% FRAME: PRIVACY RISKS -- RE-IDENTIFICATION
+%	% =====================================================
+%	\begin{frame}{Privacy Risks: Can Anonymous Data Reveal You?}
+%		
+%		\small
+%		
+%		\begin{center}
+%			\textbf{\textcolor{LUblue}{A hospital removes patient names. Is privacy guaranteed?}}
+%		\end{center}
+%		
+%		\vspace{0.15cm}
+%		
+%		% ================= DATASET =================
+%		\centering
+%		\begin{tabular}{cccc}
+%			\toprule
+%			\textbf{Age} & \textbf{ZIP Code} & \textbf{Gender} & \textbf{Condition}\\
+%			\midrule
+%			29 & 12345 & F & \textcolor{red}{\textbf{Diabetes}}\\
+%			34 & 12346 & M & Asthma\\
+%			31 & 12345 & F & Diabetes\\
+%			45 & 12348 & F & Hypertension\\
+%			\bottomrule
+%		\end{tabular}
+%		
+%		\vspace{0.3cm}
+%		
+%		% ================= RE-IDENTIFICATION FLOW =================
+%		\begin{columns}[T,onlytextwidth]
+%			
+%			\column{0.31\textwidth}
+%			\begin{block}{Available Information}
+%				\centering
+%				\small
+%				Age = 29\\
+%				ZIP = 12345\\
+%				Gender = Female
+%			\end{block}
+%			
+%			\column{0.08\textwidth}
+%			\centering
+%			\vspace{0.65cm}
+%			{\Large $\Rightarrow$}
+%			
+%			\column{0.29\textwidth}
+%			\begin{block}{Data Matching}
+%				\centering
+%				\small
+%				Combine attributes\\
+%				with external data
+%			\end{block}
+%			
+%			\column{0.08\textwidth}
+%			\centering
+%			\vspace{0.65cm}
+%			{\Large $\Rightarrow$}
+%			
+%			\column{0.22\textwidth}
+%			\begin{alertblock}{Revealed}
+%				\centering
+%				\small
+%				\textbf{Medical Condition}\\
+%				\textcolor{red}{Diabetes}
+%			\end{alertblock}
+%			
+%		\end{columns}
+%		
+%		\vspace{0.2cm}
+%		
+%		% ================= KEY CONCEPT =================
+%		\begin{alertblock}{Re-identification}
+%			\centering
+%			Combining supposedly anonymous data with external information
+%			to discover the identity of an individual.
+%		\end{alertblock}
+%		
+%	\end{frame}
+%	
+	% =====================================================
+	% FRAME 7
+	% =====================================================
+	% =====================================================
+	% FRAME: IMPORTANT PRIVACY CONCEPTS
+	% =====================================================
+	\begin{frame}{Privacy Concepts}
+		
+%		\centering
+%		\textbf{\large Five Concepts for Protecting Personal Data}
+%		
+%		\vspace{0.3cm}
+%		
+%		\begin{columns}[T,onlytextwidth]
+%			
+%			% ================= COLUMN 1 =================
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{\textcolor{LUblue}{1. PII -- Identify}}
+%				\small
+%				Information that identifies an individual directly or indirectly.
+%				
+%				\vspace{0.1cm}
+%				\textbf{Examples:} Name, ID, email, phone number
+%			\end{block}
+%			
+%			\vspace{0.15cm}
+%			
+%			\begin{block}{\textcolor{green!60!black}{2. Anonymization -- Hide}}
+%				\small
+%				Transforming data to reduce the possibility of identifying individuals.
+%				
+%				\vspace{0.1cm}
+%				\textbf{Goal:} Prevent identification
+%			\end{block}
+%			
+%			% ================= COLUMN 2 =================
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{\textcolor{LUgold}{3. Pseudonymization -- Replace}}
+%				\small
+%				Replacing identifiers with artificial labels, while additional information may still allow identification.
+%				
+%				\vspace{0.1cm}
+%				\textbf{Example:} Patient-1042
+%			\end{block}
+%			
+%			\vspace{0.15cm}
+%			
+%			\begin{block}{\textcolor{blue!70!black}{4. Data Minimization -- Reduce}}
+%				\small
+%				Collecting and processing only the data necessary for a specific purpose.
+%				
+%				\vspace{0.1cm}
+%				\textbf{Principle:} Collect only what you need
+%			\end{block}
+%			
+%		\end{columns}
+%		
+%		\vspace{0.2cm}
+%		
+%		% ================= RE-IDENTIFICATION =================
+%		\begin{alertblock}{\textcolor{red}{5. Re-identification -- Reveal}}
+%			\centering
+%			\small
+%			Recovering an individual's identity from data that was intended to be anonymous.
+%		\end{alertblock}
+%		
+%		\vspace{0.15cm}
+%		
+%		\centering
+%		\textbf{\textcolor{LUblue}{Identify $\rightarrow$ Protect $\rightarrow$ Minimize $\rightarrow$ Monitor}}
+%		
+		
+		
+			\begin{figure}
+			\onlinefig[scale=0.22]{privacy_concept}
+		\end{figure}
+		
+		
+	\end{frame}
+	
+
+%	
+%	\begin{frame}{Important Privacy Concepts}
+%		
+%		\begin{description}
+%			
+%			\item[Personally Identifiable Information (PII)]
+%			Information that can identify a person directly or indirectly.
+%			
+%			\item[Anonymization]
+%			Transforming data so that individuals cannot reasonably be
+%			identified from the resulting data.
+%			
+%			\item[Pseudonymization]
+%			Replacing identifying information with artificial identifiers.
+%			Additional information may still allow identification.
+%			
+%			\item[Data Minimization]
+%			Collecting and processing only the data necessary for a
+%			specific purpose.
+%			
+%			\item[Re-identification]
+%			Recovering an individual's identity from data that was intended
+%			to be anonymous.
+%			
+%		\end{description}
+%		
+%	\end{frame}
+	
+	% =====================================================
+	% FRAME 8
+	% =====================================================
+	
+	% =====================================================
+	% FRAME: PRIVACY PROTECTION TECHNIQUES
+	% =====================================================
+%	\begin{frame}{Privacy Protection Techniques}
+%		
+%		\small
+%		
+%		\begin{columns}[T,onlytextwidth]
+%			
+%			% ================= DATA LEVEL =================
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{\textcolor{LUblue}{Data-Level Protection}}
+%				\centering
+%				\textbf{Protect the Data Itself}
+%				
+%				\vspace{0.15cm}
+%				
+%				\begin{itemize}
+%					\setlength{\itemsep}{5pt}
+%					\item \textbf{Data Minimization} -- Collect only necessary data
+%					\item \textbf{Anonymization} -- Reduce identity disclosure
+%					\item \textbf{Pseudonymization} -- Replace direct identifiers
+%					\item \textbf{Aggregation} -- Analyze groups of individuals
+%					\item \textbf{Data Masking} -- Hide sensitive values
+%				\end{itemize}
+%				
+%			\end{block}
+%			
+%			% ================= SYSTEM LEVEL =================
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{\textcolor{green!60!black}{System-Level Protection}}
+%				\centering
+%				\textbf{Protect Data Access and Processing}
+%				
+%				\vspace{0.15cm}
+%				
+%				\begin{itemize}
+%					\setlength{\itemsep}{5pt}
+%					\item \textbf{Access Control} -- Restrict authorized users
+%					\item \textbf{Encryption} -- Protect data at rest and in transit
+%					\item \textbf{Secure Storage} -- Protect stored information
+%					\item \textbf{Auditing} -- Monitor data access and activity
+%					\item \textbf{Differential Privacy} -- Limit information leakage
+%					\item \textbf{Federated Learning} -- Train without centralizing raw data
+%				\end{itemize}
+%				
+%			\end{block}
+%			
+%		\end{columns}
+%		
+%		\vspace{0.3cm}
+%		
+%		\begin{alertblock}{Key Principle}
+%			\centering
+%			\textbf{Removing names alone does not guarantee privacy.}\\
+%			Effective privacy requires multiple complementary protection techniques.
+%		\end{alertblock}
+%		
+%	\end{frame}
+	
+	\begin{frame}{Privacy Protection Techniques}
+		\centering
+		\onlinefig[scale=0.22]{privacy_prot}
+	\end{frame}
+	
+	
+	
+	
+%	\begin{frame}{Privacy Protection Techniques}
+%		
+%		\begin{columns}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{Data-Level Protection}
+%				\begin{itemize}
+%					\item Data minimization
+%					\item Anonymization
+%					\item Pseudonymization
+%					\item Aggregation
+%					\item Data masking
+%				\end{itemize}
+%			\end{block}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{System-Level Protection}
+%				\begin{itemize}
+%					\item Access control
+%					\item Encryption
+%					\item Secure storage
+%					\item Auditing
+%					\item Differential privacy
+%					\item Federated learning
+%				\end{itemize}
+%			\end{block}
+%			
+%		\end{columns}
+%		
+%		\begin{alertblock}{Key Principle}
+%			Removing names alone does not guarantee privacy.
+%		\end{alertblock}
+%		
+%	\end{frame}
+	
+	% =====================================================
+	% FRAME 9
+	% =====================================================
+%	
+%	\begin{frame}{Bias in Data Mining and Machine Learning}
+%		\begin{figure}
+%			\includegraphics[scale=0.22]{}
+%		\end{figure}
+%	\end{frame}
+%	
+%	\begin{frame}{Bias in Data Mining and Machine Learning}
+%		
+%		\begin{block}{Definition}
+%			Bias refers to systematic errors or distortions in data,
+%			model design, measurement, or decision-making that may
+%			cause some individuals or groups to be represented or treated
+%			differently.
+%		\end{block}
+%		
+%		Bias can originate from:
+%		
+%		\begin{itemize}
+%			\item Historical decisions.
+%			\item Data collection procedures.
+%			\item Underrepresentation of certain populations.
+%			\item Incorrect measurements.
+%			\item Biased labels.
+%			\item Feature selection.
+%			\item Model design.
+%			\item Evaluation procedures.
+%		\end{itemize}
+%		
+%	\end{frame}
+%	
+	
+	\begin{frame}{Bias in Data Mining and Machine Learning}
+		\centering
+		\onlinefig[scale=0.22]{bias_ml}
+	\end{frame}
+	
+%	% =====================================================
+%	% FRAME 10
+%	% =====================================================
+%	\begin{frame}{Types of Bias in Data Mining}
+%		
+%		\begin{table}
+%			\centering
+%			\small
+%			\begin{tabular}{p{3cm}p{7.2cm}}
+%				\toprule
+%				\textbf{Bias Type} & \textbf{Description}\\
+%				\midrule
+%				
+%				Historical Bias &
+%				Existing social inequalities are reflected in historical data.\\
+%				
+%				Sampling Bias &
+%				The collected sample does not adequately represent
+%				the target population.\\
+%				
+%				Representation Bias &
+%				Some population groups are insufficiently represented.\\
+%				
+%				Measurement Bias &
+%				Variables are measured differently or inaccurately
+%				for different groups.\\
+%				
+%				Label Bias &
+%				Labels reflect subjective or historically biased decisions.\\
+%				
+%				Algorithmic Bias &
+%				Model design or learning mechanisms produce
+%				systematic differences in outcomes.\\
+%				
+%				Evaluation Bias &
+%				Evaluation data or metrics fail to represent the
+%				intended population.\\
+%				
+%				\bottomrule
+%			\end{tabular}
+%		\end{table}
+%		
+%	\end{frame}
+	
+	
+	\begin{frame}{Types of Bias in Data Mining}
+		\centering
+		\onlinefig[scale=0.22]{type_bias}
+	\end{frame}
+	
+	
+	
+	% =====================================================
+	% FRAME 11
+	% =====================================================
+%	\begin{frame}{Example: Bias in a Recruitment Model}
+%		\small
+%
+%		Suppose a company develops a model to shortlist job candidates.
+%
+%		\textbf{Historical data:} 80\% male vs.\ 20\% female candidates,
+%		with past hiring decisions favoring male candidates. The model
+%		is trained on these previous decisions.
+%
+%		\begin{center}
+%			\begin{tikzpicture}[
+%				node distance=0.45cm,
+%				box/.style={
+%					rectangle,
+%					rounded corners,
+%					draw,
+%					minimum width=4.6cm,
+%					minimum height=0.6cm,
+%					align=center,
+%					font=\small
+%				},
+%				arrow/.style={-{Latex},thick}
+%				]
+%
+%				\node[box,fill=lightblue] (data) {Historical Hiring Data};
+%				\node[box,fill=orange!20,below=of data] (model)
+%				{ML Model Learns Patterns};
+%				\node[box,fill=lightred,below=of model] (result)
+%				{Potentially Biased Selection};
+%
+%				\draw[arrow] (data)--(model);
+%				\draw[arrow] (model)--(result);
+%
+%			\end{tikzpicture}
+%		\end{center}
+%
+%		\begin{alertblock}{Problem}
+%			The model may reproduce historical discrimination rather
+%			than identify the most qualified candidates.
+%		\end{alertblock}
+
+%	\end{frame}
+	
+	\begin{frame}{Bias Example}
+		\centering
+		\onlinefig[scale=0.22]{ex_bias}
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 12
+	% =====================================================
+	
+	\begin{frame}{Bias Progress in ML}
+		\centering
+		\onlinefig[scale=0.22]{bias_process}
+	\end{frame}
+	
+%	\begin{frame}{How Bias Propagates Through an ML Pipeline}
+%		
+%		\centering
+%		
+%		\begin{tikzpicture}[
+%			node distance=0.5cm,
+%			box/.style={
+%				rectangle,
+%				rounded corners,
+%				draw=myblue,
+%				fill=lightblue,
+%				minimum width=2.4cm,
+%				minimum height=0.9cm,
+%				align=center
+%			},
+%			arrow/.style={-{Latex},thick}
+%			]
+%			
+%			\node[box] (collection) {Data Collection};
+%			\node[box,right=of collection] (processing) {Preprocessing};
+%			\node[box,right=of processing] (model) {Model Training};
+%			\node[box,right=of model] (decision) {Prediction};
+%			
+%			\draw[arrow] (collection)--(processing);
+%			\draw[arrow] (processing)--(model);
+%			\draw[arrow] (model)--(decision);
+%			
+%		\end{tikzpicture}
+%		
+%		\vspace{0.5cm}
+%		
+%		\begin{itemize}
+%			\item Biased collection $\rightarrow$ incomplete representation.
+%			\item Biased preprocessing $\rightarrow$ distorted data.
+%			\item Biased training $\rightarrow$ unfair learned patterns.
+%			\item Biased prediction $\rightarrow$ unequal outcomes.
+%		\end{itemize}
+%		
+%		\begin{alertblock}{Key Point}
+%			Bias mitigation must consider the complete pipeline,
+%			not only the final algorithm.
+%		\end{alertblock}
+%		
+%	\end{frame}
+	
+	% =====================================================
+	% FRAME 13
+	% =====================================================
+	\begin{frame}{Fairness in Data Mining}
+		
+%		\begin{block}{Definition}
+%			Fairness in ML refers to the design and
+%			evaluation of systems to ensure that their outcomes and
+%			treatment of individuals or groups are not unjustifiably
+%			discriminatory.
+%		\end{block}
+%		
+%		Fairness may involve:
+%		
+%		\begin{itemize}
+%			\item Equal opportunities.
+%			\item Similar treatment for similar individuals.
+%			\item Fair representation.
+%			\item Equal access to services.
+%			\item Avoiding unjustified differences in model outcomes.
+%		\end{itemize}
+%		
+%		\begin{alertblock}{Fairness is Context-Dependent}
+%			There is no single fairness metric that is appropriate
+%			for every problem.
+%		\end{alertblock}
+%		
+%		
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{fairness}
+		\end{figure}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 14
+	% =====================================================
+	
+	
+	\begin{frame}{Types of Algorithmic Fairness}
+		\centering
+		\onlinefig[scale=0.22]{algo_fairness}
+	\end{frame}
+	
+%	
+%	\begin{frame}{Types of Algorithmic Fairness}
+%		\small
+%
+%		\begin{block}{1. Demographic Parity}
+%			Different groups should have similar positive prediction rates:
+%			$P(\hat{Y}=1 \mid A=a)$ should be similar across groups $a$.
+%		\end{block}
+%
+%		\begin{block}{2. Equal Opportunity}
+%			Different groups should have similar true-positive rates:
+%			$P(\hat{Y}=1 \mid Y=1, A=a)$ should be similar across groups.
+%		\end{block}
+%
+%		\begin{block}{3. Equalized Odds}
+%			Groups should have similar true-positive \emph{and}
+%			false-positive rates.
+%		\end{block}
+%
+%		\begin{block}{4. Individual Fairness}
+%			Similar individuals should receive similar predictions
+%			or treatment.
+%		\end{block}
+%
+%	\end{frame}
+	
+	% =====================================================
+	% FRAME 15
+	% =====================================================
+	\begin{frame}{Numerical Example: Fairness in Recruitment}
+		\small
+
+		Consider an interview selection model.
+
+		\begin{center}
+			\begin{tabular}{lccc}
+				\toprule
+				Group & Applicants & Selected & Selection Rate\\
+				\midrule
+				Group A & 100 & 60 & 60\%\\
+				Group B & 100 & 30 & 30\%\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+
+		Selection rate:
+		$SR=\frac{\text{Number Selected}}{\text{Total Applicants}}$
+		\[
+		SR_A=\frac{60}{100}=0.60
+		\qquad\qquad
+		SR_B=\frac{30}{100}=0.30
+		\]
+
+		\begin{alertblock}{Interpretation}
+			The model selects candidates from Group A at twice the rate
+			of Group B ($SR_A / SR_B = 2$). This is a fairness warning
+			that requires further investigation.
+		\end{alertblock}
+
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 16
+	% =====================================================
+	\begin{frame}{Can Accuracy and Fairness Conflict?}
+		
+		Suppose two models are evaluated.
+		
+		\begin{table}
+			\centering
+			\begin{tabular}{lccc}
+				\toprule
+				Model & Accuracy & Group A TPR & Group B TPR\\
+				\midrule
+				Model 1 & 92\% & 90\% & 70\%\\
+				Model 2 & 88\% & 85\% & 84\%\\
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		
+		\begin{itemize}
+			\item Model 1 has higher overall accuracy.
+			\item Model 1 has a larger disparity in true-positive rates.
+			\item Model 2 has lower accuracy but more similar group
+			true-positive rates.
+		\end{itemize}
+		
+		\begin{alertblock}{Discussion}
+			Which model should an organization deploy?
+			
+			Should accuracy, fairness, explainability, and societal impact
+			be considered together?
+		\end{alertblock}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 17
+	% =====================================================
+%	\begin{frame}{Bias Mitigation Techniques}
+%		
+%		\begin{columns}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{Pre-processing}
+%				Modify data before model training.
+%				
+%				\begin{itemize}
+%					\item Improved sampling.
+%					\item Reweighting.
+%					\item Data balancing.
+%					\item Bias-aware feature selection.
+%				\end{itemize}
+%			\end{block}
+%			
+%			\column{0.48\textwidth}
+%			
+%			\begin{block}{In-processing}
+%				Modify the learning process.
+%				
+%				\begin{itemize}
+%					\item Fairness constraints.
+%					\item Regularization.
+%					\item Fair learning objectives.
+%				\end{itemize}
+%			\end{block}
+%			
+%		\end{columns}
+%		
+%		\begin{block}{Post-processing}
+%			Modify prediction outcomes or decision thresholds
+%			to improve fairness under defined constraints.
+%		\end{block}
+%		
+%	\end{frame}
+	
+	\begin{frame}{Bias Mitigation Techniques}
+		\centering
+		\onlinefig[scale=0.22]{bias_mit}
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 18
+	% =====================================================
+	\begin{frame}{GDPR: General Data Protection Regulation}
+		
+		
+		\textbf{Definition:} The General Data Protection Regulation (GDPR) is a European
+			Union regulation governing the processing of personal data
+			and protecting individuals' data protection rights.\\
+			
+			
+		
+
+
+	\begin{figure}
+		\onlinefig[scale=0.2]{gdpr}
+	\end{figure}
+
+		
+%		GDPR is relevant to data mining because data mining may
+%		involve:
+%		
+%		\begin{itemize}
+%			\item Collecting personal information.
+%			\item Combining multiple datasets.
+%			\item Profiling individuals.
+%			\item Predicting behavior.
+%			\item Automated decision-making.
+%			\item Storing and sharing data.
+%		\end{itemize}
+%		
+%		\begin{alertblock}{Key Point}
+%			GDPR compliance is not limited to data storage.
+%			It applies to personal-data processing throughout
+%			the data lifecycle.
+%		\end{alertblock}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 19
+	% =====================================================
+	
+	\begin{frame}{Key GDPR Principles}
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{gdpr_principles}
+		\end{figure}
+		
+%		\small
+%		
+%		\begin{table}
+%			\centering
+%			\renewcommand{\arraystretch}{1.3}
+%			
+%			\begin{tabular}{p{3.3cm}p{7.2cm}}
+%				\toprule
+%				\textbf{Principle} & \textbf{Meaning} \\
+%				\midrule
+%				
+%				Lawfulness, fairness and transparency &
+%				Personal data must be processed lawfully, fairly, and transparently. \\
+%				
+%				Purpose limitation &
+%				Data must be collected for specified, explicit, and legitimate purposes. \\
+%				
+%				Data minimization &
+%				Only personal data necessary for the intended purpose should be collected and processed. \\
+%				
+%				Accuracy &
+%				Personal data must be accurate and kept up to date where necessary. \\
+%				
+%				Storage limitation &
+%				Personal data should not be retained longer than necessary for its intended purpose. \\
+%				
+%				Integrity and confidentiality &
+%				Personal data must be protected against unauthorized access, disclosure, loss, or damage. \\
+%				
+%				Accountability &
+%				Organizations must comply with GDPR principles and demonstrate their compliance. \\
+%				
+%				\bottomrule
+%			\end{tabular}
+%			
+%		\end{table}
+		
+	\end{frame}
+	
+
+	
+	% =====================================================
+	% FRAME 20
+	% =====================================================
+	\begin{frame}{GDPR and the Data Mining Lifecycle}
+		
+		
+		
+		\begin{figure}
+			\onlinefig[scale=0.22]{gdpr_data_mining}
+		\end{figure}
+		
+%		
+%		\centering
+%		
+%		\begin{tikzpicture}[
+%			node distance=0.5cm,
+%			box/.style={
+%				rectangle,
+%				rounded corners,
+%				draw=myblue,
+%				fill=lightblue,
+%				minimum width=2.4cm,
+%				minimum height=0.7cm,
+%				align=center
+%			},
+%			arrow/.style={-{Latex},thick}
+%			]
+%			
+%			\node[box] (collect) {Data Collection};
+%			\node[box,right=of collect] (prepare) {Preprocessing};
+%			\node[box,right=of prepare] (model) {Model Training};
+%			\node[box,right=of model] (deploy) {Deployment};
+%			
+%			\draw[arrow] (collect)--(prepare);
+%			\draw[arrow] (prepare)--(model);
+%			\draw[arrow] (model)--(deploy);
+%			
+%		\end{tikzpicture}
+%		
+%		\vspace{0.3cm}
+%		
+%		\begin{itemize}
+%			\item Collection: lawful basis, transparency.
+%			\item Preparation: data minimization, accuracy.
+%			\item Training: purpose limitation, risk assessment.
+%			\item Deployment: security, fairness, accountability.
+%			\item Retention: storage limitation and applicable rights.
+%		\end{itemize}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 21
+	% =====================================================
+	\begin{frame}{Important GDPR Considerations for Data Scientists}
+		
+		Before processing personal data, consider:
+		
+		\begin{enumerate}
+			\item What is the purpose of processing?
+			\item What lawful basis supports the processing?
+			\item Is the data necessary?
+			\item Is the individual informed?
+			\item How long will the data be retained?
+			\item Who can access the data?
+			\item Is the data adequately protected?
+			\item Could processing create risks to individuals?
+			\item Is a Data Protection Impact Assessment (DPIA) needed?
+		\end{enumerate}
+		
+		\begin{alertblock}{Responsible Data Scientist}
+			Data scientists should consider privacy, legal compliance,
+			and risks to individuals before starting the analysis.
+		\end{alertblock}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 22
+	% =====================================================
+	
+	\begin{frame}{Sustainability and AI: Why Does It Matter?}
+		\begin{figure}
+			\onlinefig[scale=0.22]{ai_sus}
+		\end{figure}
+	\end{frame}
+	
+%	\begin{frame}{Sustainability and AI: Why Does It Matter?}
+%		
+%		Data mining and AI require computational resources.
+%		
+%		These resources may contribute to:
+%		
+%		\begin{itemize}
+%			\item Electricity consumption.
+%			\item Carbon emissions.
+%			\item Water consumption.
+%			\item Hardware manufacturing impacts.
+%			\item Electronic waste.
+%			\item Resource consumption in data centers.
+%		\end{itemize}
+%		
+%		\begin{block}{Sustainability}
+%			Sustainable AI considers the environmental, economic,
+%			and social impacts of AI systems throughout their lifecycle.
+%		\end{block}
+%		
+%	\end{frame}
+	
+	% =====================================================
+	% FRAME 23
+	% =====================================================
+%	\begin{frame}{Environmental Impact of AI and Data Mining}
+%		
+%		\centering
+%		
+%		\begin{tikzpicture}[
+%			node distance=1.3cm,
+%			box/.style={
+%				rectangle,
+%				rounded corners,
+%				draw=mygreen,
+%				fill=lightgreen,
+%				minimum width=2.6cm,
+%				minimum height=1cm,
+%				align=center
+%			},
+%			arrow/.style={-{Latex},thick}
+%			]
+%			
+%			\node[box] (energy) {Energy\\Consumption};
+%			\node[box,right=of energy] (carbon) {Carbon\\Emissions};
+%			\node[box,right=of carbon] (water) {Water\\Consumption};
+%			\node[box,below=of carbon] (hardware) {Hardware and\\E-Waste};
+%			
+%			\draw[arrow] (energy)--(carbon);
+%			\draw[arrow] (carbon)--(water);
+%			\draw[arrow] (energy)--(hardware);
+%			\draw[arrow] (hardware)--(water);
+%			
+%		\end{tikzpicture}
+%		
+%		\vspace{0.4cm}
+%		
+%		\begin{itemize}
+%			\item Training large models may require extensive computation.
+%			\item Repeated experiments increase computational cost.
+%			\item Inference also consumes energy when models are deployed
+%			at large scale.
+%			\item Hardware has manufacturing, lifetime, and disposal impacts.
+%		\end{itemize}
+%		
+%	\end{frame}
+	
+	
+	\begin{frame}{Environmental Impact of AI and Data Mining}
+		\begin{figure}
+			\onlinefig[scale=0.22]{env_impact}
+		\end{figure}
+	
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 24
+	% =====================================================
+%	\begin{frame}{Sustainability Impact Assessment}
+%		
+%		A data mining or AI project can be evaluated using
+%		the following questions:
+%		
+%		\begin{enumerate}
+%			\item \textbf{Purpose:} Is the problem important and necessary?
+%			\item \textbf{Data:} Are all data sources and features required?
+%			\item \textbf{Computation:} What computational resources are needed?
+%			\item \textbf{Energy:} How much energy is consumed?
+%			\item \textbf{Carbon:} What are the associated emissions?
+%			\item \textbf{Water:} Is cooling or water use significant?
+%			\item \textbf{Hardware:} What are the hardware and lifecycle impacts?
+%			\item \textbf{Benefit:} What value does the system create?
+%			\item \textbf{Optimization:} Can the same result be achieved efficiently?
+%		\end{enumerate}
+%		
+%	\end{frame}
+	
+	\begin{frame}{Sustainability Impact Assessment}
+		\begin{figure}
+			\onlinefig[scale=0.2]{sus_access}
+		\end{figure}
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 25
+	% =====================================================
+	\begin{frame}{Illustrative Energy and Carbon Calculation}
+		\small
+
+		Suppose a model training experiment consumes
+		$E=50$ kWh of electricity, and the local electricity carbon
+		intensity is $CI=0.40$ kg CO$_2$e/kWh.
+
+		\textbf{Carbon emissions:}
+		\[
+		C = E \times CI = 50 \times 0.40
+		\]
+
+		\[
+		\boxed{C = 20\text{ kg CO}_2\text{e}}
+		\]
+
+		\begin{block}{Interpretation}
+			Under the assumed carbon intensity, the training experiment
+			produces an estimated 20 kg CO$_2$e of electricity-related
+			emissions.
+		\end{block}
+
+		\begin{alertblock}{Note}
+			This is an illustrative calculation. Actual emissions depend
+			on energy measurement, location, electricity mix, and
+			system boundaries.
+		\end{alertblock}
+
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 26
+	% =====================================================
+	\begin{frame}{Green Computing}
+		
+		\begin{block}{Definition}
+			Green computing refers to designing, using, and managing
+			computing resources in ways that reduce environmental impact
+			while maintaining appropriate performance and functionality.
+		\end{block}
+		
+		Green computing aims to:
+		
+		\begin{itemize}
+			\item Reduce electricity consumption.
+			\item Improve computational efficiency.
+			\item Reduce hardware waste.
+			\item Optimize storage and processing.
+			\item Improve resource utilization.
+			\item Encourage responsible technology use.
+		\end{itemize}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 27
+	% =====================================================
+	\begin{frame}{Green Computing Techniques for Data Science}
+		
+		\begin{table}
+			\centering
+			\small
+			\begin{tabular}{p{3.4cm}p{7cm}}
+				\toprule
+				\textbf{Technique} & \textbf{Benefit}\\
+				\midrule
+				
+				Data Reduction &
+				Less data to store and process.\\
+				
+				Feature Selection &
+				Reduces unnecessary computation.\\
+				
+				Efficient Algorithms &
+				Reduces computational time and resources.\\
+				
+				Smaller Models &
+				Lower memory and computation requirements.\\
+				
+				Transfer Learning &
+				Uses pretrained knowledge instead of training from scratch.\\
+				
+				Quantization &
+				Uses lower numerical precision to improve efficiency.\\
+				
+				Pruning &
+				Removes unnecessary model parameters.\\
+				
+				Efficient Deployment &
+				Optimizes inference and resource utilization.\\
+				
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 28
+	% =====================================================
+	\begin{frame}{Green AI: Performance versus Resource Consumption}
+		
+		\textbf{Traditional AI evaluation often emphasizes:}
+		
+		\begin{itemize}
+			\item Accuracy.
+			\item Precision.
+			\item Recall.
+			\item F1-score.
+		\end{itemize}
+		
+		\textbf{Green AI also considers:}
+		
+		\begin{itemize}
+			\item Training time.
+			\item Energy consumption.
+			\item Computational requirements.
+			\item Model size.
+			\item Inference cost.
+			\item Environmental impact.
+		\end{itemize}
+		
+		\begin{block}{Responsible Model Selection}
+			The best model is not necessarily the model with the highest
+			accuracy. It may be the model that achieves acceptable
+			performance with substantially lower resource consumption
+			and fewer negative impacts.
+		\end{block}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 29
+	% =====================================================
+	\begin{frame}{Case Study: Student Performance Prediction}
+		
+		A university develops a data mining model to identify
+		students who may be at risk of failing.
+		
+		The model uses:
+		
+		\begin{itemize}
+			\item Attendance.
+			\item Previous grades.
+			\item LMS activity.
+			\item Assignment submission history.
+			\item Time spent online.
+			\item Demographic information.
+		\end{itemize}
+		
+		The university intends to provide early support and
+		intervention to students.
+		
+		\begin{alertblock}{Question}
+			Can this system be implemented responsibly?
+		\end{alertblock}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 30
+	% =====================================================
+	\begin{frame}{Case Study: Ethical Evaluation}
+		
+		\begin{table}
+			\centering
+			\small
+			\begin{tabular}{p{2.5cm}p{7.8cm}}
+				\toprule
+				\textbf{Dimension} & \textbf{Evaluation Question}\\
+				\midrule
+				
+				Privacy &
+				Is all collected student data necessary?\\
+				
+				Bias &
+				Are certain student groups underrepresented?\\
+				
+				Fairness &
+				Are students evaluated fairly?\\
+				
+				GDPR &
+				Is personal data processed appropriately and lawfully?\\
+				
+				Sustainability &
+				Is the model unnecessarily computationally expensive?\\
+				
+				Green Computing &
+				Could a smaller model achieve similar results?\\
+				
+				Transparency &
+				Do students understand how their data is used?\\
+				
+				\bottomrule
+			\end{tabular}
+		\end{table}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 31
+%	% =====================================================
+%	\begin{frame}{Class Discussion}
+%		
+%		\begin{enumerate}
+%			\item Should universities monitor students' online activity
+%			to predict academic performance?
+%			
+%			\item Should demographic information be used to evaluate
+%			students?
+%			
+%			\item Can removing demographic variables eliminate bias?
+%			
+%			\item Should an institution prioritize accuracy or fairness?
+%			
+%			\item Should large AI models be used when a smaller model
+%			can solve the same problem?
+%			
+%			\item Who should be responsible when an AI system
+%			produces an unfair decision?
+%		\end{enumerate}
+%		
+%	\end{frame}
+%	
+	% =====================================================
+	% FRAME 32
+	% =====================================================
+%	\begin{frame}{Responsible Data Mining Framework}
+%
+%		\centering
+%
+%		\begin{tikzpicture}[
+%			node distance=0.25cm,
+%			box/.style={
+%				rectangle,
+%				rounded corners,
+%				draw=myblue,
+%				fill=lightblue,
+%				minimum width=6.2cm,
+%				minimum height=0.55cm,
+%				align=center,
+%				font=\small
+%			},
+%			arrow/.style={-{Latex},thick}
+%			]
+%
+%			\node[box] (purpose) {1. Define a Responsible Purpose};
+%			\node[box,below=of purpose] (privacy) {2. Protect Privacy};
+%			\node[box,below=of privacy] (bias) {3. Assess Bias};
+%			\node[box,below=of bias] (fairness) {4. Evaluate Fairness};
+%			\node[box,below=of fairness] (law) {5. Ensure Legal Compliance (e.g., GDPR)};
+%			\node[box,below=of law] (green) {6. Reduce Environmental Impact};
+%			\node[box,below=of green] (monitor) {7. Monitor, Document, and Improve};
+%
+%			\draw[arrow] (purpose)--(privacy);
+%			\draw[arrow] (privacy)--(bias);
+%			\draw[arrow] (bias)--(fairness);
+%			\draw[arrow] (fairness)--(law);
+%			\draw[arrow] (law)--(green);
+%			\draw[arrow] (green)--(monitor);
+%
+%		\end{tikzpicture}
+%
+%	\end{frame}
+%	
+	
+	
+	\begin{frame}{Responsible Data Mining Framework}
+		
+		\begin{figure}
+			\onlinefig[scale=0.21]{responsible_DM}
+		\end{figure}
+	
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 33
+	% =====================================================
+	\begin{frame}{Key Takeaways}
+		
+		\begin{itemize}
+			\item Data mining creates opportunities but also ethical,
+			social, legal, and environmental risks.
+			
+			\item Privacy must be protected throughout data processing.
+			
+			\item Bias can originate from data, labels, measurement,
+			algorithms, and evaluation.
+			
+			\item Fairness is context-dependent and requires
+			careful evaluation.
+			
+			\item GDPR introduces important obligations for personal-data
+			processing.
+			
+			\item Sustainability should be considered throughout the
+			AI lifecycle.
+			
+			\item Green computing encourages efficient algorithms,
+			models, storage, and computing infrastructure.
+		\end{itemize}
+		
+	\end{frame}
+	
+	% =====================================================
+	% FRAME 34
+	% =====================================================
+	\begin{frame}{Final Question}
+
+		\begin{center}
+
+			\Large
+
+			\textbf{Should we build an AI system simply because
+				we have enough data and computational power?}
+
+			\vspace{0.4cm}
+
+			\begin{block}{Responsible AI}
+				\small
+				A responsible data mining system should be:
+				technically effective, privacy-preserving, fair and
+				inclusive, legally compliant, transparent and
+				accountable, and environmentally sustainable.
+
+			\end{block}
+
+		\end{center}
+
+	\end{frame}
+	
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Suggested Reading and Further Practice}
+		\small
+		\begin{itemize}
+			\item EU General Data Protection Regulation (GDPR) -- official
+			text and summaries; ICO/EDPB guidance on the seven
+			protection principles and DPIAs.
+			\item Barocas, Hardt and Narayanan, \textit{Fairness and Machine
+			Learning: Limitations and Opportunities} (fairness definitions).
+			\item Strubell, Ganesh and McCallum, \textit{Energy and Policy
+			Considerations for Deep Learning in NLP}; Schwartz et al.,
+			\textit{Green AI}.
+			\item Han, Kamber and Pei, \textit{Data Mining: Concepts and
+			Techniques} -- data privacy and social impacts sections.
+		\end{itemize}
+		\begin{block}{Before the next session (Week 13 -- presentations)}
+			Complete the project checkpoint: dataset, cleaning, technique,
+			and evaluation plan. Rehearse your group presentation
+			(10 minutes + 3 minutes Q\&A) against the published rubric.
+		\end{block}
+	\end{frame}
+
+
+	%------------------------------------------------
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad \\[4pt]
+				Next lecture: Week 13 -- Advanced Topics and Project Presentations}
+		\end{center}
+	\end{frame}
+	
+\end{document}

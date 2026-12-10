@@ -1,0 +1,937 @@
+\documentclass[10pt,a4paper]{article}
+
+%------------------------------------------------
+% PACKAGES
+%------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{titlesec}
+\usepackage{lastpage}
+\usepackage{float}
+
+\usetikzlibrary{trees,positioning,arrows.meta}
+
+%------------------------------------------------
+% PAGE SETTINGS
+%------------------------------------------------
+\geometry{
+	left=1.4cm,
+	right=1.4cm,
+	top=1.5cm,
+	bottom=1.5cm
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.1}
+
+%------------------------------------------------
+% COLORS
+%------------------------------------------------
+\definecolor{CourseNavy}{RGB}{20,50,90}
+\definecolor{CourseLight}{RGB}{225,235,247}
+\definecolor{Accent}{RGB}{30,120,90}
+\definecolor{LightGray}{RGB}{245,246,248}
+
+%------------------------------------------------
+% HEADERS AND FOOTERS
+%------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{CIT470 -- Data Mining}
+\fancyhead[R]{Association Analysis}
+\fancyfoot[L]{In-Class Handout}
+\fancyfoot[R]{Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+%------------------------------------------------
+% SECTION FORMATTING
+%------------------------------------------------
+\titleformat{\section}
+{\large\bfseries\color{CourseNavy}}
+{\thesection.}{0.5em}{}
+
+\titleformat{\subsection}
+{\normalsize\bfseries\color{Accent}}
+{\thesubsection}{0.5em}{}
+
+%------------------------------------------------
+% BOXES
+%------------------------------------------------
+\tcbset{
+	colback=LightGray,
+	colframe=CourseNavy,
+	arc=1.5mm,
+	boxrule=0.6pt,
+	left=1.5mm,
+	right=1.5mm,
+	top=0.8mm,
+	bottom=0.8mm,
+	fontupper=\small
+}
+
+\newtcolorbox{definitionbox}[1]{
+	title=#1,
+	fonttitle=\bfseries\small,
+	colback=CourseLight,
+	colframe=CourseNavy
+}
+
+\newtcolorbox{solutionbox}[1]{
+	title=#1,
+	fonttitle=\bfseries\small,
+	colback=green!4,
+	colframe=Accent
+}
+
+\newtcolorbox{questionbox}[1]{
+	title=#1,
+	fonttitle=\bfseries\small,
+	colback=white,
+	colframe=CourseNavy
+}
+
+\newtcolorbox{alertblock}[1]{
+	title=#1,
+	fonttitle=\bfseries\small,
+	colback=red!4,
+	colframe=red!65!black
+}
+
+%------------------------------------------------
+% CUSTOM COMMANDS
+%------------------------------------------------
+\newcommand{\minsup}{\text{Minimum Support}}
+\newcommand{\supp}{\text{support}}
+\newcommand{\conf}{\text{confidence}}
+\newcommand{\lift}{\text{lift}}
+
+%------------------------------------------------
+% DOCUMENT
+%------------------------------------------------
+\begin{document}
+	\small
+	
+	%------------------------------------------------
+	% TITLE
+	%------------------------------------------------
+	\begin{center}
+		{\large\bfseries\color{CourseNavy}
+			CIT470 -- DATA MINING}\\[1mm]
+		
+		{\Large\bfseries
+			In-Class Handout: Association Analysis}\\[1.5mm]
+		
+		\rule{\textwidth}{0.8pt}
+		
+		\begin{tabular}{ll}
+			\textbf{Topic:} & Frequent Itemset Mining and Association Rules\\
+			\textbf{Instructor:} & Dr. Sumant Kumar\\
+		\end{tabular}
+		
+		\rule{\textwidth}{0.8pt}
+	\end{center}
+	
+	\begin{definitionbox}{Important Formulas}
+		\[
+		\begin{aligned}
+			support(X) &= \frac{\text{Number of transactions containing }X}{N}\\[2pt]
+			confidence(X\rightarrow Y) &= \frac{support(X\cup Y)}{support(X)}\\[2pt]
+			lift(X\rightarrow Y) &= \frac{confidence(X\rightarrow Y)}{support(Y)}
+		\end{aligned}
+		\]
+		An itemset is frequent when:
+		\(support\_count(X)\geq \text{Minimum Support Count}\)
+	\end{definitionbox}
+	
+	%================================================
+	% PART A
+	%================================================
+	\section*{PART A: SOLVED EXAMPLES}
+	
+	\textbf{\color{Accent}Study the following examples before attempting the exercises.}
+	
+	%------------------------------------------------
+	% EXAMPLE 1
+	%------------------------------------------------
+	\subsection*{Example 1: Transaction Database and Support Calculation}
+	
+	Consider the following transaction database from an eco-friendly retail store
+	(A: reusable shopping bag, B: energy-efficient product, C: recycling product,
+	D: disposable product, E: sustainable household product).
+	
+	\begin{center}
+		\begin{tabular}{c|l}
+			\toprule
+			\textbf{Transaction} & \textbf{Purchased Items}\\\midrule
+			T1 & A, B, D\\ T2 & B, C, E\\ T3 & A, B, C, E\\
+			T4 & B, E\\ T5 & A, B, C, E\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Question:} Calculate the support count and support percentage of each item.
+	
+	\begin{solutionbox}{Solution}
+		Here, the total number of transactions is $N=5$:
+		\(support(X)=\frac{\text{Support Count of }X}{5}\)
+		
+		\begin{center}
+			\begin{tabular}{c|l|c|c}
+				\toprule
+				\textbf{Item} & \textbf{Supporting Transactions} &
+				\textbf{Count} & \textbf{Support}\\\midrule
+				A & T1, T3, T5 & 3 & 60\%\\
+				B & T1, T2, T3, T4, T5 & 5 & 100\%\\
+				C & T2, T3, T5 & 3 & 60\%\\
+				D & T1 & 1 & 20\%\\
+				E & T2, T3, T4, T5 & 4 & 80\%\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		
+		\textbf{Answer:} B has the highest support count (5), while D has the
+		lowest support count (1).
+		
+		\begin{center}
+			\begin{tikzpicture}[scale=0.9]
+				\draw[->] (0,0) -- (5.4,0) node[right,font=\tiny] {Item};
+				\draw[->] (0,0) -- (0,2.4) node[above,font=\tiny] {Support \%};
+				\foreach \x/\n/\h in {0.5/A/1.2, 1.5/B/2.0, 2.5/C/1.2,
+					3.5/D/0.4, 4.5/E/1.6}
+				\fill[Accent] ([xshift=-3mm]\x,0) rectangle
+				([xshift=3mm]\x,\h);
+				\foreach \x/\n/\h/\v in {0.5/A/1.2/60, 1.5/B/2.0/100,
+					2.5/C/1.2/60, 3.5/D/0.4/20, 4.5/E/1.6/80}{
+					\node[font=\tiny] at (\x,\h+0.15) {\v\%};
+					\node[font=\tiny] at (\x,-0.2) {\n};}
+			\end{tikzpicture}
+		\end{center}
+	\end{solutionbox}
+	
+	%------------------------------------------------
+	% EXAMPLE 2
+	%------------------------------------------------
+	\subsection*{Example 2: Frequent Itemsets and Minimum Support}
+	
+	Using the same transaction database, assume
+	\(Minimum\ Support\ Count=2\). An itemset is frequent if its support
+	count is greater than or equal to the minimum support count.
+	
+	\begin{solutionbox}{Steps 1--2: Frequent 1- and 2-Itemsets}
+		From Example 1, D is removed because its support count is only 1:
+		$L_1=\{A,B,C,E\}$
+		
+		\begin{center}
+			\begin{tabular}{c|l|c|c}
+				\toprule
+				\textbf{Candidate} & \textbf{Transactions} &
+				\textbf{Count} & \textbf{Status}\\\midrule
+				AB & T1, T3, T5 & 3 & Frequent\\
+				AC & T3, T5 & 2 & Frequent\\
+				AE & T3, T5 & 2 & Frequent\\
+				BC & T2, T3, T5 & 3 & Frequent\\
+				BE & T2, T3, T4, T5 & 4 & Frequent\\
+				CE & T2, T3, T5 & 3 & Frequent\\\bottomrule
+			\end{tabular}
+		\end{center}
+		Therefore: $L_2=\{AB,AC,AE,BC,BE,CE\}$
+	\end{solutionbox}
+	
+	\begin{solutionbox}{Steps 3--4: Frequent 3- and 4-Itemsets}
+		\begin{center}
+			\begin{tabular}{c|l|c|c}
+				\toprule
+				\textbf{Candidate} & \textbf{Transactions} &
+				\textbf{Count} & \textbf{Status}\\\midrule
+				ABC & T3, T5 & 2 & Frequent\\
+				ABE & T3, T5 & 2 & Frequent\\
+				ACE & T3, T5 & 2 & Frequent\\
+				BCE & T2, T3, T5 & 3 & Frequent\\\bottomrule
+			\end{tabular}
+			\qquad
+			\begin{tabular}{c}
+				$ABCE=\{T3,T5\}$\\
+				$support\_count(ABCE)=2$\\
+				$L_4=\{ABCE\}$
+			\end{tabular}
+		\end{center}
+		Therefore: $L_3=\{ABC,ABE,ACE,BCE\}$
+	\end{solutionbox}
+	
+	\textbf{Final Result:}
+	\begin{center}
+		\begin{tabular}{c|l|c}
+			\toprule
+			\textbf{Itemset Size} & \textbf{Frequent Itemsets} & \textbf{Number}\\\midrule
+			1-itemsets & A, B, C, E & 4\\
+			2-itemsets & AB, AC, AE, BC, BE, CE & 6\\
+			3-itemsets & ABC, ABE, ACE, BCE & 4\\
+			4-itemsets & ABCE & 1\\\bottomrule
+		\end{tabular}
+		\qquad
+		\boxed{\text{Total Frequent Itemsets}=15}
+	\end{center}
+	
+	\begin{center}
+		\begin{tikzpicture}[font=\tiny,
+			lbox/.style={draw=CourseNavy,fill=green!12,rounded corners=1pt,
+				inner sep=1.5pt}]
+			\node[lbox] (L4) at (0,2.55) {ABCE};
+			\node[lbox] (ABC) at (-2.7,1.7) {ABC};
+			\node[lbox] (ABE) at (-0.9,1.7) {ABE};
+			\node[lbox] (ACE) at (0.9,1.7) {ACE};
+			\node[lbox] (BCE) at (2.7,1.7) {BCE};
+			\node[lbox] (AB) at (-3.6,0.85) {AB};
+			\node[lbox] (AC) at (-1.8,0.85) {AC};
+			\node[lbox] (AE) at (0,0.85) {AE};
+			\node[lbox] (BC) at (1.8,0.85) {BC};
+			\node[lbox] (BE) at (3.6,0.85) {BE};
+			\node[lbox] (CE) at (5.4,0.85) {CE};
+			\node[lbox] (A) at (-2.7,0) {A};
+			\node[lbox] (B) at (-0.9,0) {B};
+			\node[lbox] (C) at (0.9,0) {C};
+			\node[lbox] (E) at (2.7,0) {E};
+			\foreach \a/\b in {L4/ABC, L4/ABE, L4/ACE, L4/BCE,
+				ABC/AB, ABC/AC, ABC/BC, ABE/AB, ABE/AE, ABE/BE,
+				ACE/AC, ACE/AE, ACE/CE, BCE/BC, BCE/BE, BCE/CE,
+				AB/A, AB/B, AC/A, AC/C, AE/A, AE/E,
+				BC/B, BC/C, BE/B, BE/E, CE/C, CE/E}
+			\draw[-{Stealth},CourseNavy!70] (\a) -- (\b);
+			\node at (5.6,2.55) {\textcolor{Accent}{all 15 itemsets}};
+			\node at (5.6,2.2) {\textcolor{Accent}{are frequent}};
+		\end{tikzpicture}
+		
+		\textbf{Lattice of the 15 frequent itemsets:} every subset of a
+		frequent itemset is frequent (Apriori property).
+	\end{center}
+	
+	%------------------------------------------------
+	% EXAMPLE 3
+	%------------------------------------------------
+	\subsection*{Example 3: Applying the Apriori Principle}
+	
+	Suppose an itemset $\{A,B,D\}$ is considered. Can it be frequent when
+	$\{D\}$ is infrequent?
+	
+	\begin{solutionbox}{Solution}
+		The Apriori principle states:
+		\begin{quote}
+			If an itemset is frequent, all its non-empty subsets must also be
+			frequent. Equivalently, if an itemset is infrequent, all its
+			supersets must be infrequent.
+		\end{quote}
+		From Example 1: $support\_count(D)=1<2$, therefore D is infrequent.
+		Since $\{A,B,D\}$ contains D, it cannot be frequent:
+		\(\boxed{\{A,B,D\}\text{ is infrequent}}\).
+		The algorithm can prune this candidate without calculating its
+		support count.
+		
+		\begin{center}
+			\begin{tikzpicture}[font=\tiny,
+				node/.style={draw,rounded corners=1pt,inner sep=1.5pt}]
+				\node[node,fill=red!15] (ABD) at (0,1.7) {$\{A,B,D\}$ pruned};
+				\node[node,fill=green!12] (AB) at (-2.0,0.85) {$\{A,B\}$};
+				\node[node,fill=red!15] (AD) at (0,0.85) {$\{A,D\}$};
+				\node[node,fill=red!15] (BD) at (2.0,0.85) {$\{B,D\}$};
+				\node[node,fill=green!12] (A) at (-3.0,0) {$\{A\}$};
+				\node[node,fill=green!12] (B) at (0,0) {$\{B\}$};
+				\node[node,fill=red!15] (D) at (3.0,0) {$\{D\}$};
+				\draw[-{Stealth},CourseNavy!70] (ABD) -- (AB);
+				\draw[-{Stealth},CourseNavy!70] (ABD) -- (AD);
+				\draw[-{Stealth},CourseNavy!70] (ABD) -- (BD);
+				\draw[-{Stealth},CourseNavy!70] (AB) -- (A);
+				\draw[-{Stealth},CourseNavy!70] (AB) -- (B);
+				\draw[-{Stealth},CourseNavy!70] (AD) -- (A);
+				\draw[-{Stealth},CourseNavy!70] (AD) -- (D);
+				\draw[-{Stealth},CourseNavy!70] (BD) -- (B);
+				\draw[-{Stealth},CourseNavy!70] (BD) -- (D);
+				\node at (4.4,1.7) {\textcolor{Accent}{pruned without}};
+				\node at (4.4,1.4) {\textcolor{Accent}{counting}};
+			\end{tikzpicture}
+		\end{center}
+	\end{solutionbox}
+	
+	%------------------------------------------------
+	% EXAMPLE 4
+	%------------------------------------------------
+	\subsection*{Example 4: FP-Tree Construction}
+	
+	Use the same five transactions and minimum support count of 2.
+	
+	\textbf{Step 1: Calculate item support counts.}
+	\begin{center}
+		\begin{tabular}{c|c}\toprule
+			\textbf{Item} & \textbf{Support Count}\\\midrule
+			B & 5\\ E & 4\\ A & 3\\ C & 3\\ D & 1\\\bottomrule
+		\end{tabular}
+	\end{center}
+	Remove D because its support count is below the minimum support count.
+	
+	\textbf{Step 2: Determine the global frequency order:}
+	\(\boxed{B>E>A>C}\). A and C have equal support; A is placed before C
+	using a consistent tie-breaking rule.
+	
+	\textbf{Step 3: Reorder transactions.}
+	\begin{center}
+		\begin{tabular}{c|l|l}
+			\toprule
+			\textbf{TID} & \textbf{Original Items} & \textbf{Ordered Items}\\\midrule
+			T1 & A, B, D & B, A\\
+			T2 & B, C, E & B, E, C\\
+			T3 & A, B, C, E & B, E, A, C\\
+			T4 & B, E & B, E\\
+			T5 & A, B, C, E & B, E, A, C\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Step 4: Insert transactions into the FP-Tree.}
+	\begin{itemize}
+		\item T1 creates B:1 $\rightarrow$ A:1.
+		\item T2 increments B to 2 and creates E:1 $\rightarrow$ C:1.
+		\item T3 increments B to 3 and E to 2, then creates A:1 $\rightarrow$
+		C:1 under E.
+		\item T4 increments B to 4 and E to 3.
+		\item T5 increments B to 5, E to 4, A to 2 and C to 2 along the
+		existing branch.
+	\end{itemize}
+	
+	\begin{minipage}[c]{0.52\textwidth}
+		\centering
+		\begin{tikzpicture}[
+			level distance=10mm,
+			level 1/.style={sibling distance=30mm},
+			level 2/.style={sibling distance=19mm},
+			level 3/.style={sibling distance=13mm},
+			every node/.style={circle,draw=CourseNavy,fill=CourseLight,
+				minimum size=8mm,font=\scriptsize,inner sep=1pt},
+			edge from parent/.style={draw,-{Stealth},thick}]
+			\node[fill=gray!15]{Root}
+			child{node[fill=blue!15]{B:5}
+				child{node{A:1}}
+				child{node[fill=green!15]{E:4}
+					child{node{C:1}}
+					child{node{A:2} child{node{C:2}}}}};
+		\end{tikzpicture}
+	\end{minipage}\hfill
+	\begin{minipage}[c]{0.44\textwidth}
+		\textbf{Interpretation:}
+		\begin{itemize}
+			\item B:5 means all five transactions begin with B.
+			\item E:4 means four transactions share the prefix B--E.
+			\item C occurs in two different nodes; its global support is
+			$1+2=3$.
+			\item Common prefixes are represented only once.
+		\end{itemize}
+	\end{minipage}
+	
+	%------------------------------------------------
+	% EXAMPLE 5
+	%------------------------------------------------
+	\subsection*{Example 5: Header Table and Conditional Pattern Base}
+	
+	Using the FP-Tree from Example 4:
+	
+	\textbf{Step 1: Header table.}
+	\begin{center}
+		\begin{tabular}{c|c|l}
+			\toprule
+			\textbf{Item} & \textbf{Global Support} & \textbf{Node Locations}\\\midrule
+			B & 5 & Root--B\\
+			E & 4 & B--E\\
+			A & 3 & B--A and B--E--A\\
+			C & 3 & B--E--C and B--E--A--C\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\noindent
+	\begin{minipage}[c]{0.52\textwidth}
+		\textbf{Step 2: Conditional pattern base of C.}
+		Two C nodes:
+		\begin{itemize}
+			\item Root--B--E--C, count 1: $(B,E):1$
+			\item Root--B--E--A--C, count 2: $(B,E,A):2$
+		\end{itemize}
+		\[
+		\boxed{CPB(C)=\{(B,E):1,(B,E,A):2\}}
+		\]
+		\textbf{Step 3:} Conditional support counts: B: $1+2=3$,
+		E: $1+2=3$, A: $2$ -- all meet the minimum support count of 2.
+	\end{minipage}\hfill
+	\begin{minipage}[c]{0.44\textwidth}
+		\centering
+		\textbf{Step 4: Conditional FP-Tree of C}\\[2mm]
+		\begin{tikzpicture}[level distance=9mm,
+			every node/.style={circle,draw=CourseNavy,fill=green!12,
+				minimum size=8mm,font=\scriptsize},
+			edge from parent/.style={draw,-{Stealth},thick}]
+			\node[fill=gray!15]{Root}
+			child{node{B:3} child{node{E:3} child{node{A:2}}}};
+		\end{tikzpicture}
+	\end{minipage}
+	
+	\textbf{Step 5: Frequent patterns with suffix C.}
+	\begin{center}
+		\begin{tabular}{l|c|c|c|c|c|c|c}
+			\toprule
+			Pattern & C & BC & EC & BEC & AC & EAC & BEAC\\\midrule
+			Support & 3 & 3 & 3 & 3 & 2 & 2 & 2\\\bottomrule
+		\end{tabular}
+	\end{center}
+	All seven patterns are frequent.
+	
+	%------------------------------------------------
+	% EXAMPLE 6
+	%------------------------------------------------
+	\subsection*{Example 6: Association Rule Generation}
+	
+	Consider the frequent itemset $\{A,E,C\}$ (support count 2). Possible
+	association rules are:
+	\[
+	A\rightarrow EC,\quad
+	E\rightarrow AC,\quad
+	C\rightarrow AE,\quad
+	AE\rightarrow C,\quad
+	AC\rightarrow E,\quad
+	EC\rightarrow A
+	\]
+	
+	\begin{minipage}[c]{0.50\textwidth}
+		\centering
+		\begin{tikzpicture}[font=\tiny,
+			node/.style={draw,rounded corners=1pt,inner sep=1.5pt}]
+			\node[node,fill=green!12] (AEC) at (0,1.7) {$\{A,E,C\}$};
+			\node[node] (AE) at (-2.3,0.85) {$\{A,E\}$};
+			\node[node] (AC) at (0,0.85) {$\{A,C\}$};
+			\node[node] (EC) at (2.3,0.85) {$\{E,C\}$};
+			\node[node] (A) at (-2.3,0) {$\{A\}$};
+			\node[node] (E) at (0,0) {$\{E\}$};
+			\node[node] (C) at (2.3,0) {$\{C\}$};
+			\draw[-{Stealth},CourseNavy!70] (AEC) -- (AE)
+			node[midway,left] {$AE\rightarrow C$};
+			\draw[-{Stealth},CourseNavy!70] (AEC) -- (AC)
+			node[midway,below] {$AC\rightarrow E$};
+			\draw[-{Stealth},CourseNavy!70] (AEC) -- (EC)
+			node[midway,right] {$EC\rightarrow A$};
+			\draw[-{Stealth},CourseNavy!70] (AEC) -- (A)
+			node[pos=.55,below,sloped] {$A\rightarrow EC$};
+			\draw[-{Stealth},CourseNavy!70] (AEC) -- (E)
+			node[pos=.55,below,sloped] {$E\rightarrow AC$};
+			\draw[-{Stealth},CourseNavy!70] (AEC) -- (C)
+			node[pos=.55,below,sloped] {$C\rightarrow AE$};
+		\end{tikzpicture}
+		
+		Rules generated from $\{A,E,C\}$ (rule = consequent $\rightarrow$
+		remaining items).
+	\end{minipage}\hfill
+	\begin{minipage}[c]{0.46\textwidth}
+		\textbf{Question:} Calculate the confidence of $AE\rightarrow C$.
+		Supporting transactions: AE occurs in T3 and T5; AEC occurs in T3
+		and T5.
+		
+		\begin{solutionbox}{Solution}
+			\[
+			confidence(AE\rightarrow C)
+			=\frac{support\_count(AEC)}{support\_count(AE)}
+			=\frac{2}{2}=1
+			\]
+			\[
+			\boxed{Confidence=100\%}
+			\]
+			Every transaction containing A and E also contains C in this
+			dataset.
+		\end{solutionbox}
+	\end{minipage}
+	
+	%------------------------------------------------
+	% EXAMPLE 7
+	%------------------------------------------------
+	\subsection*{Example 7: Lift and Rule Evaluation}
+	
+	For the rule $AE\rightarrow C$: from Example 6,
+	$confidence(AE\rightarrow C)=1$, and the support of C is
+	$support(C)=\frac{3}{5}=0.6$.
+	
+	\begin{solutionbox}{Solution}
+		\[
+		lift(AE\rightarrow C)
+		=\frac{confidence(AE\rightarrow C)}{support(C)}
+		=\frac{1}{0.6}=1.667
+		\]
+		\[
+		\boxed{Lift=1.667}
+		\]
+		Interpretation: Lift $>1$: positive association; Lift $=1$:
+		independence; Lift $<1$: negative association. The rule
+		$AE\rightarrow C$ indicates a positive association in this dataset.
+		\textbf{Important:} Association does not imply causation.
+		
+		\begin{center}
+			\begin{tikzpicture}[scale=0.85]
+				\draw[->] (-0.3,0) -- (8.6,0) node[right,font=\tiny] {lift};
+				\draw[thick,Accent] (3,0.25) -- (3,-0.25)
+				node[below,font=\tiny,text=black] {$1$ = independence};
+				\fill[Accent] (7,0) circle (2.2pt)
+				node[above,font=\tiny] {$AE\rightarrow C$ = 1.667};
+				\node[font=\tiny] at (1.2,-0.5) {$<1$: negative};
+				\node[font=\tiny] at (5.6,-0.5) {$>1$: positive};
+			\end{tikzpicture}
+		\end{center}
+	\end{solutionbox}
+	
+	%------------------------------------------------
+	% EXAMPLE 8
+	%------------------------------------------------
+	\subsection*{Example 8: Apriori versus FP-Growth}
+	
+	\begin{center}
+		\small
+		\begin{tabularx}{\textwidth}{p{2.5cm}XX}
+			\toprule
+			\textbf{Aspect} & \textbf{Apriori} & \textbf{FP-Growth}\\\midrule
+			Main approach &
+			Candidate generation and testing &
+			FP-Tree compression and pattern growth\\
+			Database scans &
+			Repeated scans by itemset level &
+			Typically two scans to build the FP-Tree\\
+			Data structure &
+			Candidate and frequent itemsets &
+			FP-Tree and header table\\
+			Candidate generation &
+			Explicitly generates candidates &
+			Avoids explicit candidate generation\\
+			Advantage &
+			Simple and intuitive &
+			Can efficiently mine many frequent patterns\\
+			Limitation &
+			Candidate explosion and repeated scans &
+			More complex tree construction and recursive mining\\
+			\bottomrule
+		\end{tabularx}
+	\end{center}
+	
+	Both algorithms aim to identify frequent itemsets. Their main
+	difference is the strategy used to discover them.
+	
+	%================================================
+	% PART B
+	%================================================
+	\section*{PART B: EXERCISES FOR STUDENTS}
+	
+	\textbf{\color{Accent}Attempt the following exercises independently.
+		Show all calculations and intermediate steps.}
+	
+	%------------------------------------------------
+	% EXERCISE 1
+	%------------------------------------------------
+	\subsection*{Exercise 1: Transaction Support Calculation}
+	
+	Consider the following transaction database.
+	
+	\begin{center}
+		\begin{tabular}{c|l}
+			\toprule
+			\textbf{Transaction} & \textbf{Items}\\\midrule
+			T1 & P, Q, R\\ T2 & P, Q\\ T3 & P, R, S\\
+			T4 & Q, R, S\\ T5 & P, Q, R, S\\ T6 & P, Q, S\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\begin{enumerate}[label=\alph*)]
+		\item Calculate the support count of P, Q, R and S.
+		\item Calculate the support percentage of each item.
+		\item Calculate the support count of $\{P,Q\}$.
+		\item Calculate the support count and support percentage of
+		$\{Q,R,S\}$.
+		\item Identify all frequent 1-itemsets using minimum support
+		count = 3.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 2
+	%------------------------------------------------
+	\subsection*{Exercise 2: Apriori Candidate Generation}
+	
+	Using the database from Exercise 1 and minimum support count = 3:
+	\begin{enumerate}[label=\alph*)]
+		\item Identify the frequent 1-itemsets, $L_1$.
+		\item Generate all possible 2-itemset candidates, $C_2$.
+		\item Calculate the support count of each candidate.
+		\item Identify the frequent 2-itemsets, $L_2$.
+		\item Generate the candidate 3-itemsets, $C_3$.
+		\item Apply the Apriori principle to prune candidates.
+		\item Calculate the support count of the remaining candidates.
+		\item Identify the final frequent itemsets.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 3
+	%------------------------------------------------
+	\subsection*{Exercise 3: Apriori Principle and Pruning}
+	
+	Consider the following information:
+	$\{A\}$ is frequent; $\{B\}$ is frequent; $\{C\}$ is infrequent;
+	$\{A,B\}$ is frequent.
+	\begin{enumerate}[label=\alph*)]
+		\item Is $\{A,C\}$ a frequent itemset? Justify your answer.
+		\item Can $\{A,B,C\}$ be frequent?
+		\item If $\{B,C\}$ is infrequent, what can you conclude about
+		$\{A,B,C\}$?
+		\item Explain why Apriori does not need to calculate the support
+		count of every possible candidate.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 4
+	%------------------------------------------------
+	\subsection*{Exercise 4: FP-Tree Construction}
+	
+	Consider the following transaction database (minimum support count = 2).
+	\begin{center}
+		\begin{tabular}{c|l}
+			\toprule
+			\textbf{Transaction} & \textbf{Items}\\\midrule
+			T1 & A, B, C\\ T2 & B, C\\ T3 & A, B, D\\
+			T4 & A, B, C\\ T5 & B, D\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\begin{enumerate}[label=\alph*)]
+		\item Calculate the support count of each item.
+		\item Remove infrequent items.
+		\item Determine the global frequency order.
+		\item Reorder all transactions using the global order.
+		\item Construct the FP-Tree by inserting transactions one at a
+		time.
+		\item Show the final FP-Tree with all node counts.
+		\item Explain how common prefixes are shared.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 5
+	%------------------------------------------------
+	\subsection*{Exercise 5: Header Table and Node-Links}
+	
+	Using the FP-Tree constructed in Exercise 4:
+	\begin{enumerate}[label=\alph*)]
+		\item Construct the header table.
+		\item List the node locations for each item.
+		\item Identify items that appear in multiple tree nodes.
+		\item Explain how node-links connect nodes containing the same
+		item.
+		\item Calculate the global support of an item that appears in
+		multiple nodes by summing its node counts.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 6
+	%------------------------------------------------
+	\subsection*{Exercise 6: Conditional Pattern Base}
+	
+	Consider the following FP-Tree (minimum support count = 2).
+	
+	\begin{center}
+		\begin{tikzpicture}[
+			level distance=10mm,
+			level 1/.style={sibling distance=30mm},
+			level 2/.style={sibling distance=19mm},
+			level 3/.style={sibling distance=14mm},
+			every node/.style={circle,draw=CourseNavy,fill=CourseLight,
+				minimum size=8mm,font=\scriptsize},
+			edge from parent/.style={draw,-{Stealth},thick}]
+			\node[fill=gray!15]{Root}
+			child{node{A:5}
+				child{node{B:3}
+					child{node{C:2} child{node{D:2}}}}
+				child{node{C:2} child{node{D:2}}}};
+		\end{tikzpicture}
+	\end{center}
+	
+	\begin{enumerate}[label=\alph*)]
+		\item Identify all nodes containing D.
+		\item Extract the prefix path leading to each D node.
+		\item Construct the conditional pattern base of D.
+		\item Calculate the conditional support count of A, B and C.
+		\item Identify which items remain frequent.
+		\item Construct the conditional FP-Tree of D.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 7
+	%------------------------------------------------
+	\subsection*{Exercise 7: Frequent Pattern Generation}
+	
+	Consider the following conditional FP-Tree (minimum support count = 2).
+	
+	\begin{center}
+		\begin{tikzpicture}[level distance=10mm,
+			every node/.style={circle,draw=CourseNavy,fill=green!12,
+				minimum size=8mm,font=\scriptsize},
+			edge from parent/.style={draw,-{Stealth},thick}]
+			\node[fill=gray!15]{Root}
+			child{node{P:4} child{node{Q:3} child{node{R:2}}}};
+		\end{tikzpicture}
+	\end{center}
+	
+	\begin{enumerate}[label=\alph*)]
+		\item Identify all frequent patterns containing R.
+		\item Identify all frequent patterns containing Q.
+		\item Identify all frequent patterns containing P.
+		\item Write the support count of each generated pattern.
+		\item Explain how suffix-based pattern growth works.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 8
+	%------------------------------------------------
+	\subsection*{Exercise 8: Association Rule Generation}
+	
+	Consider the following transaction database and the frequent itemset
+	$\{A,B,C\}$.
+	
+	\begin{center}
+		\begin{tabular}{c|l}
+			\toprule
+			\textbf{Transaction} & \textbf{Items}\\\midrule
+			T1 & A, B, C\\ T2 & A, B\\ T3 & A, C\\
+			T4 & B, C\\ T5 & A, B, C\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\begin{enumerate}[label=\alph*)]
+		\item List all possible association rules generated from
+		$\{A,B,C\}$.
+		\item Calculate the confidence of each rule.
+		\item Assume minimum confidence = 60\%.
+		\item Identify the strong association rules.
+		\item Explain why a frequent itemset does not necessarily generate
+		strong association rules.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 9
+	%------------------------------------------------
+	\subsection*{Exercise 9: Support, Confidence and Lift}
+	
+	Consider the following transaction database.
+	
+	\begin{center}
+		\begin{tabular}{c|l}
+			\toprule
+			\textbf{Transaction} & \textbf{Items}\\\midrule
+			T1 & A, B\\ T2 & A, B\\ T3 & A, C\\
+			T4 & B, C\\ T5 & A, B\\ T6 & A, C\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	Evaluate the following rules:
+	$A\rightarrow B$, $B\rightarrow A$, $C\rightarrow A$
+	\begin{enumerate}[label=\alph*)]
+		\item Calculate the support of each rule.
+		\item Calculate the confidence of each rule.
+		\item Calculate the lift of each rule.
+		\item Interpret the lift values.
+		\item Identify which rules demonstrate positive, negative or no
+		association.
+	\end{enumerate}
+	
+	%------------------------------------------------
+	% EXERCISE 10
+	%------------------------------------------------
+	\subsection*{Exercise 10: Apriori versus FP-Growth}
+	
+	Answer the following questions.
+	\begin{enumerate}[label=\alph*)]
+		\item Why does Apriori require repeated database scans?
+		\item How does FP-Growth compress transaction data?
+		\item What is the purpose of a header table?
+		\item Why are conditional pattern bases required?
+		\item Why does FP-Growth avoid explicit candidate generation?
+		\item Which algorithm would you consider for a large, dense
+		transaction database? Justify your answer.
+		\item Is FP-Growth always faster than Apriori? Explain.
+	\end{enumerate}
+	
+	%================================================
+	% PART C
+	%================================================
+	\section*{PART C: CHALLENGE EXERCISE}
+	
+	\subsection*{Sustainability Application: Energy-Saving Practices}
+	
+	A university wants to discover patterns in energy-saving practices
+	adopted by its campus buildings. The following transaction database
+	represents practices observed in six buildings (minimum support
+	count = 3).
+	
+	\begin{center}
+		\begin{tabular}{c|l}
+			\toprule
+			\textbf{Building} & \textbf{Observed Practices}\\\midrule
+			B1 & Solar, LED, Recycling\\
+			B2 & Solar, LED, Smart AC\\
+			B3 & LED, Recycling, Smart AC\\
+			B4 & Solar, LED, Recycling, Smart AC\\
+			B5 & Solar, Recycling\\
+			B6 & LED, Recycling, Smart AC\\\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\begin{enumerate}[label=\alph*)]
+		\item Calculate the support count of each sustainability practice.
+		\item Identify the frequent 1-itemsets.
+		\item Generate frequent 2-itemsets using Apriori.
+		\item Identify at least three possible association rules.
+		\item Calculate the confidence and lift of the selected rules.
+		\item Identify the strongest rule according to lift.
+		\item Explain how the discovered patterns could help the university
+		improve energy efficiency and sustainability planning.
+		\item Discuss why these association rules should not be interpreted
+		as evidence of causation.
+	\end{enumerate}
+	
+	%================================================
+	% SUBMISSION EXPECTATIONS
+	%================================================
+%	\section*{Submission Expectations}
+%	
+%	For each numerical exercise, students should:
+%	\begin{itemize}
+%		\item Show intermediate calculations.
+%		\item Clearly distinguish candidate itemsets from frequent itemsets.
+%		\item Include support counts and percentages.
+%		\item Draw FP-Trees with correctly labelled node counts.
+%		\item Show conditional pattern bases and conditional FP-Trees where
+%		required.
+%		\item Interpret association rules using confidence and lift.
+%		\item Provide a short conclusion for each exercise.
+%	\end{itemize}
+%	
+%	\begin{alertblock}{Academic Integrity}
+%		Students should show their own calculations and reasoning.
+%		Merely providing final numerical answers without working
+%		will not receive full credit.
+%	\end{alertblock}
+	
+	\vfill
+	
+	\begin{center}
+		\rule{0.7\textwidth}{0.5pt}\\
+		\textbf{\color{CourseNavy}End of Handout}\\
+		CIT470 -- Data Mining
+	\end{center}
+	
+\end{document}

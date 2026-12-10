@@ -1,0 +1,232 @@
+% ============================================================
+% CIT470 Data Mining / CIT471 Fundamentals of Data Mining
+% Practice Exercises for Quiz 1 (CLO1) - simple format.
+% 35 questions with sample answers at the end (blue font).
+% Coverage (Weeks 1-4): data mining basics, KDD, data mining
+% tasks, types of data, data quality, data transformation,
+% dataset files (ARFF/CSV), data reduction & feature selection,
+% similarity, and industry-standard tools.
+% ============================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper,left=0.9in,right=0.9in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\definecolor{ansblue}{RGB}{0,32,180}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist[enumerate]{itemsep=4pt,topsep=4pt,parsep=0pt,partopsep=0pt}
+\setlist[itemize]{itemsep=2pt,topsep=2pt,parsep=0pt,partopsep=0pt}
+
+% Blue font for sample answers.
+\newenvironment{sans}{\color{ansblue}}{}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% TITLE
+% ------------------------------------------------------------
+\begin{center}
+	{\large\bfseries CIT470 Data Mining / CIT471 Fundamentals of Data Mining}\\[4pt]
+	{\large\bfseries Quiz 1 --- Practice Exercises}\\[4pt]
+	Fall Semester 2026 \quad$\bullet$\quad Instructor: Dr.\ Sumant Kumar
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{8pt}
+
+\noindent Student Name: \rule[-2pt]{5.5cm}{0.4pt} \hfill Student ID: \rule[-2pt]{4cm}{0.4pt}
+
+\vspace{8pt}
+
+\noindent{\bfseries Instructions}
+\begin{itemize}[leftmargin=1.4em]
+	\item These \textbf{35 exercises} cover the topics of Quiz 1 (CLO1: \emph{concepts and techniques of data mining}), Weeks 1--4.
+	\item The exercises are \textbf{not graded} --- they are for self-study before the quiz.
+	\item Answer \textbf{in writing} first, then compare with the \textbf{sample answers} (blue font) at the end.
+\end{itemize}
+
+\vspace{2pt}
+\hrule
+
+% ------------------------------------------------------------
+% PART A
+% ------------------------------------------------------------
+\subsection*{Part A --- Data Mining Basics and the KDD Process (Q1--Q7)}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em]
+	\item Define \textbf{data mining} in your own words (one or two sentences), and give one example of how it can support a sustainability goal.
+	\item True or False: \emph{``Data mining is simply asking a database a question with SQL and reading the result.''} Justify your answer in one or two sentences.
+	\item Write down the \textbf{five big ideas} of the KDD process (the memory trick) \textbf{in the correct order}.
+	\item List the \textbf{nine detailed stages} of KDD, using a short phrase for each stage.
+	\item What does it mean that \textbf{KDD is iterative}? Answer in one or two sentences.
+	\item Match each activity on the left to the correct \textbf{KDD stage} on the right:
+	\begin{itemize}[leftmargin=2em]
+		\item[(a)] Removing incorrect sensor readings \hfill (i) Act on knowledge
+		\item[(b)] Deciding to reduce electricity waste \hfill (ii) Clean and preprocess
+		\item[(c)] Choosing a clustering algorithm \hfill (iii) Understand the domain
+		\item[(d)] Adjusting HVAC schedules from findings \hfill (iv) Choose algorithm(s)
+	\end{itemize}
+	\item In a project that wants to \textbf{reduce water waste} on campus, describe in two or three sentences what could happen at the \emph{select target data} stage and at the \emph{act on knowledge} stage.
+\end{enumerate}
+
+% ------------------------------------------------------------
+% PART B
+% ------------------------------------------------------------
+\subsection*{Part B --- Data Mining Tasks (Q8--Q14)}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,start=8]
+	\item Name the \textbf{four main data mining tasks} covered in the course, and describe each one in a single sentence.
+	\item A utility company wants to group its customers into segments with similar electricity-usage behaviour. Which data mining task fits, and why (one sentence)?
+	\item An inspector wants to predict whether a solar installation will \emph{pass} or \emph{fail} its next audit, using past labelled inspections. Which task fits, and what makes the data \emph{suitable} for it?
+	\item A retailer notices that customers who buy LED bulbs often buy smart thermostats at the same time. Which task discovers such patterns, and how are such findings useful for sustainability?
+	\item A wind-farm operator wants to flag sensor readings that look abnormal compared with the usual pattern. Which task fits, and give one possible cause of such abnormal readings.
+	\item Explain the key difference between \textbf{classification} and \textbf{clustering} in at most two sentences (hint: think about labelled data).
+	\item For each description, write the matching task (\emph{classification, clustering, association analysis, anomaly detection}):
+	\begin{enumerate}[label=(\alph*),itemsep=1pt]
+		\item Grouping recycling collection points by the mix of materials they collect.
+		\item Predicting next month's \emph{high}/\emph{low} pollution-alert level from historical records.
+		\item Discovering that offices that print double-sided also tend to request e-waste pickup.
+		\item Identifying electricity readings that look impossible for a small apartment.
+	\end{enumerate}
+\end{enumerate}
+
+% ------------------------------------------------------------
+% PART C
+% ------------------------------------------------------------
+\subsection*{Part C --- Data Sets and Types of Data (Q15--Q20)}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,start=15]
+	\item Define a \textbf{data set}, a \textbf{data object}, and an \textbf{attribute}, and state where each typically appears in a table (rows vs.\ columns).
+	\item List the main \textbf{types of data} covered in the course (names only).
+	\item Give one example of \textbf{ordered/sequential data} from environmental monitoring, and explain in one sentence why the order matters.
+	\item What is \textbf{graph data}? Describe one infrastructure example (e.g.\ from water or transport networks) in two sentences.
+	\item For each attribute of a recycling dataset, state whether it is \textbf{numeric} or \textbf{categorical}, and give the subtype (e.g.\ nominal, ordinal) where relevant:
+	\begin{enumerate}[label=(\alph*),itemsep=1pt]
+		\item District name (e.g.\ Al Jimi, Zakher)
+		\item Weight of collected plastic in kg
+		\item Cleanliness rating: \{Poor, Fair, Good, Excellent\}
+	\end{enumerate}
+	\item What is \textbf{set (transaction/basket) data}? Give one example from an eco-friendly store and name the data mining task usually applied to it.
+\end{enumerate}
+
+% ------------------------------------------------------------
+% PART D
+% ------------------------------------------------------------
+\subsection*{Part D --- Data Quality (Q21--Q25)}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,start=21]
+	\item List \textbf{four} common data-quality problems that can occur in real datasets.
+	\item Briefly define \textbf{noise}, \textbf{missing values}, and \textbf{inconsistencies}, giving one possible cause of each.
+	\item Give \textbf{two} realistic causes of missing temperature readings in a weather-monitoring network.
+	\item Describe \textbf{two} standard strategies for handling missing values, and state one risk of each strategy.
+	\item Explain in two or three sentences why simply \textbf{deleting every record} that has a missing value can \emph{bias} an analysis (hint: think about \emph{which} records tend to have missing values).
+\end{enumerate}
+
+% ------------------------------------------------------------
+% PART E
+% ------------------------------------------------------------
+\subsection*{Part E --- Data Transformation (Q26--Q30)}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,start=26]
+	\item What is \textbf{data transformation}? State \textbf{two} reasons why it is important before applying data mining techniques.
+	\item Name \textbf{three} data transformation methods and describe each in one sentence (no formulas needed).
+	\item State \textbf{one key difference} between min--max normalization and z-score standardization, and name one situation in which each is preferred (no calculations required).
+	\item Explain in two or three sentences why attributes should be put on a \textbf{comparable scale} before distance-based techniques such as clustering or nearest-neighbour methods.
+	\item What is \textbf{discretization}? Give one example of converting a continuous attribute into an ordinal categorical attribute in an environmental dataset.
+\end{enumerate}
+
+% ------------------------------------------------------------
+% PART F
+% ------------------------------------------------------------
+\subsection*{Part F --- Dataset Files, Data Reduction, Similarity, and Tools (Q31--Q35)}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,start=31]
+	\item Name the two dataset \textbf{file formats} used in the labs (ARFF and CSV), and state \textbf{one difference} between them and \textbf{one advantage} of each.
+	\item What is \textbf{data reduction} in data preprocessing? Name \textbf{two} ways of reducing data and explain in one sentence why reduction can be useful before mining.
+	\item What does \textbf{feature (attribute) selection} mean? Explain in one or two sentences why removing irrelevant attributes can improve a mining model.
+	\item In simple terms, what does it mean for two data objects (e.g., two buildings) to be \textbf{similar}? Give one example of a pair of attributes you could compare to judge similarity between two buildings, and name the preprocessing step that should be done first.
+	\item Name \textbf{two} industry-standard data mining/analytics tools discussed in the course (e.g., RapidMiner, KNIME, Tableau, Power BI), give one typical use of each, and state in one sentence how lab tools and industry tools complement each other.
+\end{enumerate}
+
+\vspace{4pt}
+\hrule
+
+% ============================================================
+% SAMPLE ANSWERS
+% ============================================================
+\clearpage
+\subsection*{Sample Answers (for self-checking)}
+
+\noindent\emph{The sample answers below are in \textcolor{ansblue}{blue font}. Yours do not need to match word-for-word; check that the same ideas appear.}
+
+\subsection*{Part A}
+
+\begin{enumerate}[label=\textcolor{ansblue}{\textbf{A\arabic*.}},leftmargin=2.2em]
+	\item \textcolor{ansblue}{Data mining is the process of discovering useful, previously unknown patterns and knowledge from large amounts of data. Example: clustering buildings by energy use to target efficiency upgrades and reduce emissions.}
+	\item \textcolor{ansblue}{\textbf{False.} A database query retrieves exactly what is stored; data mining discovers new, non-trivial patterns (relationships, groups, anomalies) that are not stored explicitly and often requires preprocessing and modelling.}
+	\item \textcolor{ansblue}{Understand the problem $\rightarrow$ Prepare the data $\rightarrow$ Mine for patterns $\rightarrow$ Interpret/evaluate the results $\rightarrow$ Act on knowledge.}
+	\item \textcolor{ansblue}{(1) Understand the domain; (2) Create/select target data; (3) Clean and preprocess; (4) Reduce and project; (5) Match the goal to a data-mining task; (6) Choose algorithm(s); (7) Data mining; (8) Interpret/evaluate the patterns; (9) Act on knowledge.}
+	\item \textcolor{ansblue}{It means the process is not strictly one-way: evaluation often reveals bad data, wrong assumptions, or weak patterns, so analysts loop back to earlier stages (e.g.\ re-clean data or choose another algorithm) and repeat until the results are useful.}
+	\item \textcolor{ansblue}{(a) $\rightarrow$ (ii) Clean and preprocess; (b) $\rightarrow$ (iii) Understand the domain; (c) $\rightarrow$ (iv) Choose algorithm(s); (d) $\rightarrow$ (i) Act on knowledge.}
+	\item \textcolor{ansblue}{\emph{Select target data:} gather meter readings, building occupancy schedules, pipe-pressure logs and past leak reports. \emph{Act on knowledge:} use the discovered patterns to prioritise pipe maintenance, fix leaks early, or change irrigation schedules to cut water waste.}
+\end{enumerate}
+
+\subsection*{Part B}
+
+\begin{enumerate}[label=\textcolor{ansblue}{\textbf{A\arabic*.}},leftmargin=2.2em,start=8]
+	\item \textcolor{ansblue}{\textbf{Classification}: predicts a category label for each object from labelled examples. \textbf{Clustering}: groups similar objects without predefined labels. \textbf{Association analysis}: finds items that occur together frequently. \textbf{Anomaly detection}: identifies objects that deviate strongly from the normal pattern.}
+	\item \textcolor{ansblue}{\textbf{Clustering}, because there are no predefined labels --- the goal is to discover natural groups of similar usage behaviour.}
+	\item \textcolor{ansblue}{\textbf{Classification}. The data is suitable because past inspections carry a \emph{known label} (pass/fail), which the algorithm learns from to predict the label for new installations.}
+	\item \textcolor{ansblue}{\textbf{Association analysis} (association rule mining). It is useful because combined eco-friendly products can be promoted together, increasing adoption of energy-saving technology.}
+	\item \textcolor{ansblue}{\textbf{Anomaly detection}. Possible causes: sensor malfunction/fault, extreme weather events, or genuine turbine faults.}
+	\item \textcolor{ansblue}{Classification is \emph{supervised}: it learns from labelled examples to predict known category labels, while clustering is \emph{unsupervised}: it discovers groups when no labels exist.}
+	\item \textcolor{ansblue}{(a) Clustering; (b) Classification; (c) Association analysis; (d) Anomaly detection.}
+\end{enumerate}
+
+\subsection*{Part C}
+
+\begin{enumerate}[label=\textcolor{ansblue}{\textbf{A\arabic*.}},leftmargin=2.2em,start=15]
+	\item \textcolor{ansblue}{A \textbf{data set} is a structured collection of data; a \textbf{data object} is a single entity described by the data (one row/record); an \textbf{attribute} is one property or characteristic of the objects (one column/feature).}
+	\item \textcolor{ansblue}{Numeric data; categorical (nominal/ordinal) data; set (transaction/basket) data; ordered/sequential data (incl.\ time series); graph data.}
+	\item \textcolor{ansblue}{Example: hourly temperature readings from a weather station (a time series). The order matters because readings taken at different times are not interchangeable --- trends and daily cycles depend on the sequence.}
+	\item \textcolor{ansblue}{Graph data stores objects as nodes and their relationships as edges. Example: a water-distribution network, where nodes are pumps/valves/junctions and edges are pipes; analysis can find critical sections or leakage-prone zones.}
+	\item \textcolor{ansblue}{(a) Categorical, nominal; (b) Numeric (ratio-scaled); (c) Categorical, ordinal.}
+	\item \textcolor{ansblue}{Set data records a \emph{collection of items} per transaction rather than fixed columns. Example: one customer's basket = \{LED bulb, compost bin, smart thermostat\}. The usual task is \textbf{association analysis}.}
+\end{enumerate}
+
+\subsection*{Part D}
+
+\begin{enumerate}[label=\textcolor{ansblue}{\textbf{A\arabic*.}},leftmargin=2.2em,start=21]
+	\item \textcolor{ansblue}{Noise (errors/outliers), missing values, inconsistencies (conflicting formats/codes or duplicate records under different names), and incomplete or outdated data. (Also acceptable: extreme values, wrong units.)}
+	\item \textcolor{ansblue}{\textbf{Noise}: random error or variance in a measured value --- e.g.\ a faulty sensor spike. \textbf{Missing values}: attributes with no recorded value --- e.g.\ a sensor was offline. \textbf{Inconsistencies}: data conflicts, e.g.\ the same district coded as ``AJ'' and ``Al Jimi'', or temperatures in mixed units.}
+	\item \textcolor{ansblue}{Sensor/power failure or connectivity outage; maintenance downtime; transmission/logging errors; stations installed later than others.}
+	\item \textcolor{ansblue}{(1) \textbf{Delete} records/attributes with missing values --- risk: losing many records or biasing the sample. (2) \textbf{Impute} the missing value (mean/median/mode, or a model-based estimate) --- risk: underestimating variability and distorting the distribution.}
+	\item \textcolor{ansblue}{Missing values are rarely random: e.g.\ failed sensors are often in remote or poorly maintained stations, so deleting all incomplete records systematically removes those locations. The remaining sample then over-represents well-maintained sites, and conclusions drawn from it may not generalize --- i.e.\ the analysis is biased.}
+\end{enumerate}
+
+\subsection*{Part E}
+
+\begin{enumerate}[label=\textcolor{ansblue}{\textbf{A\arabic*.}},leftmargin=2.2em,start=26]
+	\item \textcolor{ansblue}{Data transformation converts raw data into a form suitable for mining (change of scale, format, or structure). Important because (1) it puts attributes on a comparable scale so large-valued attributes do not dominate, and (2) it improves model accuracy and stability and can reduce noise.}
+	\item \textcolor{ansblue}{\textbf{Normalization/standardization}: rescale numeric attributes to a common range or distribution. \textbf{Discretization}: convert a continuous attribute into interval labels (bins). \textbf{Aggregation}: summarize data, e.g.\ daily meter readings into monthly totals. (Also acceptable: smoothing, attribute/feature construction, encoding.)}
+	\item \textcolor{ansblue}{Min--max squeezes values into a \emph{fixed range} (e.g.\ $[0,1]$) but is sensitive to outliers because it uses the extremes; z-score shifts by the mean and divides by the standard deviation, is \emph{not bounded} but more robust. Prefer min--max when a bounded input is needed (e.g.\ neural networks); prefer z-score when comparing attributes with different units or when outliers are present.}
+	\item \textcolor{ansblue}{Distance-based techniques add attribute differences, so the attribute with the largest numeric range decides the distance --- e.g.\ kWh values in the hundreds will swamp a 0--5 rating attribute. Scaling all attributes to comparable ranges lets every attribute contribute meaningfully and gives fair, interpretable groups/neighbours.}
+	\item \textcolor{ansblue}{Discretization converts a continuous attribute into an ordinal categorical one by dividing its range into intervals (bins). Example: temperature ($^\circ$C) converted into \{Cold, Mild, Hot\} bands, or PM2.5 readings converted into air-quality bands.}
+\end{enumerate}
+
+\subsection*{Part F}
+
+\begin{enumerate}[label=\textcolor{ansblue}{\textbf{A\arabic*.}},leftmargin=2.2em,start=31]
+	\item \textcolor{ansblue}{\textbf{CSV} (Comma-Separated Values) is a plain text format where values are separated by commas --- simple, universal, and easy to exchange. \textbf{ARFF} (Attribute-Relation File Format, used by WEKA) additionally stores a header declaring attribute names and types, plus optional comments. Difference: ARFF is self-describing (metadata included), CSV is not. Advantage: CSV is simpler and opens everywhere; ARFF carries the data types the mining tool needs.}
+	\item \textcolor{ansblue}{Data reduction reduces the volume of data while preserving (approximately) the information needed for mining. Ways: \textbf{feature/attribute selection} (keep only informative attributes), \textbf{aggregation} (e.g.\ daily meter readings to monthly totals), sampling of records, or dimensionality reduction. Useful because less data means faster mining, less noise, and models that are easier to understand.}
+	\item \textcolor{ansblue}{Feature selection keeps only the attributes that are genuinely useful for the task and discards irrelevant or redundant ones. It improves models because irrelevant attributes add noise and complexity, so mining becomes faster and patterns become clearer and more reliable.}
+	\item \textcolor{ansblue}{Two objects are \emph{similar} when their attribute values are close/alike, so they can be grouped or matched (e.g., two buildings with almost the same electricity use and occupancy are similar). You could compare attributes such as annual electricity consumption and floor area. Before comparing, the attributes should first be \textbf{normalized/standardized} so that both contribute fairly to the similarity.}
+	\item \textcolor{ansblue}{Examples: \textbf{RapidMiner/KNIME} --- visual workflows for cleaning, transforming and modelling data without heavy coding; \textbf{Tableau/Power BI} --- interactive dashboards and visualization of mining results for decision makers. Lab tools teach the concepts step-by-step, while industry tools automate and scale the same workflow for real projects --- the concepts transfer directly between them.}
+\end{enumerate}
+
+\end{document}

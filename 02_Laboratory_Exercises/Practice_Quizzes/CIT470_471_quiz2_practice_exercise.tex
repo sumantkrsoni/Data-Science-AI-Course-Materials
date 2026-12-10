@@ -1,0 +1,580 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+% Blue font for worked solutions.
+\definecolor{ansblue}{RGB}{0,32,180}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\setlist[enumerate]{leftmargin=*,itemsep=7pt,topsep=4pt}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{CIT470/CIT471}}
+\rhead{Practice Exercises}
+\cfoot{Page \thepage\ of \pageref{LastPage}}
+\setlength{\headheight}{14pt}
+
+\begin{document}
+	\begin{center}
+		{\Large\textbf{CIT470/CIT471}}\\[4pt]
+		{\LARGE\textbf{Practice Exercises}}\\[6pt]
+		{\large Data Mining / Fundamentals of Data Mining}\\[8pt]
+		\rule{\textwidth}{0.6pt}
+	\end{center}
+	
+	\textbf{Purpose:} This practice set helps students to get familiar with the concepts and numerical exercises from the topics of Weeks 1--7. Worked solutions are provided in \textcolor{ansblue}{blue} at the end of the document.
+	
+	\textbf{Coverage:} Data mining and KDD; data types and quality; preprocessing and normalization; distance and similarity; decision trees; overfitting and model selection; evaluation metrics; KNN; Naive Bayes; logistic regression and advanced classification.
+	
+
+
+	
+	\section{Data Preprocessing and Normalization}
+	Use the Min--Max normalization formula when required:
+	\[
+	x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}.
+	\]
+	For Question 5, standardize using the mean, the population standard deviation, and
+	\[
+	Z=\frac{X-\mu}{\sigma},\qquad
+	\mu=\frac{1}{N}\sum_{i=1}^{N}x_i,\qquad
+	\sigma^2=\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2.
+	\]
+	\begin{enumerate}
+		\item \textbf{Min--Max normalization:} Normalize the values 20, 40, 60, 80, and 100 to the range $[0,1]$.
+		\item \textbf{Single-value normalization:} The minimum and maximum values of a dataset are 10 and 90. Normalize $x=50$ to the range $[0,1]$.
+		\item \textbf{Normalization to a different range:} Normalize the values 10, 20, 30, and 40 to the range $[0,10]$ using
+		\[
+		x'=a+\frac{x-x_{\min}}{x_{\max}-x_{\min}}(b-a),
+		\]
+		where $a=0$ and $b=10$.
+		\item \textbf{Missing-value imputation:} Five daily water consumption measurements are 100, 120, missing, 140, and 160 litres. Replace the missing value using the mean of the available observations. Show your calculation.
+		\item \textbf{Standardization (z-score):} Given a dataset of test scores in a machine learning module, $S=[55, 65, 75, 85, 95]$, standardize the data so that it has mean $\mu=0$ and standard deviation $\sigma=1$ using $Z=(X-\mu)/\sigma$. Show the calculation of $\mu$ and $\sigma$ first.
+	\end{enumerate}
+	
+	\section{Distance and Similarity Measures}
+	Use Euclidean distance where specified:
+	\[
+	d(\mathbf{x},\mathbf{y})=\sqrt{\sum_{i=1}^{n}(x_i-y_i)^2}.
+	\]
+	\begin{enumerate}
+		\item \textbf{Euclidean distance:} Calculate the distance between $A=(2,3)$ and $B=(5,7)$.
+		\item \textbf{Distance in three dimensions:} Calculate the Euclidean distance between $P=(1,2,3)$ and $Q=(4,6,3)$.
+		\item \textbf{Manhattan distance:} Calculate the Manhattan distance between $A=(2,4)$ and $B=(7,1)$, using
+		\[
+		d(A,B)=|x_1-y_1|+|x_2-y_2|.
+		\]
+		\item \textbf{Comparing distances:} A new record $P=(3,2)$ is compared with $A=(1,2)$, $B=(2,3)$, and $C=(5,2)$. Calculate all three Euclidean distances and identify the nearest record.
+	
+	\end{enumerate}
+	
+	\section{Decision Tree Classification}
+	For Questions 1--3, use these rules:
+	\begin{itemize}
+		\item If attendance is at least 75\%, predict \textbf{Pass}.
+		\item Otherwise, if the assignment mark is at least 50, predict \textbf{Pass}.
+		\item Otherwise, predict \textbf{Fail}.
+	\end{itemize}
+	\begin{enumerate}
+		\item \textbf{Construct a tree:} Draw a decision tree representing the rules. Label the root node, decision branches, and leaf nodes.
+		\item \textbf{Classify students:} Predict Pass or Fail for each student and show which rule determines the prediction.
+		\begin{center}
+			\begin{tabular}{@{}ccc@{}}
+				\toprule
+				\textbf{Student} & \textbf{Attendance (\%)} & \textbf{Assignment mark}\\
+				\midrule
+				A & 80 & 40\\
+				B & 60 & 70\\
+				C & 65 & 45\\
+				D & 75 & 30\\
+				E & 70 & 50\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\item \textbf{Identify tree components:} Using your tree from Question 1, identify the root node and two leaf nodes. Explain the difference between a decision node and a leaf node.
+		\item \textbf{Construct a tree from observations:} A university classifies students based on attendance:
+		\begin{center}
+			\begin{tabular}{@{}ccc@{}}
+				\toprule
+				\textbf{Student} & \textbf{Attendance (\%)} & \textbf{Class}\\
+				\midrule
+				A & 90 & Pass\\
+				B & 85 & Pass\\
+				C & 70 & Fail\\
+				D & 60 & Fail\\
+				E & 80 & Pass\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		Construct a simple decision tree using an attendance threshold of 80\%. Classify a student with 75\% attendance.
+		\item \textbf{Apply a two-level tree:} A renewable energy system is classified as Efficient or Inefficient:
+		\begin{itemize}
+			\item If efficiency is at least 80\%, predict \textbf{Efficient}.
+			\item Otherwise, if energy loss is less than 15\%, predict \textbf{Efficient}.
+			\item Otherwise, predict \textbf{Inefficient}.
+		\end{itemize}
+		Classify each system:
+		\begin{center}
+			\begin{tabular}{@{}ccc@{}}
+				\toprule
+				\textbf{System} & \textbf{Efficiency (\%)} & \textbf{Energy loss (\%)}\\
+				\midrule
+				A & 85 & 20\\
+				B & 70 & 10\\
+				C & 70 & 20\\
+				D & 80 & 25\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\item \textbf{Job applicant shortlisting:} A company wants to decide whether to \textbf{Shortlist} or \textbf{Not Shortlist} a job applicant based on the applicant's interview score and years of experience. The decision tree follows these rules:
+		\begin{itemize}
+			\item If the interview score is at least $80$, predict \textbf{Shortlist}.
+			\item Otherwise, if the applicant has at least $2$ years of experience, predict \textbf{Shortlist}.
+			\item Otherwise, predict \textbf{Not Shortlist}.
+		\end{itemize}
+		\begin{enumerate}[label=(\roman*)]
+			\item \textbf{Construct the decision tree.} Draw a decision tree representing the above rules. Clearly show the decision conditions, branches, and final class labels (\textbf{Shortlist} or \textbf{Not Shortlist}).
+			\item \textbf{Identify the tree components.} Using your constructed decision tree:
+			\begin{enumerate}[label=(\alph*)]
+				\item Identify the root node.
+				\item Identify one leaf node and state its class label.
+			\end{enumerate}
+			\item \textbf{Classify job applicants.} Predict whether each applicant is \textbf{Shortlisted} or \textbf{Not Shortlisted}. Write the predicted class in the table.
+			\begin{center}
+				\renewcommand{\arraystretch}{1.5}
+				\begin{tabular}{|c|c|c|c|}
+					\hline
+					\textbf{Applicant} & \textbf{Interview Score} & \textbf{Experience (Years)} & \textbf{Predicted Class} \\
+					\hline
+					A & 85 & 1 & \rule{2.5cm}{0.4pt} \\
+					\hline
+					B & 70 & 3 & \rule{2.5cm}{0.4pt} \\
+					\hline
+					C & 65 & 1 & \rule{2.5cm}{0.4pt} \\
+					\hline
+					D & 80 & 0 & \rule{2.5cm}{0.4pt} \\
+					\hline
+				\end{tabular}
+			\end{center}
+		\end{enumerate}
+	\end{enumerate}
+
+	\section{Overfitting, Underfitting, and Model Selection}
+	\begin{enumerate}
+		\item \textbf{Identify model behavior:} Model A achieves 99\% training accuracy and 68\% testing accuracy. Model B achieves 62\% training accuracy and 60\% testing accuracy. Identify which model is likely overfitting and which may be underfitting.
+		\item \textbf{Calculate the generalization gap:} A classifier achieves 94\% training accuracy and 82\% testing accuracy. Calculate the gap in percentage points and explain what it suggests.
+		\item \textbf{Compare models:} Three models have these accuracies:
+		\begin{center}
+			\begin{tabular}{@{}ccc@{}}
+				\toprule
+				\textbf{Model} & \textbf{Training accuracy} & \textbf{Testing accuracy}\\
+				\midrule
+				A & 95\% & 90\%\\
+				B & 99\% & 70\%\\
+				C & 78\% & 76\%\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		Which model has the highest testing accuracy? Which shows the clearest sign of overfitting? Justify your answers.
+		\item \textbf{Effect of model complexity:} A decision tree with depth 2 has 75\% training accuracy and 73\% testing accuracy. A tree with depth 15 has 100\% training accuracy and 71\% testing accuracy. Which tree would you prefer for generalization, and why?
+		\item \textbf{Model selection:} Four models achieve testing accuracies of 81\%, 86\%, 84\%, and 79\%. Identify the best model based on testing accuracy. Explain why training accuracy alone may not be sufficient for selecting a model.
+	\end{enumerate}
+	
+	\section{Classification Evaluation Metrics}
+	Use:
+	\[
+	\text{Precision}=\frac{TP}{TP+FP},\qquad
+	\text{Recall}=\frac{TP}{TP+FN},
+	\]
+	\[
+	\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\qquad
+	F_1=2\frac{\text{Precision}\times\text{Recall}}{\text{Precision}+\text{Recall}}.
+	\]
+	\begin{enumerate}
+		\item \textbf{Basic confusion matrix:} A classifier produces $TP=30$, $TN=50$, $FP=10$, and $FN=10$. Calculate accuracy, precision, recall, and F1-score.
+		\item \textbf{Student performance:} A model predicts whether students will pass an examination. It produces $TP=40$, $TN=35$, $FP=5$, and $FN=20$. Calculate accuracy, precision, and recall.
+		\item \textbf{Spam detection:} An email classifier identifies 80 emails as spam, of which 60 are actually spam. There are 20 actual spam emails that it misses. Calculate TP, FP, FN, precision, and recall.
+	\end{enumerate}
+	
+	\section{K-Nearest Neighbors (KNN)}
+	Use Euclidean distance and majority voting unless otherwise specified.
+	\begin{enumerate}
+		\item \textbf{Find the nearest neighbor:}
+		\begin{center}
+			\begin{tabular}{@{}ccc@{}}
+				\toprule
+				\textbf{Record} & \textbf{Coordinates} & \textbf{Class}\\
+				\midrule
+				A & (1,1) & Low\\
+				B & (2,2) & Low\\
+				C & (4,4) & High\\
+				D & (5,4) & High\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		A new point is $P=(3,2)$. Calculate the distance from $P$ to each record and identify the nearest neighbor.
+		\item \textbf{Classification with $k=3$:} Using the data from Question 1, classify $P=(3,2)$ with $k=3$. List the three nearest records and determine the predicted class.
+		\item \textbf{Classification with $k=1$ and $k=5$:}
+		\begin{center}
+			\begin{tabular}{@{}ccc@{}}
+				\toprule
+				\textbf{Neighbor} & \textbf{Distance} & \textbf{Class}\\
+				\midrule
+				A & 0.5 & Pass\\
+				B & 0.8 & Fail\\
+				C & 1.1 & Fail\\
+				D & 1.4 & Fail\\
+				E & 1.7 & Pass\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		Predict the class for $k=1$ and $k=5$. Explain why the predictions differ.
+		\item \textbf{Effect of $k$:} A classifier uses $k=3$ and obtains the nearest-neighbor classes Pass, Pass, Fail. Predict the class. If $k=5$ includes two additional Fail neighbors, predict the new class. Explain the role of majority voting.
+	\end{enumerate}
+	
+	\section{Naive Bayes Classification}
+	Use Bayes' theorem:
+	\[
+	P(C\mid X)=\frac{P(X\mid C)P(C)}{P(X)}.
+	\]
+	For comparing classes, you may use the unnormalized score $S(C)=P(X\mid C)\,P(C)$.
+	\begin{enumerate}
+		\item \textbf{Student Pass Prediction:}
+		
+		A university predicts whether a student will \textbf{Pass} or \textbf{Fail}
+		based on whether the student has high attendance.
+		
+		The following data are collected from 10 students:
+		
+		\begin{center}
+			\renewcommand{\arraystretch}{1.4}
+			\begin{tabular}{|c|c|c|}
+				\hline
+				\textbf{Class} & \textbf{High Attendance} &
+				\textbf{Low Attendance} \\
+				\hline
+				Pass & 4 & 2 \\
+				\hline
+				Fail & 1 & 3 \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		A new student has high attendance. Using Naive Bayes, answer the following:
+		
+		\begin{enumerate}[label=(\roman*)]
+			\item Calculate $P(\text{Pass})$ and $P(\text{Fail})$.
+			
+			\vspace{0.6cm}
+			
+			\item Calculate $P(\text{High}\mid\text{Pass})$ and
+			$P(\text{High}\mid\text{Fail})$.
+			
+			\vspace{0.6cm}
+			
+			\item Calculate the unnormalized scores:
+			\[
+			\begin{aligned}
+				S_{\text{Pass}}&=P(\text{Pass})P(\text{High}\mid Pass),\\
+				S_{\text{Fail}}&=P(\text{Fail})P(\text{High}\mid Fail).
+			\end{aligned}
+			\]
+		
+			
+			\vspace{0.8cm}
+			
+			\item Predict whether the student will Pass or Fail. Justify your answer.
+	
+		\end{enumerate}
+		
+		
+		
+		\item \textbf{Sports Participation Prediction:}
+		
+		A school predicts whether a student will \textbf{Participate} or
+		\textbf{Not Participate} in a sports event based on whether the student
+		is interested in sports.
+		
+		The following data are collected from 10 students:
+		
+		\begin{center}
+			\renewcommand{\arraystretch}{1.4}
+			\begin{tabular}{|c|c|c|}
+				\hline
+				\textbf{Class} & \textbf{Interested} & \textbf{Not Interested} \\
+				\hline
+				Participate & 4 & 1 \\
+				\hline
+				Not Participate & 2 & 3 \\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		A new student is interested in sports. Using Naive Bayes, answer the following:
+		
+		\begin{enumerate}[label=(\roman*)]
+			\item Calculate $P(\text{Participate})$ and
+			$P(\text{Not Participate})$. 
+			
+			\vspace{0.6cm}
+			
+			\item Calculate $P(\text{Interested}\mid\text{Participate})$ and
+			$P(\text{Interested}\mid\text{Not Participate})$. 
+			
+			\vspace{0.6cm}
+			
+			\item Calculate the unnormalized scores for both classes.
+		
+			
+			\[
+			\begin{aligned}
+				S_{\text{Participate}}&=
+				P(\text{Participate})
+				P(\text{Interested}\mid\text{Participate}),\\
+				S_{\text{Not Participate}}&=
+				P(\text{Not Participate})
+				P(\text{Interested}\mid\text{Not Participate}).
+			\end{aligned}
+			\]
+			
+			\vspace{0.8cm}
+			
+			\item Predict whether the student will Participate or Not Participate.
+			Justify your answer. 
+		\end{enumerate}
+		
+		
+		\item \textbf{Spam classification:} An email system wants to classify an email as \textbf{Spam} or \textbf{Not Spam} based on whether the email contains the word ``Free.'' The following probabilities are given:
+		\[
+		P(\text{Spam})=0.4,\qquad P(\text{Not Spam})=0.6,
+		\]
+		\[
+		P(\text{Free}\mid\text{Spam})=0.7,\qquad
+		P(\text{Free}\mid\text{Not Spam})=0.1.
+		\]
+		A new email contains the word ``Free.'' Using the Naive Bayes classification method, answer the following:
+		\begin{enumerate}[label=(\roman*)]
+			\item \textbf{Identify the prior probabilities.} State the prior probabilities of the Spam and Not Spam classes.
+			\item \textbf{Calculate the unnormalized scores.} Compute the scores for both classes using
+			\[
+			\operatorname{Score}(\text{Spam})=P(\text{Spam})\,P(\text{Free}\mid\text{Spam}),
+			\]
+			\[
+			\operatorname{Score}(\text{Not Spam})=P(\text{Not Spam})\,P(\text{Free}\mid\text{Not Spam}).
+			\]
+			\item \textbf{Predict the class.} Based on the calculated scores, classify the email as Spam or Not Spam. Briefly justify your answer.
+		\end{enumerate}
+
+		\item \textbf{Weather prediction:} A weather prediction system wants to determine whether it will \textbf{Rain} or \textbf{No Rain} based on a cloudy observation. The following probabilities are given:
+		\[
+		P(\text{Rain})=0.3,\qquad P(\text{No Rain})=0.7,
+		\]
+		\[
+		P(\text{Cloudy}\mid\text{Rain})=0.8,\qquad
+		P(\text{Cloudy}\mid\text{No Rain})=0.2.
+		\]
+		The observed weather condition is Cloudy. Using the Naive Bayes classification method, answer the following:
+		\begin{enumerate}[label=(\roman*)]
+			\item \textbf{Identify the prior probabilities.} State the prior probabilities of Rain and No Rain.
+			\item \textbf{Calculate the unnormalized scores.} Compute the scores for both classes using the observed condition Cloudy:
+			\[
+			\operatorname{Score}(\text{Rain})=P(\text{Rain})\,P(\text{Cloudy}\mid\text{Rain}),
+			\]
+			\[
+			\operatorname{Score}(\text{No Rain})=P(\text{No Rain})\,P(\text{Cloudy}\mid\text{No Rain}).
+			\]
+			\item \textbf{Predict the class.} Determine whether Rain or No Rain is more likely based on the calculated scores. Briefly justify your answer.
+		\end{enumerate}
+
+%		\item \textbf{Medical screening:} A medical screening system is used to estimate whether a patient has a \textbf{Disease} or \textbf{No Disease} based on a positive test result. The following probabilities are given:
+%		\[
+%		P(\text{Disease})=0.1,\qquad P(\text{No Disease})=0.9,
+%		\]
+%		\[
+%		P(\text{Positive}\mid\text{Disease})=0.9,\qquad
+%		P(\text{Positive}\mid\text{No Disease})=0.05.
+%		\]
+%		A patient's test result is Positive. Using Bayes' theorem, answer the following:
+%		\begin{enumerate}[label=(\roman*)]
+%			\item \textbf{Calculate the prior probabilities.} State the prior probabilities of Disease and No Disease.
+%			\item \textbf{Calculate the total probability of a positive test.} Use the law of total probability:
+%			\[
+%			\begin{aligned}
+%			P(\text{Positive})
+%			&=P(\text{Positive}\mid\text{Disease})\,P(\text{Disease})\\
+%			&\quad+P(\text{Positive}\mid\text{No Disease})\,P(\text{No Disease}).
+%			\end{aligned}
+%			\]
+%			\item \textbf{Calculate the posterior probability.} Using Bayes' theorem, calculate the probability that the patient has the disease given a positive test result:
+%			\[
+%			P(\text{Disease}\mid\text{Positive})
+%			=\frac{P(\text{Positive}\mid\text{Disease})\,P(\text{Disease})}{P(\text{Positive})}.
+%			\]
+%		\end{enumerate}
+%%
+%		\item \textbf{Student performance prediction:} A university wants to predict whether a student will \textbf{Pass} or \textbf{Fail} based on the student's attendance and assignment submission. The university collects data from 20 students, summarized in the following tables.
+%
+%		\begin{center}
+%			\textbf{Table 1: Class distribution}\\[4pt]
+%			\renewcommand{\arraystretch}{1.4}
+%			\begin{tabular}{|c|c|}
+%				\hline
+%				\textbf{Class} & \textbf{Number of Students} \\
+%				\hline
+%				Pass & 12 \\
+%				\hline
+%				Fail & 8 \\
+%				\hline
+%				Total & 20 \\
+%				\hline
+%			\end{tabular}
+%		\end{center}
+%
+%		\begin{center}
+%			\textbf{Table 2: Conditional frequency distribution}\\[4pt]
+%			\renewcommand{\arraystretch}{1.4}
+%			\begin{tabular}{|c|c|c|}
+%				\hline
+%				\textbf{Feature} & \textbf{Class = Pass} & \textbf{Class = Fail} \\
+%				\hline
+%				Attendance = High & 9 & 2 \\
+%				\hline
+%				Attendance = Low & 3 & 6 \\
+%				\hline
+%				Assignment = Submitted & 10 & 3 \\
+%				\hline
+%				Assignment = Not Submitted & 2 & 5 \\
+%				\hline
+%			\end{tabular}
+%		\end{center}
+%
+%		A new student has Attendance = High and Assignment = Submitted. Using the Naive Bayes classification method, answer the following:
+%		\begin{enumerate}[label=(\roman*)]
+%			\item \textbf{Calculate the prior probabilities.} Compute the probability that a randomly selected student belongs to the Pass and Fail classes.
+%			\item \textbf{Calculate the conditional probabilities.} Determine the following probabilities from Table 2:
+%			\begin{enumerate}[label=(\alph*)]
+%				\item $P(\text{High Attendance}\mid\text{Pass})$
+%				\item $P(\text{Submitted}\mid\text{Pass})$
+%				\item $P(\text{High Attendance}\mid\text{Fail})$
+%			\end{enumerate}
+%			\item \textbf{Calculate the Naive Bayes scores.} For the new student, calculate the unnormalized posterior scores for both classes:
+%			\[
+%			\operatorname{Score}(\text{Pass})=P(\text{Pass})\times P(\text{High}\mid\text{Pass})\times P(\text{Submitted}\mid\text{Pass}),
+%			\]
+%			\[
+%			\operatorname{Score}(\text{Fail})=P(\text{Fail})\times P(\text{High}\mid\text{Fail})\times P(\text{Submitted}\mid\text{Fail}).
+%			\]
+%			\item \textbf{Predict the class.} Based on your calculated scores, predict whether the new student will Pass or Fail. Briefly justify your answer.
+%		\end{enumerate}
+	\end{enumerate}
+
+	% ============================================================
+	% SOLUTIONS
+	% ============================================================
+	\clearpage
+	\section*{Solutions}
+
+	\noindent\emph{The solutions below are printed in \textcolor{ansblue}{blue}. Full credit requires the intermediate steps shown here, so always write the formula, substitute the values, and state the final answer.}
+
+	\subsection*{Data Preprocessing and Normalization}
+
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{\textbf{Formula:} \(x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}\). \textbf{Substitution:} \(x_{\min}=20\), \(x_{\max}=100\) (range \(=80\)), so \(x'=\frac{x-20}{80}\): \(20\rightarrow\frac{0}{80}=0\); \(40\rightarrow\frac{20}{80}=0.25\); \(60\rightarrow\frac{40}{80}=0.50\); \(80\rightarrow\frac{60}{80}=0.75\); \(100\rightarrow\frac{80}{80}=1\). \textbf{Result:} normalized values \(0\), \(0.25\), \(0.50\), \(0.75\), \(1\) -- the minimum maps to \(0\), the maximum to \(1\).}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}\). \textbf{Substitution:} \(x=50\), \(x_{\min}=10\), \(x_{\max}=90\): \(x'=\frac{50-10}{90-10}=\frac{40}{80}=0.5\). \textbf{Result:} \(x'=0.5\) -- \(50\) lies exactly halfway between the minimum and the maximum.}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(x'=a+\frac{x-x_{\min}}{x_{\max}-x_{\min}}(b-a)\) with \(a=0\), \(b=10\). \textbf{Substitution:} \(x_{\min}=10\), \(x_{\max}=40\) (range \(=30\)), \(b-a=10\), so \(x'=\frac{x-10}{30}\times10\): \(10\rightarrow\frac{0}{30}\times10=0\); \(20\rightarrow\frac{10}{30}\times10=\frac{10}{3}\approx3.33\); \(30\rightarrow\frac{20}{30}\times10\approx6.67\); \(40\rightarrow\frac{30}{30}\times10=10\). \textbf{Result:} normalized values \(0\), \(3.33\), \(6.67\), \(10\).}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(\bar{x}=\frac{1}{N}\sum_{i=1}^{N}x_i\) (mean of the available observations). \textbf{Substitution:} \(N=4\), \(x_i\in\{100,120,140,160\}\): \(\bar{x}=\frac{100+120+140+160}{4}=\frac{520}{4}=130\). \textbf{Result:} the missing value is replaced by \textbf{130} litres.}
+		\item \textcolor{ansblue}{\textbf{Formulas:} \(\mu=\frac{1}{N}\sum_{i=1}^{N}x_i\), \(\sigma^2=\frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2\), \(Z=\frac{X-\mu}{\sigma}\). \textbf{Substitution:} \(\mu=\frac{55+65+75+85+95}{5}=\frac{375}{5}=75\); deviations \(-20,-10,0,10,20\); squared \(400,100,0,100,400\); \(\sigma^2=\frac{1000}{5}=200\), \(\sigma=\sqrt{200}\approx14.142\); z-scores \(\frac{55-75}{14.142}\approx-1.414\), \(\frac{65-75}{14.142}\approx-0.707\), \(\frac{75-75}{14.142}=0\), \(\frac{85-75}{14.142}\approx0.707\), \(\frac{95-75}{14.142}\approx1.414\). \textbf{Result:} standardized data \(-1.414\), \(-0.707\), \(0\), \(0.707\), \(1.414\), with mean \(0\) and standard deviation \(1\).}
+	\end{enumerate}
+
+	\subsection*{Distance and Similarity Measures}
+	
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{\textbf{Formula:} \(d(A,B)=\sqrt{(x_1-y_1)^2+(x_2-y_2)^2}\). \textbf{Substitution:} \(A=(2,3)\), \(B=(5,7)\): \(d(A,B)=\sqrt{(5-2)^2+(7-3)^2}=\sqrt{9+16}=\sqrt{25}=5\). \textbf{Result:} the distance is \(5\).}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(d(P,Q)=\sqrt{(p_1-q_1)^2+(p_2-q_2)^2+(p_3-q_3)^2}\). \textbf{Substitution:} \(P=(1,2,3)\), \(Q=(4,6,3)\): \(d(P,Q)=\sqrt{(4-1)^2+(6-2)^2+(3-3)^2}=\sqrt{9+16+0}=\sqrt{25}=5\). \textbf{Result:} the distance is \(5\); the identical third coordinates contribute \(0\).}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(d(A,B)=|x_1-y_1|+|x_2-y_2|\). \textbf{Substitution:} \(A=(2,4)\), \(B=(7,1)\): \(d(A,B)=|2-7|+|4-1|=5+3=8\). \textbf{Result:} the Manhattan distance is \(8\); it is always at least the Euclidean distance.}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(d(P,X)=\sqrt{(3-x)^2+(2-y)^2}\). \textbf{Substitution:} \(A=(1,2)\), \(B=(2,3)\), \(C=(5,2)\):
+		\[
+		d(P,A)=\sqrt{(3-1)^2+(2-2)^2}=2;\qquad
+		d(P,B)=\sqrt{(3-2)^2+(2-3)^2}=\sqrt{2}\approx1.41,
+		\]
+		\[
+		d(P,C)=\sqrt{(3-5)^2+(2-2)^2}=2.
+		\]
+		\textbf{Result:} the nearest record is \textbf{B} (\(\approx1.41\)); A and C are tied at distance \(2\).}
+	\end{enumerate}
+	
+	\subsection*{Decision Tree Classification}
+	
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{Root node: the \emph{Attendance} test ($\geq75\%$?); internal decision node: the \emph{Assignment mark} test ($\geq50$?); leaves: \textbf{Pass} and \textbf{Fail}. Tree: Attendance $\geq75$? Yes $\rightarrow$ Pass;\ No $\rightarrow$ Assignment $\geq50$? Yes $\rightarrow$ Pass;\ No $\rightarrow$ Fail.}
+		\item \textcolor{ansblue}{A: $80\geq75$ $\rightarrow$ \textbf{Pass} (rule 1);\quad B: $60<75$ and $70\geq50$ $\rightarrow$ \textbf{Pass} (rule 2);\quad C: $65<75$ and $45<50$ $\rightarrow$ \textbf{Fail};\quad D: $75\geq75$ $\rightarrow$ \textbf{Pass} (rule 1);\quad E: $70<75$ and $50\geq50$ $\rightarrow$ \textbf{Pass} (rule 2).}
+		\item \textcolor{ansblue}{Root node: the \emph{Attendance} decision node. Two leaf nodes: \textbf{Pass} and \textbf{Fail}. A \emph{decision node} evaluates a condition on an attribute and branches to further tests, whereas a \emph{leaf node} performs no test and outputs the final class label.}
+		\item \textcolor{ansblue}{Tree: Attendance $\geq80$? Yes $\rightarrow$ Pass;\ No $\rightarrow$ Fail. This threshold classifies all five observations correctly ($90,85,80\rightarrow$ Pass;\ $70,60\rightarrow$ Fail). A student with $75\%$ attendance is below the threshold, so the prediction is \textbf{Fail}.}
+		\item \textcolor{ansblue}{A: $85\geq80$ $\rightarrow$ \textbf{Efficient} (rule 1);\quad B: $70<80$, loss $10<15$ $\rightarrow$ \textbf{Efficient} (rule 2);\quad C: $70<80$, loss $20\geq15$ $\rightarrow$ \textbf{Inefficient};\quad D: $80\geq80$ $\rightarrow$ \textbf{Efficient} (rule 1).}
+		\item \textcolor{ansblue}{(i) Root node: the \emph{Interview score} test ($\geq80$?); internal decision node: the \emph{Experience} test ($\geq2$ years?); leaves: \textbf{Shortlist} and \textbf{Not Shortlist}. Tree: Interview $\geq80$? Yes $\rightarrow$ Shortlist;\ No $\rightarrow$ Experience $\geq2$? Yes $\rightarrow$ Shortlist;\ No $\rightarrow$ Not Shortlist. (ii) (a) The root node is the \emph{Interview score} decision node. (b) Example leaf: \textbf{Not Shortlist} (the \textbf{Shortlist} leaf is equally acceptable); a leaf outputs the final class, a decision node performs a test. (iii) A: $85\geq80$ $\rightarrow$ \textbf{Shortlist} (rule 1);\quad B: $70<80$ but $3\geq2$ years $\rightarrow$ \textbf{Shortlist} (rule 2);\quad C: $65<80$ and $1<2$ years $\rightarrow$ \textbf{Not Shortlist};\quad D: $80\geq80$ $\rightarrow$ \textbf{Shortlist} (rule 1).}
+	\end{enumerate}
+	
+	\subsection*{Overfitting, Underfitting, and Model Selection}
+	
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{\textbf{Model A} is overfitting: very high training accuracy (99\%) with much lower testing accuracy (68\%) shows it memorized the training data. \textbf{Model B} may be underfitting: both accuracies are low and close together (62\% vs.\ 60\%), so it has not captured the underlying pattern.}
+		\item \textcolor{ansblue}{\textbf{Formula:} \(\text{Gap}=\text{Training accuracy}-\text{Testing accuracy}\). \textbf{Substitution:} \(\text{Gap}=94\%-82\%=12\) percentage points. \textbf{Result:} the model performs noticeably worse on unseen data, which suggests some overfitting, although it still generalizes reasonably well.}
+		\item \textcolor{ansblue}{Highest testing accuracy: \textbf{Model A} (90\%). Clearest overfitting: \textbf{Model B} (99\% training vs.\ 70\% testing, a 29-point gap). Model C has modest but consistent scores, so it shows neither clear overfitting nor clear underfitting.}
+		\item \textcolor{ansblue}{Prefer the \textbf{depth-2 tree}: testing accuracy is higher (73\% vs.\ 71\%) and the train--test gap is tiny (2 points), so it generalizes better. The depth-15 tree memorizes the training set (100\%) but does not transfer that knowledge to new data.}
+		\item \textcolor{ansblue}{Best model: the one with \textbf{86\%} testing accuracy. Training accuracy alone is misleading because a complex model can memorize the training data and score high on it while performing poorly on unseen data; model selection should be based on testing/validation performance.}
+	\end{enumerate}
+	
+	\subsection*{Classification Evaluation Metrics}
+	
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{\textbf{Formulas:} \(\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}\), \(\text{Precision}=\frac{TP}{TP+FP}\), \(\text{Recall}=\frac{TP}{TP+FN}\), \(F_1=2\cdot\frac{\text{Precision}\times\text{Recall}}{\text{Precision}+\text{Recall}}\). \textbf{Substitution:} \(TP=30\), \(TN=50\), \(FP=10\), \(FN=10\), total \(=100\): Accuracy \(=\frac{30+50}{100}=0.80\); Precision \(=\frac{30}{30+10}=0.75\); Recall \(=\frac{30}{30+10}=0.75\); \(F_1=2\cdot\frac{0.75\times0.75}{0.75+0.75}=0.75\). \textbf{Result:} accuracy \(0.80\); precision, recall, and \(F_1\) all \(0.75\).}
+		\item \textcolor{ansblue}{\textbf{Formulas:} \(\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}\), \(\text{Precision}=\frac{TP}{TP+FP}\), \(\text{Recall}=\frac{TP}{TP+FN}\). \textbf{Substitution:} total \(=40+35+5+20=100\): Accuracy \(=\frac{40+35}{100}=0.75\); Precision \(=\frac{40}{40+5}=\frac{40}{45}\approx0.89\); Recall \(=\frac{40}{40+20}=\frac{40}{60}\approx0.67\). \textbf{Result:} accuracy \(0.75\), precision \(\approx0.89\), recall \(\approx0.67\) -- predictions of ``pass'' are trustworthy, but about a third of true passes are missed.}
+		\item \textcolor{ansblue}{\textbf{Formulas:} \(\text{Precision}=\frac{TP}{TP+FP}\), \(\text{Recall}=\frac{TP}{TP+FN}\). \textbf{Substitution:} of the 80 predicted spam, 60 are truly spam, so \(TP=60\) and \(FP=80-60=20\); the 20 missed spam give \(FN=20\): Precision \(=\frac{60}{60+20}=0.75\); Recall \(=\frac{60}{60+20}=0.75\). \textbf{Result:} 75\% of flagged emails really are spam and 75\% of all genuine spam is caught.}
+	\end{enumerate}
+	
+	\subsection*{K-Nearest Neighbors}
+	
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{\textbf{Formula:} \(d(P,X)=\sqrt{(3-x)^2+(2-y)^2}\). \textbf{Substitution:} \(A=(1,1)\), \(B=(2,2)\), \(C=(4,4)\), \(D=(5,4)\):
+		\[
+		d(P,A)=\sqrt{(3-1)^2+(2-1)^2}=\sqrt{5}\approx2.236;\qquad
+		d(P,B)=\sqrt{(3-2)^2+(2-2)^2}=1,
+		\]
+		\[
+		d(P,C)=\sqrt{(3-4)^2+(2-4)^2}=\sqrt{5}\approx2.236;
+		\]
+		\[
+		d(P,D)=\sqrt{(3-5)^2+(2-4)^2}=\sqrt{8}\approx2.828.
+		\]
+		\textbf{Result:} the nearest neighbor is \textbf{B} (distance \(1\)).}
+		\item \textcolor{ansblue}{\textbf{Rule:} the \(k\) nearest neighbours vote and the majority class wins. \textbf{Substitution:} the three nearest are B (distance \(1\), Low), then A and C (tied at \(\sqrt{5}\approx2.24\), both included) \(\rightarrow\) Low, Low, High. \textbf{Result:} majority vote Low \(=2\) vs.\ High \(=1\), so the prediction is \textbf{Low}.}
+		\item \textcolor{ansblue}{\textbf{Rule:} with parameter \(k\), the \(k\) nearest neighbours vote and the majority class wins. \textbf{Substitution:} \(k=1\): only A votes (distance \(0.5\), Pass) \(\rightarrow\) \textbf{Pass}; \(k=5\): classes are Pass, Fail, Fail, Fail, Pass \(=2\) Pass vs.\ 3 Fail \(\rightarrow\) \textbf{Fail}. \textbf{Result:} the predictions differ because \(k\) controls how many neighbours vote: with \(k=1\) only the closest record decides, while with \(k=5\) the farther Fail neighbours outvote the closer Pass ones.}
+		\item \textcolor{ansblue}{\textbf{Rule:} \(\text{prediction}=\) majority of the \(k\) nearest-neighbour classes (more than \(k/2\) votes wins). \textbf{Substitution:} \(k=3\): Pass, Pass, Fail \(\rightarrow\) \textbf{Pass} (2--1); \(k=5\): the two additional Fail neighbours give 2 Pass vs.\ 3 Fail \(\rightarrow\) \textbf{Fail}. \textbf{Result:} enlarging \(k\) changes the set of voters and can flip the prediction -- small \(k\) is sensitive to noise, large \(k\) is smoother but can be outvoted by distant records.}
+	\end{enumerate}
+	
+	\subsection*{Naive Bayes Classification}
+	
+	\begin{enumerate}[label=\textcolor{ansblue}{\textbf{Q\arabic*.}},leftmargin=2.2em,itemsep=5pt]
+		\item \textcolor{ansblue}{\textbf{(i) Formula:} \(P(C)=\frac{n(C)}{N}\). \textbf{Substitution:} \(n(\text{Pass})=4+2=6\), \(n(\text{Fail})=1+3=4\), \(N=10\): \(P(\text{Pass})=0.6\), \(P(\text{Fail})=0.4\). \textbf{(ii) Formula:} \(P(A\mid C)=\frac{n(A,C)}{n(C)}\). \textbf{Substitution:} \(P(\text{High}\mid\text{Pass})=\frac{4}{6}\approx0.667\); \(P(\text{High}\mid\text{Fail})=\frac{1}{4}=0.25\). \textbf{(iii) Formula:} \(S(C)=P(C)\,P(\text{High}\mid C)\). \textbf{Substitution:} \(S_{\text{Pass}}=0.6\times\frac{4}{6}=0.4\); \(S_{\text{Fail}}=0.4\times0.25=0.1\). \textbf{(iv) Result:} since \(0.4>0.1\), the student is predicted to \textbf{Pass}; normalized \(P(\text{Pass}\mid\text{High})=\frac{0.4}{0.4+0.1}=0.8\) (an \(80\%\) chance).}
+		\item \textcolor{ansblue}{\textbf{(i) Formula:} \(P(C)=\frac{n(C)}{N}\). \textbf{Substitution:} \(n(\text{Participate})=4+1=5\), \(n(\text{Not Participate})=2+3=5\), \(N=10\): both priors \(=0.5\). \textbf{(ii) Formula:} \(P(A\mid C)=\frac{n(A,C)}{n(C)}\). \textbf{Substitution:} \(P(\text{Interested}\mid\text{Participate})=\frac{4}{5}=0.8\); \(P(\text{Interested}\mid\text{Not Participate})=\frac{2}{5}=0.4\). \textbf{(iii) Formula:} \(S(C)=P(C)\,P(\text{Interested}\mid C)\). \textbf{Substitution:} \(S_{\text{Participate}}=0.5\times0.8=0.4\); \(S_{\text{Not Participate}}=0.5\times0.4=0.2\). \textbf{(iv) Result:} since \(0.4>0.2\), the student is predicted to \textbf{Participate}; normalized \(P(\text{Participate}\mid\text{Interested})=\frac{0.4}{0.4+0.2}\approx0.667\) (about a \(67\%\) chance).}
+		\item \textcolor{ansblue}{\textbf{(i) Priors:} \(P(\text{Spam})=0.4\), \(P(\text{Not Spam})=0.6\). \textbf{(ii) Formula:} \(S(C)=P(C)\,P(\text{Free}\mid C)\). \textbf{Substitution:} \(S(\text{Spam})=0.4\times0.7=0.28\); \(S(\text{Not Spam})=0.6\times0.1=0.06\). \textbf{(iii) Result:} since \(0.28>0.06\), the email is classified as \textbf{Spam}; normalized \(P(\text{Spam}\mid\text{Free})=\frac{0.28}{0.28+0.06}\approx0.824\).}
+		\item \textcolor{ansblue}{\textbf{(i) Priors:} \(P(\text{Rain})=0.3\), \(P(\text{No Rain})=0.7\). \textbf{(ii) Formula:} \(S(C)=P(C)\,P(\text{Cloudy}\mid C)\). \textbf{Substitution:} \(S(\text{Rain})=0.3\times0.8=0.24\); \(S(\text{No Rain})=0.7\times0.2=0.14\). \textbf{(iii) Result:} since \(0.24>0.14\), the more likely class is \textbf{Rain}; normalized \(P(\text{Rain}\mid\text{Cloudy})=\frac{0.24}{0.24+0.14}\approx0.632\).}
+%		\item \textcolor{ansblue}{(i) Priors: $P(\text{Disease})=0.1$,\ $P(\text{No Disease})=0.9$. (ii) $P(\text{Positive})=0.9\times0.1+0.05\times0.9=0.09+0.045=0.135$. (iii) $P(\text{Disease}\mid\text{Positive})=\frac{0.09}{0.135}=\frac{2}{3}\approx0.67$, i.e.\ about a $67\%$ chance of disease despite the low prior.}
+%		\item \textcolor{ansblue}{(i) Priors: $P(\text{Pass})=12/20=0.6$,\ $P(\text{Fail})=8/20=0.4$. (ii) (a) $P(\text{High}\mid\text{Pass})=9/12=0.75$; (b) $P(\text{Submitted}\mid\text{Pass})=10/12\approx0.833$; (c) $P(\text{High}\mid\text{Fail})=2/8=0.25$. (iii) $\operatorname{Score}(\text{Pass})=0.6\times0.75\times0.833\approx0.375$;\quad $\operatorname{Score}(\text{Fail})=0.4\times0.25\times0.375=0.0375$. (iv) Since $0.375>0.0375$ (normalized $P(\text{Pass}\mid\text{High},\text{Submitted})\approx0.909$), the student is predicted to \textbf{Pass}.}
+	\end{enumerate}
+	
+\end{document}

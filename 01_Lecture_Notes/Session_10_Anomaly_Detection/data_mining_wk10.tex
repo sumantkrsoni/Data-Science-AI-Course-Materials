@@ -1,0 +1,1662 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+\definecolor{CourseLight}{HTML}{f1f3f5} % Light diagram fill
+\definecolor{CourseGoldDark}{HTML}{0c0a82} % Theme-compatible dark accent
+\definecolor{CourseNavy}{HTML}{0c0a82} % Diagram navy
+\definecolor{LUblue}{HTML}{0c0a82}   % TikZ diagram blue
+\definecolor{LUgold}{RGB}{190,145,45} % TikZ diagram gold accent
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{listings}
+\usepackage{amsmath, mathrsfs, amssymb}
+\DeclareMathOperator{\relu}{relu} % ReLU activation
+\DeclareMathOperator{\support}{supp}
+\DeclareMathOperator{\conf}{conf}
+\DeclareMathOperator{\lift}{lift}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+% Custom boxes used throughout the deck
+\newenvironment{examplebox}{\begin{block}{Example}}{\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key takeaway}\centering #1\end{alertblock}}
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT470/471]{
+	\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}
+}
+
+\subtitle{
+	Week 11: Anomaly Detection\\[4pt]
+	{\normalsize
+		Statistical Methods, Limitations and Machine-Learning Approaches
+	}
+}
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+
+\institute[CIT470/471]{Fall Semester 2026}
+
+\date{}
+
+
+% [Copyright attribution] Figures taken from publicly available online
+% sources are marked with a 'Figure Ref: Online' footnote on each slide.
+\providecommand{\onlinefig}[2][]{%
+	\includegraphics[#1]{#2}\footnote{\scriptsize Figure Ref: Online}
+}
+
+\begin{document}
+	
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+	
+	
+	\begin{frame}{Learning Objectives and Lecture Outline}
+		\small
+		\begin{block}{By the end of this lecture, you should be able to}
+			\begin{enumerate}
+				\item Define anomalies and distinguish them from noise, errors and rare events.
+				\item Recognize point, contextual and collective anomalies.
+				\item Apply Z-score and IQR rules to identify unusual observations.
+				\item Explain the principles of Isolation Forest and One-Class SVM.
+				\item Interpret anomaly scores and evaluate detection results.
+			\end{enumerate}
+		\end{block}
+		\begin{columns}[T]
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUblue}{Part A -- Foundations}}
+			\begin{itemize}
+				\item Motivation and terminology
+				\item Types and learning approaches
+				\item Data preparation
+				\item Statistical detection
+			\end{itemize}
+			\column{.48\textwidth}
+			\textbf{\textcolor{LUgold}{Part B -- Learning methods}}
+			\begin{itemize}
+				\item Isolation Forest
+				\item One-Class SVM
+				\item Applications and evaluation
+				\item Exercises and Python demonstrations
+			\end{itemize}
+		\end{columns}
+		\vspace{0.15cm}
+		\textit{An anomaly detector identifies observations that deserve investigation; it does not automatically prove that they are errors or fraud.}
+	\end{frame}
+	
+	
+	%=====================================================
+	% PART A -- FOUNDATIONS
+	%=====================================================
+	
+	%------------------------------------------------
+	\begin{frame}{Why Do We Need Anomaly Detection?}
+		\footnotesize
+		\begin{block}{Motivating Scenario: Unusual Banking Transactions}
+			A bank processes thousands of transactions every day. Most follow a customer's
+			usual spending behaviour, but a few deviate significantly and require investigation.
+		\end{block}
+		\begin{columns}[T,onlytextwidth]
+			\column{.52\textwidth}
+			\textbf{\textcolor{LUblue}{Real-World Examples}}
+			\begin{itemize}
+				\item \textbf{Banking:} usual purchases AED 20--300, suddenly AED 12{,}000.
+				\item \textbf{Environment:} PM2.5 normally 10--40, suddenly 250.
+				\item \textbf{Cybersecurity:} a few logins per minute, then hundreds in seconds.
+				\item \textbf{Manufacturing:} stable vibration levels, then unusually high vibration.
+			\end{itemize}
+			\column{.46\textwidth}
+			\begin{center}
+				\onlinefig[width=.78\linewidth]{application}
+				
+				{\scriptsize Anomaly detection application areas.}
+			\end{center}
+		\end{columns}
+		\begin{alertblock}{The Fundamental Question}
+			How can we automatically identify observations that deviate from expected
+			behaviour when we do not know in advance which ones are abnormal?
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Definition: What Is an Anomaly?}
+		\small
+		\begin{block}{Formal Definition}
+			An \textbf{anomaly} (also known as an outlier) is an observation or
+			pattern in a dataset that deviates significantly from the expected
+			behaviour of the underlying data-generating process.
+		\end{block}
+		
+		\textbf{\textcolor{LUblue}{1. Representing the Dataset}}
+		
+		Consider a dataset containing $n$ observations:
+		\[
+		D=\{x_1,x_2,\ldots,x_n\}
+		\]
+		
+		\textbf{\textcolor{LUblue}{2. How Does an Anomaly Detector Work?}}
+		\[
+		\boxed{x_i \xrightarrow{\text{Detection Algorithm}}
+			A(x_i) \xrightarrow{\text{Threshold}} 
+			\begin{cases}
+				\text{Normal}\\
+				\text{Anomalous}
+		\end{cases}}
+		\]
+		
+		\begin{itemize}
+			\item \textbf{Anomaly score $A(x_i)$:} quantifies how unusual an observation is.
+			\item \textbf{Decision threshold:} flags observations for investigation.
+			\item \textbf{Interpretation:} requires domain knowledge and additional context.
+		\end{itemize}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Worked Example: The 450 kWh Reading}
+		\small
+	\begin{exampleblock}{Numerical Example: Electricity Consumption}
+		A small office normally consumes between 80 and 120 kWh per day:
+		$D=\{95,100,105,98,110,102,\alert{450}\}$.
+		\begin{itemize}
+			\item The \alert{450 kWh} reading is a potential anomaly.
+			\item Explanations: faulty equipment, meter error, or legitimate unusual usage.
+		\end{itemize}
+	\end{exampleblock}
+	\begin{center}
+		\begin{tikzpicture}[x=.62cm,y=.55cm]
+			% Axes
+			\draw[->,thick] (-0.4,0)--(7.9,0) node[right,font=\scriptsize]{Day};
+			\draw[->,thick] (-0.4,0)--(-0.4,2.55) node[above,font=\scriptsize]{kWh};
+			% Bars with value labels
+			\foreach \i/\v/\c in {1/95/LUblue,2/100/LUblue,3/105/LUblue,4/98/LUblue,5/110/LUblue,6/102/LUblue,7/450/Accent}
+			{
+				\fill[\c!85] ({\i-0.32},0) rectangle ({\i+0.32},{\v/190});
+				\node[font=\scriptsize,below] at (\i,-0.06) {\i};
+				\node[font=\scriptsize,\c!80!black,above] at (\i,{\v/190+0.05}) {\v};
+			}
+		\end{tikzpicture}
+	\end{center}
+		\takeaway{An anomaly is an unusual observation, not necessarily an error or fraud.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Anomaly, Noise, Error and Rare Event}
+		\small
+		\begin{columns}[T,onlytextwidth]
+			\column{.50\textwidth}
+			\begin{center}
+				\onlinefig[width=.96\linewidth]{types}
+				
+				{\scriptsize Four kinds of unusual observations.}
+			\end{center}
+			\column{.48\textwidth}
+			\scriptsize
+			\begin{itemize}
+				\item \textcolor{LUblue}{\textbf{Anomaly:}} deviates significantly from
+				expected behaviour; may be genuine (AED 12{,}000 transaction).
+				\item \textcolor{LUgold}{\textbf{Noise:}} random variation that obscures the
+				pattern (small random sensor fluctuations).
+				\item \textcolor{Accent}{\textbf{Data error:}} incorrect value from collection
+				or entry (age recorded as 250 instead of 25).
+				\item \textcolor{Green}{\textbf{Rare event:}} infrequent but valid behaviour
+				(annual maintenance shutdown).
+			\end{itemize}
+		\end{columns}
+		\vspace{0.15cm}
+		\takeaway{Detecting an unusual observation and understanding its cause
+			are two different tasks.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Three Main Types of Anomalies}
+		\scriptsize
+		Anomalies are classified by whether an \textbf{individual observation}, its
+		\textbf{context}, or a \textbf{group} of observations deviates from expected behaviour.
+		\vspace{0.1cm}
+		\begin{columns}[T,onlytextwidth]
+			
+			%---------------- POINT ANOMALY ----------------
+			\column{0.32\textwidth}
+			\centering
+			\textbf{\textcolor{LUblue}{1. Point Anomaly}}
+			
+			\begin{tikzpicture}[scale=.6]
+				\draw[->,thick] (0,0)--(3.2,0) node[right,font=\tiny]{Feature 1};
+				\draw[->,thick] (0,0)--(0,2.6) node[above,font=\tiny]{Feature 2};
+				\foreach \x/\y in {
+					.5/1,.8/1.3,1.1/.8,1.3/1.2,
+					1.5/1,1.8/1.4,2/1.1,2.2/.9,
+					1.7/.7,1.2/1.6}
+				\fill[LUblue] (\x,\y) circle (2.7pt);
+				\fill[Accent] (2.8,2.25) circle (4pt);
+				\draw[Accent,->,thick] (2.7,2.2)--(2.35,1.9);
+				\node[Accent,font=\tiny,above] at (2.65,2.45){Outlier};
+			\end{tikzpicture}
+			
+			\raggedright
+			\textbf{Definition:} a single observation differs significantly from the majority.
+			
+			\textbf{Example:} usual transactions AED 50--300, sudden purchase of AED 20{,}000.
+			
+			\textcolor{LUblue}{\textbf{Key idea:}} one unusual observation.
+			
+			%---------------- CONTEXTUAL ANOMALY ----------------
+			\column{0.34\textwidth}
+			\centering
+			\textbf{\textcolor{LUgold}{2. Contextual Anomaly}}
+			
+			\begin{tikzpicture}[scale=.6]
+				\draw[->,thick] (0,0)--(3.2,0) node[right,font=\tiny]{Time};
+				\draw[->,thick] (0,0)--(0,2.6) node[above,font=\tiny]{Temperature};
+				% Expected range
+				\fill[LUgold!18]
+				(.2,.45)--(.7,.65)--(1.2,.9)--(1.7,1.2)
+				--(2.2,1.5)--(2.8,1.8)
+				--(2.8,1.2)--(2.2,.95)--(1.7,.7)
+				--(1.2,.5)--(.7,.3)--(.2,.2)--cycle;
+				\draw[thick,LUblue] plot[smooth] coordinates{
+					(.2,.3)(.7,.5)(1.2,.7)(1.7,.95)(2.2,1.2)(2.8,1.5)};
+				\fill[Accent] (1.2,2.15) circle (4pt);
+				\draw[Accent,->,thick] (1.3,2.1)--(1.3,1.55);
+				\node[Accent,font=\tiny,above] at (1.35,2.3){Unusual};
+				\node[LUgold,font=\tiny] at (2.1,.35){Expected range};
+			\end{tikzpicture}
+			
+			\raggedright
+			\textbf{Definition:} unusual only within a specific context (time, location, season).
+			
+			\textbf{Example:} 30$^\circ$C is unusual on a winter night, normal on a summer afternoon.
+			
+			\textcolor{LUgold}{\textbf{Key idea:}} context matters.
+			
+			%---------------- COLLECTIVE ANOMALY ----------------
+			\column{0.32\textwidth}
+			\centering
+			\textbf{\textcolor{Green}{3. Collective Anomaly}}
+			
+			\begin{tikzpicture}[scale=.6]
+				\draw[->,thick] (0,0)--(3.2,0) node[right,font=\tiny]{Time};
+				\draw[->,thick] (0,0)--(0,2.6) node[above,font=\tiny]{Requests};
+				% Normal pattern
+				\draw[thick,LUblue] plot coordinates{
+					(.2,.5)(.6,.6)(1,.5)(1.4,.6)
+					(1.8,.5)(2.2,.6)(2.6,.5)(3,.6)};
+				% Abnormal burst
+				\draw[very thick,Accent] plot[smooth] coordinates{
+					(1.1,.5)(1.35,.9)(1.6,1.5)
+					(1.85,2.05)(2.1,1.6)(2.35,1.05)(2.6,.5)};
+				\draw[Accent,dashed,thick] (1.1,.45) rectangle (2.6,2.2);
+				\node[Accent,font=\tiny,above] at (1.85,2.25){Unusual sequence};
+			\end{tikzpicture}
+			
+			\raggedright
+			\textbf{Definition:} a collection or sequence is anomalous because of its overall pattern.
+			
+			\textbf{Example:} hundreds of login attempts within a short period.
+			
+			\textcolor{Green}{\textbf{Key idea:}} a group of observations.
+			
+		\end{columns}
+		\vspace{0.15cm}
+		\takeaway{Point: individual value \qquad
+			Contextual: situation matters \qquad
+			Collective: sequence matters}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Discussion: Point or Collective Anomaly?}
+		\small
+		\begin{alertblock}{Check Your Understanding}
+			A sensor records the following sequence:
+			\[
+			20,\ 21,\ 19,\ 20,\ \boxed{95,\ 96,\ 97},\ 20
+			\]
+			Are 95, 96 and 97 point anomalies, or could they represent a collective
+			anomaly? What additional context would you need?
+		\end{alertblock}
+		\begin{block}{Clues to look for}
+			\begin{itemize}
+				\item Is the sequence ordered in time? Are the high values adjacent?
+				\item What is the expected range and burst duration for this sensor?
+				\item Do surrounding events (maintenance, weather, load) explain the pattern?
+			\end{itemize}
+		\end{block}
+		\takeaway{Individual values each look unusual, but the \emph{pattern} of the
+			sequence may itself be the anomaly.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Anomaly Detection: Learning Approaches}
+		\scriptsize
+		The learning approach depends on whether historical data contains class
+		labels and whether the training data represents normal behaviour.
+		\vspace{0.08cm}
+		\begin{columns}[T,onlytextwidth]
+			
+			% SUPERVISED
+			\column{0.32\textwidth}
+			\begin{block}{\centering \textcolor{LUgold}{1. Supervised}}
+				\centering
+				\textbf{Labelled Training Data}
+				
+				\begin{tikzpicture}[scale=.55]
+					\foreach \x/\y in {
+						.5/.5,.8/.8,1.1/.6,1.4/1,
+						1.7/.7,2/.9,2.2/.5}
+					\fill[LUblue] (\x,\y) circle (3pt);
+					\fill[Accent] (2.4,1.8) circle (3.5pt);
+					\fill[Accent] (2.7,2.1) circle (3.5pt);
+					\node[font=\tiny] at (1.3,.15){Normal};
+					\node[font=\tiny,Accent] at (2.5,2.45){Fraud};
+				\end{tikzpicture}
+				
+				\raggedright
+				\textbf{How it works}
+				\begin{itemize}
+					\item Uses labelled normal and anomalous observations.
+					\item Learns patterns separating the two classes.
+					\item Predicts labels for new observations.
+				\end{itemize}
+				
+				\textbf{Example:} labelled fraud transactions.\quad
+				\textcolor{LUblue}{\textbf{Approach:}} classification.
+			\end{block}
+			
+			% UNSUPERVISED
+			\column{0.32\textwidth}
+			\begin{block}{\centering \textcolor{LUgold}{2. Unsupervised}}
+				\centering
+				\textbf{Unlabelled Data}
+				
+				\begin{tikzpicture}[scale=.55]
+					\foreach \x/\y in {
+						.5/.5,.8/.8,1.1/.6,1.4/1,
+						1.7/.7,2/.9,2.2/.5,
+						.9/1.3,1.6/1.3}
+					\fill[LUblue] (\x,\y) circle (3pt);
+					\fill[Accent] (2.7,2) circle (3.5pt);
+					\fill[Accent] (2.9,1.7) circle (3.5pt);
+					\node[font=\tiny,Accent] at (2.7,2.35){Unusual};
+				\end{tikzpicture}
+				
+				\raggedright
+				\textbf{How it works}
+				\begin{itemize}
+					\item Training observations have no class labels.
+					\item Discovers patterns and unusual observations.
+					\item Assigns anomaly scores or flags candidates.
+				\end{itemize}
+				
+				\textbf{Example:} unusual transaction patterns.\quad
+				\textcolor{LUgold}{\textbf{Approach:}} outlier detection.
+			\end{block}
+			
+			% SEMI-SUPERVISED / NOVELTY
+			\column{0.32\textwidth}
+			\begin{block}{\centering \textcolor{Green}{3. Novelty Detection}}
+				\centering
+				\textbf{Normal Training Data}
+				
+				\begin{tikzpicture}[scale=.55]
+					\draw[thick,Green,dashed] (1.3,1) ellipse (1.1 and .8);
+					\foreach \x/\y in {
+						.7/.7,.9/1,1.1/.6,1.3/1.3,
+						1.5/.8,1.7/1.1,1.1/1.5}
+					\fill[LUblue] (\x,\y) circle (3pt);
+					\fill[Accent] (2.8,2) circle (3.5pt);
+					\node[font=\tiny,Accent] at (2.7,2.35){New anomaly};
+				\end{tikzpicture}
+				
+				\raggedright
+				\textbf{How it works}
+				\begin{itemize}
+					\item Trains mainly on normal observations.
+					\item Learns the region of normal behaviour.
+					\item Flags new observations outside that region.
+				\end{itemize}
+				
+				\textbf{Example:} unusual machine behaviour.\quad
+				\textcolor{Green}{\textbf{Approach:}} novelty detection.
+			\end{block}
+			
+		\end{columns}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{From Data Situation to Detection Method}
+		\small
+		\begin{alertblock}{Connection to the Algorithms in This Lecture}
+			\begin{itemize}
+				\item \textbf{Statistical methods and Isolation Forest:}
+				commonly used for unsupervised outlier detection.
+				\item \textbf{One-Class SVM:}
+				commonly used for novelty detection when trained on normal data.
+			\end{itemize}
+		\end{alertblock}
+		\begin{center}
+			\begin{tikzpicture}[
+				boxes/.style={draw,rounded corners,font=\scriptsize,align=center,minimum height=.6cm,inner sep=4pt},
+				node distance=5mm]
+				\node[boxes,fill=LUblue!10] (a) {Labelled normal\\and anomalous data};
+				\node[boxes,fill=LUgold!12,right=7mm of a] (b) {Unlabelled data};
+				\node[boxes,fill=Green!12,right=7mm of b] (c) {Mostly normal\\training data};
+				\node[boxes,below=7mm of a] (a2) {Supervised classification};
+				\node[boxes,below=7mm of b] (b2) {Outlier detection\\(rules, Isolation Forest)};
+				\node[boxes,below=7mm of c] (c2) {Novelty detection\\(One-Class SVM)};
+				\draw[-{Stealth},thick] (a)--(a2);
+				\draw[-{Stealth},thick] (b)--(b2);
+				\draw[-{Stealth},thick] (c)--(c2);
+			\end{tikzpicture}
+		\end{center}
+		\takeaway{The availability and quality of training labels determine
+			which anomaly detection approach is appropriate.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Data Preparation Before Anomaly Detection}
+		\scriptsize
+		\begin{block}{Why prepare the data?}
+			Missing values, inconsistent measurements and irrelevant features can produce misleading anomaly alerts.
+		\end{block}
+		\begin{columns}[T,onlytextwidth]
+			\column{.49\textwidth}
+			\textbf{Preparation steps}
+			\begin{enumerate}\setlength{\itemsep}{1pt}
+				\item Inspect attributes, units, ranges and distributions.
+				\item Investigate missing values; impute or exclude carefully.
+				\item Check duplicates, impossible values and recording errors.
+				\item Select features relevant to the behaviour being monitored.
+				\item Encode categorical variables when required.
+				\item Fit preprocessing on training data only to prevent leakage.
+			\end{enumerate}
+			\column{.49\textwidth}
+			\textbf{Do all methods need scaling?}
+			\begin{itemize}\setlength{\itemsep}{1pt}
+				\item \textbf{Z-score / IQR:} applied feature-wise; scaling is not an extra requirement for the rule.
+				\item \textbf{Isolation Forest:} usually not essential because tree splits depend on feature ordering.
+				\item \textbf{One-Class SVM (RBF):} important because distances and kernel values depend on feature magnitudes.
+			\end{itemize}
+		\end{columns}
+		\vspace{0.05cm}\textbf{Key point:} Good detection begins with sound data preparation.
+	\end{frame}
+	
+	
+	%=====================================================
+	% PART B -- STATISTICAL DETECTION
+	%=====================================================
+	
+	%------------------------------------------------
+	\begin{frame}{Statistical Method 1: Z-Score}
+		\small
+		\begin{block}{Core Idea}
+			The Z-score measures how many standard deviations an observation lies
+			above or below the mean of a dataset.
+		\end{block}
+		\[
+		\boxed{z_i=\frac{x_i-\mu}{\sigma}}
+		\]
+		\begin{itemize}
+			\item $x_i$: observation being examined.
+			\item $\mu$: mean of the reference dataset.
+			\item $\sigma$: standard deviation of the reference dataset.
+		\end{itemize}
+		\[
+		\boxed{|z|>3\quad\Rightarrow\quad \text{Potential Anomaly}}
+		\]
+		\takeaway{An observation more than 3 standard deviations from the mean is
+			commonly flagged for investigation. This is a heuristic, not a universal rule.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Z-Score: Worked Example -- Mean and Standard Deviation}
+		\small
+		\begin{exampleblock}{Historical Transaction Amounts (AED)}
+			Suppose the historical transaction amounts for a customer are:
+			\[
+			D=[100,\ 110,\ 90,\ 105,\ 95]
+			\]
+			\textbf{Step 1: Calculate the mean}
+			\[
+			\mu=\frac{100+110+90+105+95}{5}=100
+			\]
+			\textbf{Step 2: Calculate the population standard deviation}
+			\[
+			\begin{aligned}
+				\sigma&=\sqrt{\frac{\sum_{i=1}^{5}(x_i-\mu)^2}{5}}
+				=\sqrt{\frac{0^2+10^2+(-10)^2+5^2+(-5)^2}{5}}\\
+				&=\sqrt{50}\approx 7.07
+			\end{aligned}
+			\]
+		\end{exampleblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Z-Score: Worked Example -- Flagging a New Transaction}
+		\small
+		\begin{exampleblock}{Step 3: Examine a New Transaction of AED 125}
+			\[
+			z=\frac{125-100}{7.07}\approx 3.54
+			\]
+			\[
+			\boxed{|z|=3.54>3\quad\Rightarrow\quad \text{Potential Anomaly}}
+			\]
+		\end{exampleblock}
+		\begin{alertblock}{Interpretation}
+			The transaction of AED 125 lies more than three standard deviations above
+			the historical mean. It is flagged for further investigation -- the flag
+			does not by itself establish the cause.
+		\end{alertblock}
+		\takeaway{A large absolute Z-score indicates an unusual observation,
+			but does not establish the cause of the anomaly.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Z-Score: Interpreting the Results}
+		\small
+		\textbf{Recall:} $\mu=100$, $\sigma=7.07$. The Z-score expresses the distance
+		from the mean in units of standard deviations.
+		\begin{center}
+			\scriptsize
+			\begin{tabular}{c|c|c}
+				\toprule
+				\textbf{Transaction (AED)} &
+				\textbf{Z-score} &
+				\textbf{Decision}\\
+				\midrule
+				90  & $-1.41$ & Normal range\\
+				95  & $-0.71$ & Normal range\\
+				100 & $0.00$  & At the mean\\
+				105 & $0.71$  & Normal range\\
+				110 & $1.41$  & Normal range\\
+				125 & $3.54$  & \textcolor{Accent}{Flagged}\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{center}
+			\begin{tikzpicture}[x=0.95cm,y=0.85cm]
+				% Axis
+				\draw[->,thick] (-4.2,0)--(4.5,0) node[right,font=\scriptsize]{Z-score};
+				% Regions
+				\fill[Green!15] (-3,0.15) rectangle (3,0.65);
+				\fill[Accent!18] (-4,.15) rectangle (-3,.65);
+				\fill[Accent!18] (3,.15) rectangle (4,.65);
+				% Thresholds
+				\draw[dashed,Accent,thick] (-3,-.2)--(-3,.85);
+				\draw[dashed,Accent,thick] (3,-.2)--(3,.85);
+				% Ticks
+				\foreach \x in {-3,-2,-1,0,1,2,3}
+				{
+					\draw (\x,-.08)--(\x,.08);
+					\node[below,font=\scriptsize] at (\x,-.08){\x};
+				}
+				% Labels
+				\node[Green!60!black,font=\scriptsize] at (0,.4) {Typical range};
+				\node[Accent,font=\scriptsize] at (-3.65,.95) {Review};
+				\node[Accent,font=\scriptsize] at (3.65,.95) {Review};
+				% New observation
+				\fill[Accent] (3.54,.4) circle (3pt);
+				\draw[->,Accent,thick] (3.54,.4)--(3.54,1.35);
+				\node[above,font=\scriptsize,Accent] at (3.54,1.35) {$z=3.54$};
+			\end{tikzpicture}
+		\end{center}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Statistical Method 2: Interquartile Range (IQR)}
+		\small
+		\begin{block}{Core Idea}
+			The IQR measures the spread of the middle 50\% of the observations.
+			It uses quartiles rather than the mean and standard deviation, making it
+			less sensitive to extreme values.
+		\end{block}
+		\[
+		IQR=Q_3-Q_1,\qquad
+		\text{Lower fence } L=Q_1-1.5\,(IQR),\qquad
+		\text{Upper fence } U=Q_3+1.5\,(IQR)
+		\]
+		\begin{itemize}
+			\item $Q_1$ (25th percentile) and $Q_3$ (75th percentile) define the middle 50\%.
+			\item Observations below $L$ or above $U$ are flagged as potential outliers.
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}[x=.13cm,y=1cm]
+				\draw[->,thick] (0,0)--(64,0) node[right,font=\scriptsize]{Value};
+				\fill[Green!12] (4,.1) rectangle (16,.55);
+				\fill[Green!12] (40,.1) rectangle (52,.55);
+				\fill[Accent!15] (52,.1) rectangle (63,.55);
+				\draw[thick,fill=CourseLight] (16,.15) rectangle (40,.5);
+				\draw[very thick,LUblue] (28,.15)--(28,.5);
+				\draw[dashed,Accent,thick] (4,-.05)--(4,.7);
+				\draw[dashed,Accent,thick] (52,-.05)--(52,.7);
+				\fill[Accent] (59,.33) circle (2.8pt);
+				\node[Accent,font=\scriptsize,above] at (59,.6) {possible outlier};
+				\node[below,font=\scriptsize] at (4,-.12) {$L$};
+				\node[below,font=\scriptsize] at (16,-.12) {$Q_1$};
+				\node[below,font=\scriptsize] at (28,-.12) {median};
+				\node[below,font=\scriptsize] at (40,-.12) {$Q_3$};
+				\node[below,font=\scriptsize] at (52,-.12) {$U$};
+				\node[Green!60!black,font=\scriptsize] at (28,.72) {middle 50\% of observations};
+			\end{tikzpicture}
+		\end{center}
+		\scriptsize Note: quartile conventions differ slightly between software packages; state the convention used.
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{IQR: Worked Numerical Example}
+		\small
+		\begin{exampleblock}{Median-of-Halves Convention}
+			Sorted data:
+			\[
+			D=[10,\ 12,\ 13,\ 14,\ 15,\ 16,\ 18,\ 20,\ 22,\ 60]
+			\]
+			\textbf{1. Quartiles} (median of each half):
+			\[
+			Q_1=\frac{13+14}{2}=13.5,\qquad Q_3=\frac{20+22}{2}=21
+			\]
+			\textbf{2. IQR and fences:}
+			\[
+			IQR=21-13.5=7.5,\qquad
+			L=13.5-1.5(7.5)=2.25,\qquad
+			U=21+1.5(7.5)=32.25
+			\]
+			\textbf{3. Conclusion:}
+			\[
+			\boxed{60>32.25\quad\Rightarrow\quad 60\text{ is a potential outlier}}
+			\]
+		\end{exampleblock}
+		\takeaway{IQR identifies potential outliers using the spread of the middle
+			50\% of observations.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Visualizing the IQR Rule with a Box Plot}
+		\begin{center}
+			\begin{tikzpicture}[x=.11cm,y=1cm]
+				\draw[->] (0,0)--(75,0) node[right]{\scriptsize Observation value};
+				\foreach \x in {0,10,20,30,40,50,60,70}
+				\draw (\x,.06)--(\x,-.06) node[below=3pt]{\scriptsize \x};
+				\draw[thick] (10,.55)--(32,.55);
+				\draw[thick] (10,.35)--(10,.75);
+				\draw[thick] (32,.35)--(32,.75);
+				\draw[thick,fill=CourseLight] (13.5,.2) rectangle (21,.9);
+				\draw[thick] (15,.2)--(15,.9);
+				\fill[Accent] (60,.55) circle (3pt);
+				\node[above] at (17,1.0){\scriptsize IQR box};
+				\node[above,Accent] at (60,.75){\scriptsize Outlier};
+				\node[below] at (10,-.05){\tiny Lower whisker};
+				\node[below] at (32,-.05){\tiny Upper whisker};
+			\end{tikzpicture}
+		\end{center}
+		\small
+		\begin{itemize}
+			\item The box extends from $Q_1$ to $Q_3$; the line inside the box is the median.
+			\item Whiskers extend to the most extreme observations still inside the fences.
+			\item Values beyond the 1.5 IQR fences are plotted separately as potential outliers.
+		\end{itemize}
+		\begin{alertblock}{Think}
+			Does the IQR rule prove that 60 is an error? No. It only identifies a value
+			that is unusual relative to this sample; investigate before removing it.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Statistical Detection: Strengths and Limitations}
+		\footnotesize
+		\begin{columns}[T,onlytextwidth]
+			\column{.48\textwidth}
+			\textbf{\textcolor{Green}{Strengths}}
+			\begin{itemize}
+				\item Simple to calculate, interpret and explore with.
+				\item Z-score and IQR have low computational cost.
+				\item Box plots provide a clear visual summary.
+				\item No labelled anomaly examples are required.
+			\end{itemize}
+			\column{.48\textwidth}
+			\textbf{\textcolor{Accent}{Limitations}}
+			\begin{itemize}
+				\item Univariate methods examine features independently.
+				\item Z-score can be affected by skewness and extreme values.
+				\item A global threshold may ignore contextual differences.
+				\item Legitimate rare observations may be flagged.
+				\item Complex feature relationships may be missed.
+			\end{itemize}
+		\end{columns}
+		\begin{exampleblock}{Why Multivariate Detection Matters}
+			Income = AED 20{,}000 and spending = AED 18{,}000: neither value is extreme
+			alone, but their \emph{combination} may be unusual for the population.
+		\end{exampleblock}
+		\takeaway{Statistical methods are useful starting points, but complex
+			patterns may require machine-learning approaches.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{From Statistical Rules to Machine Learning}
+		\small
+		\begin{block}{The challenge}
+			An observation may be unusual because of the \emph{combination} of its
+			values, even when individual values are not extreme.
+		\end{block}
+		\begin{center}
+			\begin{tikzpicture}[scale=.6]
+				% Axes
+				\draw[->,thick] (0,0)--(5.7,0) node[right]{\scriptsize Transaction amount};
+				\draw[->,thick] (0,0)--(0,3.7) node[above]{\scriptsize Transactions per day};
+				% Normal observations: general positive relationship
+				\foreach \x/\y in {
+					.7/.7, 1/1.0, 1.3/.8, 1.6/1.2,
+					2/1.1, 2.3/1.5, 2.6/1.3,
+					3/1.7, 3.3/1.5, 3.7/2.0,
+					4/1.8, 2.8/1.6
+				}
+				\fill[LUblue] (\x,\y) circle (2.6pt);
+				% Unusual combination
+				\fill[Accent] (2.7,3.0) circle (3.5pt);
+				\draw[dashed,thick,Accent] (2.7,3.0) ellipse (.55 and .4);
+				\node[Accent,right] at (3.25,3.05) {\scriptsize Unusual combination};
+			\end{tikzpicture}
+		\end{center}
+		\begin{itemize}
+			\item \textbf{Univariate rules:} examine one feature at a time (Z-score, IQR).
+			\item \textbf{Isolation Forest:} random splits isolate anomalies in fewer steps.
+			\item \textbf{One-Class SVM:} learns a boundary around normal observations.
+		\end{itemize}
+	\end{frame}
+	
+	
+	%=====================================================
+	% PART C -- LEARNING METHODS
+	%=====================================================
+	
+	%------------------------------------------------
+	\begin{frame}{Isolation Forest: Core Intuition}
+		\small
+		\begin{block}{Definition}
+			Isolation Forest is an ensemble-based anomaly detection algorithm that
+			identifies observations that can be isolated using relatively few random
+			feature splits.
+		\end{block}
+		\begin{columns}[T,onlytextwidth]
+			\column{.55\textwidth}
+			\textbf{How does it work?}
+			\begin{enumerate}
+				\item Select a random subsample of observations.
+				\item Randomly select one feature.
+				\item Choose a random split value between the minimum and maximum of that feature.
+				\item Divide the observations into two groups and repeat recursively.
+				\item Build multiple isolation trees and combine the path lengths.
+			\end{enumerate}
+			\column{.42\textwidth}
+			\begin{center}
+				\begin{tikzpicture}[scale=.66]
+					% Data space
+					\draw[thick] (0,0) rectangle (4.2,3.2);
+					% Normal observations
+					\foreach \x/\y in {
+						.5/.5,.8/.8,1.1/.6,1.3/1,
+						1.5/.7,2/1.2,2.2/.9,2.5/1.1,
+						2.7/.8,1.8/1.5,2.3/1.4
+					}
+					\fill[LUblue] (\x,\y) circle (2.5pt);
+					% Unusual observation
+					\fill[Accent] (3.5,2.6) circle (3.5pt);
+					% Illustrative random splits
+					\draw[thick,dashed,Green] (2.9,0)--(2.9,3.2);
+					\draw[thick,dashed,Green] (0,2.0)--(2.9,2.0);
+					% Label
+					\node[Accent,right] at (3.55,2.6) {\tiny Anomaly};
+					\node[Green,below] at (2.9,-.08) {\tiny Random split};
+				\end{tikzpicture}
+				
+				{\scriptsize Illustrative partitioning of the feature space.}
+			\end{center}
+		\end{columns}
+		\begin{alertblock}{Key intuition: Path Length}
+			\textbf{Short path} $\Rightarrow$ isolated quickly $\Rightarrow$ likely anomalous;
+			\quad \textbf{long path} $\Rightarrow$ more splits needed $\Rightarrow$ likely normal.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Isolation Forest: Understanding the Path Length}
+		\small
+		\begin{block}{What is Path Length?}
+			The \textbf{path length} $h(x)$ is the number of edges traversed from the
+			root of an isolation tree to the leaf containing observation $x$.
+		\end{block}
+		\begin{columns}[T,onlytextwidth]
+			\column{.48\textwidth}
+			\begin{center}
+				\textbf{Typical observation}
+				
+				\begin{tikzpicture}[
+					level distance=7mm,
+					sibling distance=17mm,
+					every node/.style={circle,draw,inner sep=1.5pt,font=\tiny},
+					edge from parent/.style={draw,-}]
+					\node {R}
+					child {node {A}
+						child {node {B}}
+						child {node {C}}}
+					child {node {D}
+						child {node {E}}
+						child {node {F}}};
+				\end{tikzpicture}
+				
+				\textcolor{LUblue}{\textbf{Path length: $h(x)=2$}}
+				
+				{\scriptsize Requires more splits to isolate}
+			\end{center}
+			\column{.48\textwidth}
+			\begin{center}
+				\textbf{Potential anomaly}
+				
+				\begin{tikzpicture}[
+					level distance=8mm,
+					sibling distance=20mm,
+					every node/.style={circle,draw,inner sep=1.5pt,font=\tiny},
+					edge from parent/.style={draw,-}]
+					\node {R}
+					child {node {A}
+						child {node {B}}
+						child {node {C}}}
+					child {node[draw=Accent,text=Accent] {X}};
+				\end{tikzpicture}
+				
+				\textcolor{Accent}{\textbf{Path length: $h(x)=1$}}
+				
+				{\scriptsize Isolated with fewer splits}
+			\end{center}
+		\end{columns}
+		\begin{alertblock}{Key Observation}
+			A shorter average path length generally indicates a more anomalous
+			observation; path lengths from many trees are averaged for stability.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Isolation Forest: Anomaly Score}
+		\small
+		\begin{block}{From Path Length to Anomaly Score}
+			\textbf{Step 1:} normalize the average path length. For a subsample of size $\psi$:
+			\[
+			c(\psi)=2H(\psi-1)-\frac{2(\psi-1)}{\psi}
+			\]
+			where $H(i)$ is the harmonic number, approximately $\ln(i)+0.5772$.
+			
+			\textbf{Step 2:} the anomaly score is:
+			\[
+			\boxed{s(x,\psi)=2^{-\frac{E[h(x)]}{c(\psi)}}}
+			\]
+			where $E[h(x)]$ is the average path length across multiple trees.
+		\end{block}
+		\takeaway{Shorter average path length $\Rightarrow$ higher anomaly score.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Isolation Forest: Interpreting the Score}
+		\small
+		\begin{exampleblock}{Numerical Example (Illustrative)}
+			Suppose $c(\psi)=10$ for both observations:
+			\[
+			\begin{aligned}
+				s(x_A)&=2^{-\frac{2}{10}}=2^{-0.2}\approx 0.871\\
+				s(x_B)&=2^{-\frac{8}{10}}=2^{-0.8}\approx 0.574
+			\end{aligned}
+			\]
+			Observation A has the shorter average path length and therefore the
+			higher anomaly score.
+		\end{exampleblock}
+		\begin{itemize}
+			\item Score near \textbf{1} = strong anomaly signal; near \textbf{0.5} = ordinary path length.
+			\item Exact decision labels depend on the implementation and the chosen threshold.
+		\end{itemize}
+		\begin{center}
+			\begin{tikzpicture}[x=3.4cm,y=.8cm]
+				\draw[->,thick] (0,0)--(3.4,0) node[right,font=\scriptsize]{$s(x,\psi)$};
+				\foreach \x/\l in {0/0,0.5/0.5,1/1} \draw (\x,.08)--(\x,-.08) node[below,font=\scriptsize]{\l};
+				\fill[Green!15] (0,.1) rectangle (0.65,.55);
+				\fill[Accent!15] (0.75,.1) rectangle (1,.55);
+				\node[font=\scriptsize,Green!60!black] at (0.325,.33) {ordinary};
+				\node[font=\scriptsize,Accent] at (0.875,.33) {anomalous};
+				\fill[Accent] (0.871,.33) circle (2.5pt);
+				\node[above,font=\scriptsize,Accent] at (0.871,.45) {$x_A$};
+			\end{tikzpicture}
+		\end{center}
+		\takeaway{The anomaly score turns path lengths into a comparable
+			unusualness measure for every observation.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Isolation Forest: Practical Parameters}
+		\small
+		\begin{tabular}{p{.25\textwidth}p{.65\textwidth}}
+			\toprule
+			\textbf{Parameter} & \textbf{Meaning}\\
+			\midrule
+			$n\_estimators$ & Number of isolation trees in the ensemble\\
+			$max\_samples$ & Number of observations sampled to build each tree\\
+			$contamination$ & Expected proportion of anomalies; influences the threshold in common implementations\\
+			$max\_features$ & Number or proportion of features considered for each tree\\
+			$random\_state$ & Seed for reproducible random results\\
+			\bottomrule
+		\end{tabular}
+		\begin{block}{Practical guidance}
+			\begin{itemize}
+				\item More trees can make the result more stable, at additional computational cost.
+				\item Contamination is not a guarantee of the true anomaly percentage.
+				\item Inspect flagged records; do not rely on the label alone.
+			\end{itemize}
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{From Anomaly Scores to Decisions: Choosing a Threshold}
+		\scriptsize
+		\begin{center}
+			\begin{tikzpicture}[node distance=3mm, every node/.style={font=\scriptsize}]
+				\node[draw,rounded corners,fill=CourseLight,minimum width=6.4cm,minimum height=.42cm] (a) {Input observations};
+				\node[draw,rounded corners,fill=CourseLight,minimum width=6.4cm,minimum height=.42cm,below=of a] (b) {Anomaly detection algorithm};
+				\node[draw,rounded corners,fill=CourseLight,minimum width=6.4cm,minimum height=.42cm,below=of b] (c) {Anomaly scores};
+				\node[draw,rounded corners,fill=LUgold!18,minimum width=6.4cm,minimum height=.42cm,below=of c] (d) {Choose a decision threshold};
+				\node[draw,rounded corners,fill=Green!15,minimum width=2.9cm,minimum height=.42cm,below left=3mm and 2mm of d] (e) {Normal / inlier};
+				\node[draw,rounded corners,fill=Accent!12,minimum width=2.9cm,minimum height=.42cm,below right=3mm and 2mm of d] (f) {Flag for review};
+				\draw[-{Stealth},thick] (a)--(b); \draw[-{Stealth},thick] (b)--(c);
+				\draw[-{Stealth},thick] (c)--(d); \draw[-{Stealth},thick] (d)--(e); \draw[-{Stealth},thick] (d)--(f);
+			\end{tikzpicture}
+		\end{center}
+		\begin{itemize}\setlength{\itemsep}{1pt}
+			\item A more sensitive threshold detects more anomalies but creates more false alarms.
+			\item A stricter threshold reduces false alarms but may miss genuine anomalies.
+			\item Select the threshold using validation data, domain knowledge and the cost of errors.
+			\item In common Isolation Forest implementations, \texttt{contamination} helps set the
+			decision threshold; it does not establish the true anomaly rate.
+		\end{itemize}
+		\begin{exampleblock}{Application question}
+			For fraud detection, compare the cost of missing fraud with the cost of
+			investigating a legitimate transaction.
+		\end{exampleblock}
+		\textbf{Key point:} An anomaly score ranks unusualness; a threshold turns it into a decision.
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{One-Class SVM: Core Intuition}
+		\small
+		\begin{block}{Definition}
+			One-Class SVM is a novelty-detection method that learns a decision boundary
+			around the region containing normal training observations. New observations
+			outside this region are flagged as potential anomalies.
+		\end{block}
+		\begin{columns}[T,onlytextwidth]
+			\column{.52\textwidth}
+			\begin{center}
+				\begin{tikzpicture}[scale=.58]
+					% Axes
+					\draw[->,thick] (0,0)--(6.2,0) node[right]{\scriptsize Feature 1};
+					\draw[->,thick] (0,0)--(0,4) node[above]{\scriptsize Feature 2};
+					% Normal training observations
+					\foreach \x/\y in {
+						1.4/1.2,1.8/1.5,2.2/1.1,2.6/1.6,
+						2.9/1.2,2.4/2.1,1.7/2.2,3.1/2,
+						3.3/1.5,2.5/2.6
+					}
+					\fill[LUblue] (\x,\y) circle (2.7pt);
+					% Learned boundary (conceptual)
+					\draw[thick,Green] (2.35,1.75) ellipse (1.55 and 1.15);
+					% Potential anomalies
+					\fill[Accent] (5.0,3.0) circle (3.5pt);
+					\fill[Accent] (4.7,.6) circle (3.5pt);
+					% Labels
+					\node[Green] at (2.35,3.1) {\scriptsize Learned normal region};
+					\node[Accent,right] at (5.0,3.0) {\scriptsize Potential anomaly};
+				\end{tikzpicture}
+				
+				{\scriptsize Conceptual illustration of a learned decision boundary.}
+			\end{center}
+			\column{.46\textwidth}
+			\begin{itemize}
+				\item Train using observations assumed to represent normal behaviour.
+				\item Learn a boundary in the feature space using support vectors.
+				\item Observations outside the region are flagged for investigation.
+			\end{itemize}
+		\end{columns}
+		\takeaway{One-Class SVM learns what normal behaviour looks like and
+			identifies deviations from it.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{One-Class SVM: What Do Kernel and Parameters Do?}
+		\small
+		\begin{block}{Why use a kernel?}
+			A kernel allows One-Class SVM to learn nonlinear decision boundaries
+			without explicitly constructing higher-dimensional feature representations.
+		\end{block}
+		\textbf{1. RBF Kernel}
+		\[
+		K(x,x')=\exp\left(-\gamma\|x-x'\|^2\right)
+		\]
+		Measures similarity; nearby points are more similar. Useful for curved
+		or complex boundaries.
+		\vspace{0.02cm}
+		\textbf{2. Important Parameters}
+		\begin{itemize}
+			\item \textbf{$\nu$ (nu):} upper bound on the fraction of training errors and
+			lower bound on the fraction of support vectors.
+			\item \textbf{$\gamma$ (gamma):} controls how far the influence of an individual
+			training observation extends in the RBF kernel.
+		\end{itemize}
+		\takeaway{Kernel choice and parameters determine how One-Class SVM
+			learns the normal region.}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{One-Class SVM: The Effect of Gamma}
+		\small
+		\begin{columns}[T,onlytextwidth]
+			\column{.48\textwidth}
+			\begin{center}
+				\textcolor{LUblue}{\textbf{Small $\gamma$}}
+				
+				\begin{tikzpicture}[scale=.66]
+					\foreach \x/\y in {.9/.8,1.3/1.1,1.7/.7,1.2/1.5,1.9/1.3,1.5/.9}
+					\fill[LUblue] (\x,\y) circle (2.2pt);
+					\draw[thick,Green] (1.4,1.05) ellipse (1.35 and 1.0);
+					\node[font=\tiny,Green] at (1.4,2.3) {Smooth, simple boundary};
+				\end{tikzpicture}
+			\end{center}
+			\begin{itemize}
+				\item Wider influence of each observation.
+				\item Smoother, less flexible boundary.
+				\item May underfit complex patterns.
+			\end{itemize}
+			\column{.48\textwidth}
+			\begin{center}
+				\textcolor{Accent}{\textbf{Large $\gamma$}}
+				
+				\begin{tikzpicture}[scale=.66]
+					\foreach \x/\y in {.9/.8,1.3/1.1,1.7/.7,1.2/1.5,1.9/1.3,1.5/.9}
+					\fill[LUblue] (\x,\y) circle (2.2pt);
+					\draw[thick,Accent] plot[smooth cycle,tension=1.1] coordinates
+					{(.62,.55)(.8,1.5)(1.25,1.75)(1.95,1.5)(2.35,.85)(1.95,.4)(1.2,.35)};
+					\node[font=\tiny,Accent] at (1.5,2.3) {Tight, irregular boundary};
+				\end{tikzpicture}
+			\end{center}
+			\begin{itemize}
+				\item Narrower influence of each observation.
+				\item More flexible boundary.
+				\item May overfit the training data.
+			\end{itemize}
+		\end{columns}
+		\begin{alertblock}{Important: Feature Scaling}
+			Standardize numerical features before applying One-Class SVM. Features with
+			larger numerical ranges can otherwise dominate the distance and kernel
+			calculations.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{One-Class SVM: A Simple Numerical Example}
+		\small
+		\begin{block}{Assumed Learned Normal Region}
+			Suppose a model has learned the following acceptance region from
+			historical training observations:
+			\[
+			\boxed{8\leq x\leq 12}
+			\]
+		\end{block}
+		\begin{center}
+			\begin{tikzpicture}[x=.55cm,y=1cm]
+				% Number line
+				\draw[->,thick] (0,0)--(17,0) node[right]{\scriptsize Feature value};
+				\foreach \x in {2,4,6,8,10,12,14,16}
+				{
+					\draw (\x,.08)--(\x,-.08);
+					\node[below=3pt] at (\x,0) {\scriptsize \x};
+				}
+				% Normal region
+				\draw[very thick,Green] (8,.45)--(12,.45);
+				\fill[LUblue] (9,.45) circle (3pt);
+				\fill[LUblue] (10,.45) circle (3pt);
+				\fill[LUblue] (11,.45) circle (3pt);
+				% Potential anomalies
+				\fill[Accent] (5,.45) circle (3.5pt);
+				\fill[Accent] (15,.45) circle (3.5pt);
+				% Labels
+				\node[Green,above] at (10,.65) {\scriptsize Normal region};
+				\node[Accent,above] at (5,.65) {\scriptsize Outside};
+				\node[Accent,above] at (15,.65) {\scriptsize Outside};
+			\end{tikzpicture}
+		\end{center}
+		\begin{itemize}
+			\item $x=9$ and $x=11$: inside the learned region $\Rightarrow$ inliers.
+			\item $x=5$ and $x=15$: outside the learned region $\Rightarrow$ potential anomalies.
+		\end{itemize}
+		\begin{alertblock}{Important}
+			This is a simplified one-dimensional illustration. A real One-Class SVM
+			learns its boundary from training data, potentially producing a nonlinear
+			boundary in multiple dimensions.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%=====================================================
+	% PART D -- COMPARISON, APPLICATIONS AND EVALUATION
+	%=====================================================
+	
+	%------------------------------------------------
+	\begin{frame}{Comparing the Three Methods}
+		\scriptsize
+		\setlength{\tabcolsep}{3.5pt}
+		\begin{tabular}{p{.18\textwidth}p{.24\textwidth}p{.24\textwidth}p{.24\textwidth}}
+			\toprule
+			\textbf{Aspect} & \textbf{Z-score / IQR} & \textbf{Isolation Forest} & \textbf{One-Class SVM}\\
+			\midrule
+			Main idea & Statistical thresholds & Randomly isolate points & Learn a normal-data boundary\\
+			Feature use & Often univariate & Multivariate & Multivariate\\
+			Scaling & Depends on measure & Usually not essential for tree splits & Essential in most workflows\\
+			Nonlinear patterns & Limited for simple rules & Can capture complex patterns & Can capture them with suitable kernels\\
+			Large datasets & Very efficient & Often practical & Can be computationally expensive\\
+			Interpretability & High & Moderate & Often lower\\
+			Key sensitivity & Distribution and threshold & Sampling and contamination & Scaling, kernel, nu and gamma\\
+			\bottomrule
+		\end{tabular}
+		\vspace{.25cm}
+		\begin{block}{Which should you choose?}
+			Start with domain knowledge and simple statistical baselines. Try Isolation
+			Forest for multivariate data and One-Class SVM when a suitable normal
+			training set and careful scaling/tuning are available.
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Selecting an Anomaly Detection Method}
+		\scriptsize
+		\begin{tabular}{p{.42\textwidth}p{.49\textwidth}}
+			\toprule
+			\textbf{Data situation} & \textbf{A reasonable starting method}\\
+			\midrule
+			One numerical feature with an approximately symmetric distribution & Z-score\\
+			One numerical feature with skewness or extreme values & IQR\\
+			Multiple features and no anomaly labels & Isolation Forest\\
+			Training data believed to represent mostly normal behaviour & One-Class SVM\\
+			Clusters with different local densities & LOF (Local Outlier Factor)\\
+			Time-dependent or seasonal observations & Context-aware / time-series anomaly detection\\
+			\bottomrule
+		\end{tabular}
+		\vspace{.25cm}
+		\begin{alertblock}{Important}
+			These are starting points, not universal rules. Consider data size, feature
+			types, dimensionality, training assumptions, interpretability and the cost
+			of errors before selecting a method.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Application 1: Fraud Detection}
+		\begin{columns}[T]
+			\column{.52\textwidth}
+			\scriptsize
+			\textbf{Possible transaction features}
+			\begin{itemize}
+				\item Transaction amount
+				\item Time of transaction
+				\item Number of transactions in the last hour
+				\item Distance from usual location
+				\item Merchant or transaction category
+			\end{itemize}
+			\textbf{Possible workflow}
+			\begin{enumerate}
+				\item Prepare and clean transaction data.
+				\item Build a baseline of normal behaviour.
+				\item Score new transactions.
+				\item Investigate high-scoring cases.
+			\end{enumerate}
+			\column{.44\textwidth}
+			\begin{center}
+				\begin{tikzpicture}[node distance=6mm, every node/.style={draw,rounded corners,align=center,font=\scriptsize,minimum width=2.7cm,minimum height=.5cm}]
+					\node (trans) {Transaction stream};
+					\node[below=of trans] (features) {Feature extraction};
+					\node[below=of features] (model) {Anomaly detector};
+					\node[below=8mm of model,xshift=-2.0cm] (review) {Review queue};
+					\node[below=8mm of model,xshift=2.0cm] (routine) {Routine processing};
+					\draw[-{Latex}] (trans)--(features);
+					\draw[-{Latex}] (features)--(model);
+					\draw[-{Latex}] (model)--(review);
+					\draw[-{Latex}] (model)--(routine);
+				\end{tikzpicture}
+			\end{center}
+		\end{columns}
+		\begin{alertblock}{Caution}
+			A high anomaly score is not proof of fraud: legitimate unusual purchases can
+			be flagged, and carefully disguised fraud may look normal.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Application 2: Environmental Monitoring}
+		\begin{columns}[T]
+			\column{.52\textwidth}
+			\scriptsize
+			\textbf{Example sensor variables}
+			\begin{itemize}
+				\item PM2.5 / PM10 concentration
+				\item Temperature and humidity
+				\item Carbon monoxide or ozone
+				\item Sensor voltage and operating status
+				\item Time of day and season
+			\end{itemize}
+			\textbf{Potential anomalies}
+			\begin{itemize}
+				\item Sudden pollution spike
+				\item Sensor malfunction
+				\item Unusual combination of pollutants
+				\item Persistent abnormal readings
+			\end{itemize}
+			\column{.44\textwidth}
+			\begin{center}
+				\begin{tikzpicture}[scale=.62]
+					\draw[->,thick] (0,0)--(5.2,0) node[right]{\scriptsize Time};
+					\draw[->,thick] (0,0)--(0,3.4) node[above]{\scriptsize PM2.5};
+					\draw[dashed,Accent] (0,2.5)--(4.9,2.5) node[right]{\tiny Alert threshold};
+					\draw[thick,LUblue] plot[smooth] coordinates{(.2,.7)(.8,.9)(1.4,.8)(2,.95)(2.6,.85)(3.2,1)(3.8,2.9)(4.4,1.1)(4.9,.9)};
+					\fill[Accent] (3.8,2.9) circle (3pt);
+					\node[Accent,above] at (3.8,2.95){\tiny Spike};
+				\end{tikzpicture}
+			\end{center}
+		\end{columns}
+		\begin{block}{Context matters}
+			A high reading may reflect a genuine pollution event, a faulty sensor, or a
+			temporary local condition. Compare nearby sensors, time, weather and
+			maintenance records before concluding.
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{How Do We Evaluate Anomaly Detection?}
+		\small
+		If labelled examples are available, compare predictions with the known labels.
+		\begin{center}
+			\begin{tabular}{c|cc}
+				\toprule
+				& \textbf{Actually anomalous} & \textbf{Actually normal}\\
+				\midrule
+				Flagged anomalous & True Positive (TP) & False Positive (FP)\\
+				Not flagged & False Negative (FN) & True Negative (TN)\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\[
+		Precision=\frac{TP}{TP+FP},\qquad
+		Recall=\frac{TP}{TP+FN},\qquad
+		F_1=2\,\frac{Precision\times Recall}{Precision+Recall}
+		\]
+		\begin{exampleblock}{Numerical example}
+			TP = 8, FP = 2, FN = 4, TN = 86:
+			\[
+			Precision=\frac{8}{10}=0.80,\qquad
+			Recall=\frac{8}{12}=0.667,\qquad
+			F_1\approx 0.727
+			\]
+		\end{exampleblock}
+		\textbf{Interpretation:} 80\% of flagged cases are truly anomalous; the
+		detector finds about 66.7\% of all actual anomalies.
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Evaluation When Labels Are Unavailable}
+		\begin{itemize}
+			\item Inspect the highest-scoring observations with domain experts.
+			\item Check whether flagged cases correspond to known events or sensor faults.
+			\item Compare stability across samples, time periods and parameter settings.
+			\item Examine the number and characteristics of flagged observations.
+			\item Use a small labelled validation set if one can be obtained.
+		\end{itemize}
+		\begin{alertblock}{A common mistake}
+			Accuracy can be misleading when anomalies are very rare. If only 1 in 1{,}000
+			transactions is fraudulent, a detector that labels every transaction as
+			normal achieves 99.9\% accuracy but detects no fraud.
+		\end{alertblock}
+		\begin{block}{Class discussion}
+			For fraud detection, would you prefer higher precision or higher recall?
+			What are the consequences of false alarms and missed fraud?
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Worked Comparison: Three Ways to Flag a Value}
+		\small
+		A monitoring team records daily values:
+		\[
+		[18,\ 19,\ 20,\ 20,\ 21,\ 22,\ 19,\ 20,\ 65]
+		\]
+		\begin{enumerate}
+			\item \textbf{Visual inspection:} 65 is much larger than the other readings.
+			\item \textbf{Z-score:} calculate the mean and standard deviation, then compute the Z-score for 65.
+			\item \textbf{IQR:} calculate $Q_1$, $Q_3$ and the upper fence.
+			\item \textbf{Machine learning:} use additional variables (e.g., humidity, location and time)
+			with Isolation Forest or One-Class SVM.
+		\end{enumerate}
+		\begin{exampleblock}{Teaching point}
+			The first two statistical methods examine the values shown. A multivariate
+			detector can use relationships among several sensor measurements and may
+			identify anomalies that are not extreme in any single variable.
+		\end{exampleblock}
+	\end{frame}
+	
+	
+	%=====================================================
+	% PART E -- EXERCISES AND PYTHON PRACTICE
+	%=====================================================
+	
+	%------------------------------------------------
+	\begin{frame}{In-Class Exercise 1: Z-Score Calculation}
+		\textbf{Dataset:} Daily electricity consumption (kWh):
+		\[
+		[48,\ 50,\ 52,\ 49,\ 51]
+		\]
+		Assume the population standard deviation is used.
+		\begin{enumerate}
+			\item Calculate the mean.
+			\item Calculate the population standard deviation.
+			\item Calculate the Z-score for a new reading of 65 kWh.
+			\item Would it be flagged using the rule $|z|>2$?
+			\item State one reason why the reading might be legitimate.
+		\end{enumerate}
+		\begin{block}{Work in pairs}
+			Show each calculation. Do not use a calculator's built-in outlier function.
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{In-Class Exercise 2: IQR and Outlier Detection}
+		\textbf{Sorted observations:}
+		\[
+		[5,\ 6,\ 7,\ 8,\ 9,\ 10,\ 11,\ 12,\ 30]
+		\]
+		Using the median-of-halves convention:
+		\begin{enumerate}
+			\item Find the median.
+			\item Calculate $Q_1$ and $Q_3$.
+			\item Calculate the IQR.
+			\item Find the lower and upper fences.
+			\item Identify any potential outlier.
+			\item Explain why an outlier should be investigated rather than deleted automatically.
+		\end{enumerate}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{In-Class Exercise 3: Choose the Appropriate Method}
+		For each scenario, recommend Z-score/IQR, Isolation Forest or One-Class SVM.
+		Give one reason and one limitation.
+		\begin{enumerate}
+			\item A single variable contains a few extremely high electricity readings.
+			\item A bank has many transaction features but very few labelled fraud examples.
+			\item A factory has a clean training dataset representing normal machine behaviour
+			and wants to screen future readings.
+			\item An environmental dataset contains skewed pollution values and seasonal patterns.
+		\end{enumerate}
+		\begin{block}{Deliverable}
+			Complete a table with columns: Scenario, Chosen method, Reason, Limitation
+			and additional information needed.
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Group Exercise: Interpret an Anomaly Alert}
+		A monitoring system reports the following PM2.5 readings (arbitrary units):
+		\[
+		[22,\ 24,\ 23,\ 25,\ 24,\ 95,\ 97,\ 96,\ 26]
+		\]
+		\begin{enumerate}
+			\item Which readings appear unusual?
+			\item Is this a point anomaly or could it be a collective anomaly?
+			\item List three possible explanations for the pattern.
+			\item What additional data would help distinguish a pollution event from sensor malfunction?
+			\item What action should the monitoring team take before issuing a public warning?
+		\end{enumerate}
+		\begin{alertblock}{Remember}
+			Anomaly detection supports investigation and decision-making; it does not
+			replace domain expertise.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Python Lab Preview: What Students Will Implement}
+		\small
+		\textbf{Recommended environment:} Google Colab or Jupyter Notebook.
+		\begin{enumerate}
+			\item Load a real dataset and inspect columns, missing values and distributions.
+			\item Select numerical features and scale them where required.
+			\item Apply a Z-score rule and an IQR rule.
+			\item Fit an Isolation Forest and inspect its anomaly labels/scores.
+			\item Fit a One-Class SVM after standardizing the features.
+			\item Visualize the flagged observations and compare the methods.
+			\item If ground-truth labels are available, calculate precision, recall and F1-score.
+		\end{enumerate}
+		\begin{block}{Suggested datasets}
+			\begin{itemize}
+				\item Credit Card Fraud Detection: \texttt{kaggle.com/datasets/mlg-ulb/creditcardfraud}
+				\item UCI Air Quality: \texttt{archive.ics.uci.edu/dataset/360/air+quality}
+			\end{itemize}
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}[fragile]{Python Demonstration: Isolation Forest}
+		\scriptsize
+		\begin{lstlisting}[language=Python,basicstyle=\ttfamily\tiny]
+import pandas as pd
+from sklearn.ensemble import IsolationForest
+
+# Use numeric columns from your cleaned dataset
+X = df[["feature_1", "feature_2"]].dropna()
+
+model = IsolationForest(
+    n_estimators=200,
+    contamination=0.05,
+    random_state=42
+)
+model.fit(X)
+
+#  1 = normal, -1 = anomaly
+labels = model.predict(X)
+scores = model.decision_function(X)
+
+result = X.copy()
+result["label"] = labels
+result["score"] = scores
+print(result[result["label"] == -1].head())
+		\end{lstlisting}
+		\begin{alertblock}{Student task}
+			Replace the example feature names with real numeric columns. Compare
+			contamination values 0.01, 0.05 and 0.10. How does the number of flagged
+			records change?
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}[fragile]{Python Demonstration: One-Class SVM}
+		\scriptsize
+		\begin{lstlisting}[language=Python,basicstyle=\ttfamily\tiny]
+from sklearn.svm import OneClassSVM
+from sklearn.preprocessing import StandardScaler
+
+# X_train should represent mostly normal observations
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+model = OneClassSVM(
+    kernel="rbf",
+    gamma="scale",
+    nu=0.05
+)
+model.fit(X_train_scaled)
+
+#  1 = inlier, -1 = outlier
+labels = model.predict(X_test_scaled)
+scores = model.decision_function(X_test_scaled)
+		\end{lstlisting}
+		\begin{alertblock}{Student task}
+			Try $\nu=0.01$, $0.05$ and $0.10$. Then vary gamma. Observe how the number
+			of flagged records and the boundary behaviour change.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	%=====================================================
+	% WRAP-UP
+	%=====================================================
+	
+	%------------------------------------------------
+	\begin{frame}{Common Mistakes to Avoid}
+		\begin{enumerate}
+			\item Treating every unusual observation as an error or fraud.
+			\item Applying Z-score blindly to highly skewed data.
+			\item Fitting One-Class SVM without feature scaling.
+			\item Using test data to fit preprocessing steps and creating data leakage.
+			\item Assuming the contamination setting is the true anomaly rate.
+			\item Reporting only the number of detected anomalies without inspecting them.
+			\item Using accuracy alone on a highly imbalanced dataset.
+		\end{enumerate}
+		\begin{block}{Good practice}
+			Document the data, preprocessing, assumptions, parameters, threshold and
+			interpretation of each alert.
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Key Takeaways}
+		\begin{itemize}
+			\item An anomaly is an observation or pattern that deviates from expected behaviour.
+			\item Anomalies may be point, contextual or collective.
+			\item Z-score and IQR provide simple statistical baselines.
+			\item Isolation Forest uses random partitions; anomalies tend to have shorter paths.
+			\item One-Class SVM learns a boundary around normal training data.
+			\item Feature scaling and parameter choices matter, especially for One-Class SVM.
+			\item Fraud and environmental monitoring are important application areas.
+			\item An alert is a candidate for investigation, not a final diagnosis.
+		\end{itemize}
+		\takeaway{Ask three questions: Is it unusual? Why might it be unusual?
+			What evidence is needed before acting?}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}{Suggested Reading and Further Practice}
+		\small
+		\begin{itemize}
+			\item Han, Kamber and Pei, \textit{Data Mining: Concepts and Techniques} -- topics on outlier analysis.
+			\item Tan, Steinbach, Karpatne and Kumar, \textit{Introduction to Data Mining} -- anomaly detection.
+			\item Scikit-learn documentation: Isolation Forest and One-Class SVM.
+		\end{itemize}
+		\begin{block}{Before the next session}
+			Complete the statistical exercises and bring one example of an anomaly from
+			finance, healthcare, cybersecurity or environmental monitoring. Explain what
+			makes it unusual and what context is needed to interpret it.
+		\end{block}
+	\end{frame}
+	
+	
+	%------------------------------------------------
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad }
+		\end{center}
+	\end{frame}
+	
+\end{document}

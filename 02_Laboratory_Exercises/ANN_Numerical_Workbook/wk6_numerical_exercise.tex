@@ -1,0 +1,633 @@
+\documentclass[10pt,a4paper]{article}
+
+% -------------------------------------------------
+% Packages and page setup
+% -------------------------------------------------
+\usepackage[margin=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,multicol}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{titlesec}
+
+\definecolor{LUblue}{RGB}{23,54,93}
+\definecolor{LUgold}{RGB}{190,145,45}
+\definecolor{lightblue}{RGB}{235,242,249}
+\definecolor{lightgold}{RGB}{250,246,232}
+\definecolor{codegray}{RGB}{245,245,245}
+
+\hypersetup{
+	colorlinks=true,
+	linkcolor=LUblue,
+	urlcolor=LUblue
+}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=1pt,topsep=2pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Advanced Classification -- Hands-on Workbook}
+\rhead{\small CIT470/471 -- Data Mining}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+% Compact global spacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\titleformat{\section}{\normalsize\bfseries\color{LUblue}}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\newcommand{\conceptbox}[2]{%
+	\par\smallskip\noindent
+	\colorbox{lightblue}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+			\textbf{\small\textcolor{LUblue}{#1}}\par\small #2}}\par\smallskip}
+
+% -------------------------------------------------
+% Highlight boxes for worked steps and final results
+% -------------------------------------------------
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+
+\newtcolorbox{stepbox}[1]{enhanced, breakable,
+	colback=lightblue, colframe=LUblue,
+	boxrule=0.5pt, arc=1.2mm,
+	left=4pt, right=4pt, top=2pt, bottom=2pt, boxsep=1pt,
+	fonttitle=\bfseries\small, fontupper=\small,
+	coltitle=white, colbacktitle=LUblue,
+	title={#1}}
+
+\newtcolorbox{resultbox}{enhanced, breakable,
+	colback=lightgold, colframe=LUgold,
+	boxrule=0.5pt, arc=1.2mm,
+	left=4pt, right=4pt, top=2pt, bottom=2pt, boxsep=1pt,
+	fontupper=\small}
+\newcommand{\answerbox}[2]{%
+	\par\smallskip\noindent
+	\colorbox{lightgold}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+			\small\textbf{\textcolor{LUblue}{#1}}\par\small #2}}\par\smallskip}
+\newcommand{\exercisebox}[2]{%
+	\par\smallskip\noindent
+	\fcolorbox{LUblue}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+			\small\textbf{\textcolor{LUblue}{#1}}\par\small #2}}\par\smallskip}
+
+\lstset{
+	basicstyle=\ttfamily\footnotesize,
+	backgroundcolor=\color{codegray},
+	frame=single,
+	breaklines=true,
+	showstringspaces=false,
+	keywordstyle=\color{LUblue}\bfseries
+}
+
+% ANN architecture diagram styles
+\tikzset{
+	neuron/.style={circle,draw=LUblue,fill=lightblue,thick,
+		minimum size=5.6mm,inner sep=0pt,font=\scriptsize},
+	wlabel/.style={font=\tiny,midway},
+	netline/.style={->,>=stealth,draw=LUblue!75}
+}
+
+\begin{document}
+
+\begin{center}
+	{\LARGE\bfseries\color{LUblue} Advanced Classification}\\[1pt]
+	{\small Numerical Worked Examples and Classroom Hands-on Exercises}\\[1pt]
+	{\small Dr. Sumant Kumar}
+\end{center}
+
+\vspace{-2pt}
+\noindent\textbf{Topics:} Artificial Neural Networks (ANNs), Support Vector Machines
+(SVMs), and Ensemble Learning.
+
+% =================================================
+\section{Part A -- Artificial Neural Networks}
+% =================================================
+
+\subsection{A1. Worked Example: Single Neuron (3--1 Architecture)}
+A single output neuron receives three inputs. Consider a customer-purchase
+prediction task with
+$X=[x_1,x_2,x_3]=[1,0,1]$, $y=1$, and weights
+$w_1=0.5$, $w_2=-0.4$, $w_3=0.3$, $b=-0.2$.
+
+\noindent
+\begin{minipage}[c]{0.60\textwidth}
+	\paragraph{Step 1: Weighted sum.}
+	$z=w_1x_1+w_2x_2+w_3x_3+b
+	=0.5(1)-0.4(0)+0.3(1)-0.2=0.6.$
+	
+	\paragraph{Step 2: Sigmoid activation.}
+	$\hat y=\sigma(z)=\frac{1}{1+e^{-0.6}}\approx 0.6457.$
+	
+	\paragraph{Step 3: Predicted class.}
+	Using threshold 0.5, since $0.6457\geq0.5$, the predicted class is 1.
+	
+	\paragraph{Step 4: Binary cross-entropy (BCE).}
+	$L=-\ln(0.6457)\approx 0.4375$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\textwidth}
+	\centering
+	\begin{tikzpicture}[>=stealth]
+		\node[neuron,fill=lightgold] (x1) {$x_1$};
+		\node[neuron,fill=lightgold,below=5mm of x1] (x2) {$x_2$};
+		\node[neuron,fill=lightgold,below=5mm of x2] (x3) {$x_3$};
+		\node[neuron,fill=lightgold,right=12mm of x2] (y) {$\hat y$};
+		\draw[netline] (x1) -- (y) node[wlabel,pos=.35,above,sloped] {$0.5$};
+		\draw[netline] (x2) -- (y) node[wlabel,pos=.4,above] {$-0.4$};
+		\draw[netline] (x3) -- (y) node[wlabel,pos=.35,below,sloped] {$0.3$};
+		\node[below=0.5mm of y,font=\tiny] {$b=-0.2$};
+	\end{tikzpicture}
+	
+	\textbf{Result:} $z=0.6$, $\hat y\approx0.6457$,
+	class $1$, $L\approx0.4375$.
+\end{minipage}
+
+\subsection{A2. Student Exercise: 3--1 Architecture}
+Use the same input and weights as A1, but change the bias to \(b=0.2\).
+The true label remains \(y=1\).
+\begin{enumerate}
+	\item Calculate the weighted sum \(z\).
+	\item Calculate the sigmoid output \(\hat y\).
+	\item Determine the predicted class using threshold 0.5.
+	\item Calculate the binary cross-entropy loss.
+\end{enumerate}
+
+\subsection{A3. Worked Example: Multilayer Perceptron (3--2--1)}
+Consider three input neurons, two hidden neurons, and one output neuron.
+$X=[1,0,1]$, $y=1$. Hidden parameters:
+$(w_{11},w_{21},w_{31})=(0.5,-0.4,0.3)$, $b_1=-0.1$;
+$(w_{12},w_{22},w_{32})=(-0.2,0.6,0.4)$, $b_2=0.2$.
+Output layer: $v_1=0.7$, $v_2=-0.5$, $b_o=0.1$.
+
+\noindent
+\begin{minipage}[c]{0.60\textwidth}
+	\textbf{Steps 1--2: Hidden neurons.}\\[1pt]
+	\begin{tabular}{@{}p{0.48\linewidth}p{0.48\linewidth}@{}}
+		$z_1=0.5(1)-0.4(0)$ & $z_2=-0.2(1)+0.6(0)$\\
+		$\phantom{z_1}+0.3(1)-0.1=0.7$ & $\phantom{z_2}+0.4(1)+0.2=0.4$\\[2pt]
+		$h_1=\sigma(0.7)$ & $h_2=\sigma(0.4)$\\
+		$\phantom{h_1}\approx0.6682$ & $\phantom{h_2}\approx0.5987$\\
+	\end{tabular}
+	
+	\paragraph{Steps 3--4: Output, class and loss.}
+	$z_o=0.7(0.6682)-0.5(0.5987)+0.1\approx0.2684$,
+	$\hat y=\sigma(0.2684)\approx0.5667>0.5$:
+	predict class 1, $L=-\ln(0.5667)\approx0.5674$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\textwidth}
+	\centering
+	\begin{tikzpicture}[>=stealth]
+		\node[neuron,fill=lightgold] (x1) {$x_1$};
+		\node[neuron,fill=lightgold,below=5mm of x1] (x2) {$x_2$};
+		\node[neuron,fill=lightgold,below=5mm of x2] (x3) {$x_3$};
+		\node[neuron,right=12mm of x1,yshift=-8mm] (h1) {$h_1$};
+		\node[neuron,right=12mm of x2,yshift=8mm] (h2) {$h_2$};
+		\node[neuron,fill=lightgold,right=11mm of h1,yshift=-8mm] (y) {$\hat y$};
+		\draw[netline] (x1) -- (h1) node[wlabel,pos=.4,above,sloped] {$0.5$};
+		\draw[netline] (x1) -- (h2) node[wlabel,pos=.3,above,sloped] {$-0.2$};
+		\draw[netline] (x2) -- (h1) node[wlabel,pos=.45] {$-0.4$};
+		\draw[netline] (x2) -- (h2) node[wlabel,pos=.45] {$0.6$};
+		\draw[netline] (x3) -- (h1) node[wlabel,pos=.4,below,sloped] {$0.3$};
+		\draw[netline] (x3) -- (h2) node[wlabel,pos=.3,below,sloped] {$0.4$};
+		\draw[netline] (h1) -- (y) node[wlabel,pos=.4,above,sloped] {$0.7$};
+		\draw[netline] (h2) -- (y) node[wlabel,pos=.4,below,sloped] {$-0.5$};
+	\end{tikzpicture}
+	
+	\textbf{Result:} $h_1\approx0.6682$, $h_2\approx0.5987$,
+	$\hat y\approx0.5667$, class 1, $L\approx0.5674$.
+\end{minipage}
+
+\subsection{A4. Student Exercises: 3--2--1 Architecture}
+Use the network parameters in A3.
+
+\exercisebox{Exercise A3: Change the input}{Change the input to
+	\(X=[0,1,1]\), keeping all weights and biases unchanged.
+	Calculate \(z_1,z_2,h_1,h_2,z_o,\hat y\), and the predicted class.}
+
+\exercisebox{Exercise A4: Change output weights}{Return to \(X=[1,0,1]\).
+	Keep the hidden-layer parameters unchanged, but set \(v_1=0.5\),
+	\(v_2=0.5\), and \(b_o=0.1\). Calculate the output weighted sum,
+	sigmoid output, predicted class, and BCE loss for \(y=1\).}
+
+\exercisebox{Exercise A5: Trainable parameters}{Calculate the number of
+	weights, biases, and total trainable parameters for architectures
+	\(3\!-\!1\), \(3\!-\!2\!-\!1\), and \(3\!-\!3\!-\!1\).
+	For two fully connected adjacent layers,
+	\(N_{\mathrm{parameters}}=n_i n_j+n_j\).}
+
+\subsection{A5. Worked Example: One Gradient-Descent Update}
+For a single sigmoid neuron, let
+$x_1=0.6$, $x_2=0.8$, $w_1=0.5$, $w_2=-0.4$, $b=0.1$, $y=1$.
+\[
+z=0.5(0.6)-0.4(0.8)+0.1=0.08,\quad
+\hat y=\sigma(0.08)\approx0.5200,\quad
+L=-\ln(0.5200)\approx0.6539.
+\]
+For sigmoid + BCE the output error term is
+$\delta=\hat y-y=0.5200-1=-0.4800$, giving gradients
+$\frac{\partial L}{\partial w_1}=\delta x_1=-0.288$,
+$\frac{\partial L}{\partial w_2}=\delta x_2=-0.384$,
+$\frac{\partial L}{\partial b}=\delta=-0.480$.
+With \(\eta=0.1\),
+$\theta_{\mathrm{new}}=\theta_{\mathrm{old}}-\eta\nabla_\theta L$:
+\[
+w_1'=0.5288,\qquad
+w_2'=-0.3616,\qquad
+b'=0.1480.
+\]
+
+% =================================================
+\section{Part B -- Solved Hands-on Exercise: Binary Classification (2--2--1 ANN)}
+% =================================================
+
+\conceptbox{Problem}{An ANN predicts whether a student passes an
+	examination. Inputs: \(x_1\) = normalized attendance, \(x_2\) =
+	normalized assignment score. Target: \(y=1\) (Pass), \(y=0\) (Fail).
+	One student has \(\mathbf{x}=[0.80,\,0.60]^T\), \(y=1\).}
+
+\section*{Network Architecture and Parameters}
+
+\begin{minipage}[c]{0.55\textwidth}
+	The hidden-layer weights (rows = features, columns = hidden
+	neurons) and biases are
+	\[
+	W^{(1)}=
+	\begin{bmatrix}
+		0.5 & -0.3\\
+		0.4 & 0.2
+	\end{bmatrix},
+	\quad
+	\mathbf{b}^{(1)}=
+	\begin{bmatrix}
+		0.1 & -0.1
+	\end{bmatrix},
+	\]
+	and the output-layer parameters are
+	\[
+	\mathbf{w}^{(2)}=
+	\begin{bmatrix}
+		0.7\\
+		-0.5
+	\end{bmatrix},
+	\qquad b^{(2)}=0.2.
+	\]
+	\[
+	\sigma(z)=\frac{1}{1+e^{-z}}.
+	\]
+\end{minipage}\hfill
+\begin{minipage}[c]{0.41\textwidth}
+	\centering
+	\begin{tikzpicture}[>=stealth]
+		\node[neuron,fill=lightgold] (x1) {$x_1$};
+		\node[neuron,fill=lightgold,below=6mm of x1] (x2) {$x_2$};
+		\node[neuron,right=13mm of x1,yshift=-8mm] (h1) {$h_1$};
+		\node[neuron,right=13mm of x2,yshift=8mm] (h2) {$h_2$};
+		\node[neuron,fill=lightgold,right=13mm of h1,yshift=-8mm] (o) {$\hat y$};
+		\draw[netline] (x1) -- (h1) node[wlabel,pos=.4,above,sloped] {$0.5$};
+		\draw[netline] (x1) -- (h2) node[wlabel,pos=.3,above,sloped] {$-0.3$};
+		\draw[netline] (x2) -- (h1) node[wlabel,pos=.45] {$0.4$};
+		\draw[netline] (x2) -- (h2) node[wlabel,pos=.45] {$0.2$};
+		\draw[netline] (h1) -- (o) node[wlabel,pos=.4,above,sloped] {$0.7$};
+		\draw[netline] (h2) -- (o) node[wlabel,pos=.4,below,sloped] {$-0.5$};
+		\node[below=7.5mm of h2,font=\tiny] {$b^{(2)}=0.2$};
+	\end{tikzpicture}
+	
+	\textbf{Architecture:} input (2) $\rightarrow$ hidden (2)
+	$\rightarrow$ output (1), sigmoid at every layer.
+\end{minipage}
+
+\subsection*{Step-by-Step Forward Propagation}
+
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 1: Hidden-layer weighted sums}
+		\[
+		\begin{aligned}
+			z_1^{(1)} &=x_1w_{11}+x_2w_{21}+b_1\\
+			&=(0.80)(0.5)+(0.60)(0.4)\\
+			&\phantom{=}+0.1=0.40+0.24+0.10\\
+			&=\boxed{0.74}\\[2pt]
+			z_2^{(1)} &=x_1w_{12}+x_2w_{22}+b_2\\
+			&=(0.80)(-0.3)+(0.60)(0.2)\\
+			&\phantom{=}-0.1=-0.24+0.12-0.10\\
+			&=\boxed{-0.22}
+		\end{aligned}
+		\]
+	\end{stepbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 2: Hidden-layer sigmoid activation}
+		\[
+		h_1=\sigma(0.74)
+		=\frac{1}{1+e^{-0.74}}
+		\approx\boxed{0.6770}
+		\]
+		\[
+		h_2=\sigma(-0.22)
+		=\frac{1}{1+e^{0.22}}
+		\approx\boxed{0.4452}
+		\]
+		Thus the hidden-layer output is
+		\[
+		\mathbf{h}=
+		\begin{bmatrix}
+			0.6770\\
+			0.4452
+		\end{bmatrix}.
+		\]
+	\end{stepbox}
+\end{minipage}
+
+\medskip
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 3: Output-layer weighted sum}
+		\[
+		\begin{aligned}
+			z^{(2)}
+			&=w_1^{(2)}h_1+w_2^{(2)}h_2+b^{(2)}\\
+			&=(0.7)(0.6770)\\
+			&\phantom{=}+(-0.5)(0.4452)+0.2\\
+			&=0.4739-0.2226+0.2\\
+			&\approx\boxed{0.4513}
+		\end{aligned}
+		\]
+	\end{stepbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 4: Output probability}
+		\[
+		\hat y=\sigma(z^{(2)})
+		=\frac{1}{1+e^{-0.4513}}
+		\approx\boxed{0.6110}
+		\]
+		The output is the model's estimated probability of the
+		positive class (Pass), subject to the model's training
+		and calibration quality.
+	\end{stepbox}
+\end{minipage}
+
+\medskip
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 5: Probability to class label}
+		With threshold \(0.5\):
+		\[
+		\hat c=\begin{cases}
+			1, & \hat y\geq0.5,\\
+			0, & \hat y<0.5,
+		\end{cases}
+		\qquad
+		\boxed{\hat c=1\ \text{(Pass)}}
+		\]
+		The actual class is \(y=1\): the ANN classifies the
+		student as Pass \textbf{correctly}.
+	\end{stepbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 6: Binary cross-entropy loss}
+		\[
+		L=-\left[y\ln\hat y+(1-y)\ln(1-\hat y)\right]
+		\]
+		With \(y=1\), \(\hat y=0.6110\):
+		\[
+		L=-\ln(0.6110)\approx\boxed{0.4928}
+		\]
+		Correct, but the probability is far from 1 -- the
+		positive loss reflects this uncertainty.
+	\end{stepbox}
+\end{minipage}
+
+\begin{resultbox}
+	\[
+	\begin{array}{ll}
+		\text{Actual class} & y=1\;(\text{Pass})\\
+		\text{Output probability} & \hat y\approx0.6110\\
+		\text{Decision threshold} & 0.5\\
+		\text{Predicted class} & \hat c=1\;(\text{Pass})\\
+		\text{Classification result} & \text{Correct}\\
+		\text{Binary cross-entropy} & L\approx0.4928
+	\end{array}
+	\]
+\end{resultbox}
+
+% =================================================
+\section{Part C -- Solved Exercise: Multiclass Classification (3--2--2 ANN)}
+% =================================================
+
+\conceptbox{Multiclass classification}{In multiclass classification the
+output layer contains one neuron per class and the target is a one-hot
+vector. The network below has three input features, two hidden neurons,
+and two output neurons (a \(3\!-\!2\!-\!2\) architecture). The hidden
+layer uses the sigmoid activation; the output layer uses the
+\textbf{softmax} function
+\(p_i=e^{z_i}\big/\sum_j e^{z_j}\), which turns the outputs into
+class probabilities that sum to one. The same structure extends to any
+number \(C\) of classes by using \(C\) output neurons.}
+
+\textbf{Problem.} A building-monitoring application records three
+normalized features of a zone: temperature \(x_1\), humidity \(x_2\),
+and occupancy \(x_3\). Each zone is classified as
+\textbf{Class 1 = Efficient} (\(y=(1,0)\)) or
+\textbf{Class 2 = Inefficient} (\(y=(0,1)\)). One observation with true
+class \(y=(1,0)\) is
+$x=[0.60,\,0.80,\,0.40]^T$.
+
+\noindent
+\begin{minipage}[c]{0.55\textwidth}
+	Hidden-layer parameters (rows = features, columns = hidden
+	neurons):
+	\[
+	W^{(1)}=
+	\begin{bmatrix}
+		0.5 & 0.3\\
+		0.4 & 0.6\\
+		0.2 & 0.5
+	\end{bmatrix},
+	\quad
+	\mathbf{b}^{(1)}=
+	\begin{bmatrix}
+		0.1 & -0.2
+	\end{bmatrix},
+	\]
+	output-layer parameters:
+	\[
+	W^{(2)}=
+	\begin{bmatrix}
+		0.7 & -0.4\\
+		0.6 & 0.5
+	\end{bmatrix},
+	\quad
+	\mathbf{b}^{(2)}=
+	\begin{bmatrix}
+		0.05 & 0.10
+	\end{bmatrix}.
+	\]
+	Sigmoid in the hidden layer; softmax in the output layer.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.41\textwidth}
+	\centering
+	\begin{tikzpicture}[>=stealth]
+		\node[neuron,fill=lightgold] (x1) {$x_1$};
+		\node[neuron,fill=lightgold,below=5mm of x1] (x2) {$x_2$};
+		\node[neuron,fill=lightgold,below=5mm of x2] (x3) {$x_3$};
+		\node[neuron,right=12mm of x1,yshift=-8mm] (h1) {$h_1$};
+		\node[neuron,right=12mm of x2,yshift=8mm] (h2) {$h_2$};
+		\node[neuron,fill=lightgold,right=12mm of h1,yshift=-8mm] (o1) {$o_1$};
+		\node[neuron,fill=lightgold,right=12mm of h2,yshift=8mm] (o2) {$o_2$};
+		\draw[netline] (x1) -- (h1) node[wlabel,pos=.4,above,sloped] {$0.5$};
+		\draw[netline] (x1) -- (h2) node[wlabel,pos=.3,above,sloped] {$0.3$};
+		\draw[netline] (x2) -- (h1) node[wlabel,pos=.45] {$0.4$};
+		\draw[netline] (x2) -- (h2) node[wlabel,pos=.45] {$0.6$};
+		\draw[netline] (x3) -- (h1) node[wlabel,pos=.4,below,sloped] {$0.2$};
+		\draw[netline] (x3) -- (h2) node[wlabel,pos=.3,below,sloped] {$0.5$};
+		\draw[netline] (h1) -- (o1) node[wlabel,pos=.4,above,sloped] {$0.7$};
+		\draw[netline] (h1) -- (o2) node[wlabel,pos=.3,above,sloped] {$-0.4$};
+		\draw[netline] (h2) -- (o1) node[wlabel,pos=.45] {$0.6$};
+		\draw[netline] (h2) -- (o2) node[wlabel,pos=.45] {$0.5$};
+		\node[below=0.5mm of o1,font=\tiny] {Eff};
+		\node[below=0.5mm of o2,font=\tiny] {Ineff};
+	\end{tikzpicture}
+	
+	\textbf{Architecture:} input (3) $\rightarrow$ hidden (2)
+	$\rightarrow$ output (2), softmax probabilities.
+\end{minipage}
+
+\subsection*{Step-by-Step Forward Propagation, Prediction and Update}
+
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 1: Hidden-layer weighted sums}
+		\[
+		\begin{aligned}
+			z_1^{(1)} &=x_1w_{11}+x_2w_{21}\\
+			&\phantom{=}+x_3w_{31}+b_1\\
+			&=(0.60)(0.5)+(0.80)(0.4)\\
+			&\phantom{=}+(0.40)(0.2)+0.1\\
+			&=\boxed{0.80}\\[2pt]
+			z_2^{(1)} &=x_1w_{12}+x_2w_{22}\\
+			&\phantom{=}+x_3w_{32}+b_2\\
+			&=0.18+0.48+0.20-0.20\\
+			&=\boxed{0.66}
+		\end{aligned}
+		\]
+	\end{stepbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 2: Hidden-layer sigmoid activation}
+		\[
+		a_1^{(1)}=\sigma(0.80)
+		=\frac{1}{1+e^{-0.80}}
+		=\frac{1}{1+0.4493}
+		\]
+		\[
+		\approx\boxed{0.6900}
+		\]
+		\[
+		a_2^{(1)}=\sigma(0.66)
+		=\frac{1}{1+e^{-0.66}}
+		=\frac{1}{1+0.5169}
+		\]
+		\[
+		\approx\boxed{0.6592}
+		\]
+	\end{stepbox}
+\end{minipage}
+
+\medskip
+\noindent
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 3: Output-layer weighted sums}
+		\[
+		\begin{aligned}
+			z_1^{(2)} &=a_1^{(1)}v_{11}+a_2^{(1)}v_{21}+c_1\\
+			&=(0.6900)(0.7)\\
+			&\phantom{=}+(0.6592)(0.6)+0.05\\
+			&=\boxed{0.9285}\\[2pt]
+			z_2^{(2)} &=a_1^{(1)}v_{12}+a_2^{(1)}v_{22}+c_2\\
+			&=(0.6900)(-0.4)\\
+			&\phantom{=}+(0.6592)(0.5)+0.10\\
+			&=\boxed{0.1536}
+		\end{aligned}
+		\]
+	\end{stepbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+	\begin{stepbox}{Step 4: Softmax activation}
+		\[
+		e^{0.9285}\approx 2.5308
+		\]
+		\[
+		e^{0.1536}\approx 1.1661
+		\]
+		\[
+		\textstyle\sum_j e^{z_j^{(2)}}\approx 3.6969
+		\]
+		Therefore the class probabilities are
+		\[
+		P_1=\frac{2.5308}{3.6969}\approx\boxed{0.6846}
+		\]
+		\[
+		P_2=\frac{1.1661}{3.6969}\approx\boxed{0.3154}
+		\]
+		The probabilities sum to one, as softmax guarantees.
+	\end{stepbox}
+\end{minipage}
+
+\medskip
+\begin{stepbox}{Step 5: Predict, compute the loss, and update one weight}
+	By the argmax rule the network predicts
+	\(\hat c=1\) (Efficient), which matches the true class.
+	The multiclass cross-entropy loss for the one-hot target
+	\(y=(1,0)\) is
+	\[
+	L=-\ln p_1=-\ln(0.6846)\approx\boxed{0.3788}.
+	\]
+	For one backpropagation update (learning rate \(\eta=0.5\)), the
+	output delta for neuron 1 is
+	\[
+	\delta_1^{(2)}=p_1-y_1=0.6846-1=-0.3154,
+	\]
+	so the gradient for the weight \(v_{11}\) is
+	\[
+	\frac{\partial L}{\partial v_{11}}
+	=\delta_1^{(2)}\,a_1^{(1)}
+	=(-0.3154)(0.6900)\approx-0.2176,
+	\]
+	and the updated weight is
+	\[
+	v_{11}^{\text{new}}
+	=0.7-\eta\,(-0.2176)
+	=0.7+0.1088
+	=\boxed{0.8088}.
+	\]
+\end{stepbox}
+
+\begin{resultbox}
+	\[
+	\begin{array}{ll}
+		\text{Actual class} & y=(1,0)\;(\text{Class 1 = Efficient})\\
+		\text{Output probabilities} & P_1\approx0.6846,\;
+		P_2\approx0.3154\\
+		\text{Prediction rule} & \text{argmax (softmax outputs)}\\
+		\text{Predicted class} & \hat c=1\;(\text{Efficient})\\
+		\text{Classification result} & \text{Correct}\\
+		\text{Cross-entropy loss} & L\approx0.3788\\
+		\text{Updated weight } v_{11}\;(\eta=0.5) & \approx0.8088
+	\end{array}
+	\]
+\end{resultbox}
+
+
+\end{document}

@@ -1,0 +1,1295 @@
+
+\documentclass[11pt,a4paper]{article}
+
+% =========================================================
+% PACKAGES
+% =========================================================
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{multicol}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% =========================================================
+% COLORS
+% =========================================================
+\definecolor{bluecol}{RGB}{40,100,180}
+\definecolor{greencol}{RGB}{40,140,80}
+\definecolor{orangecol}{RGB}{230,130,30}
+\definecolor{redcol}{RGB}{190,50,50}
+\definecolor{lightblue}{RGB}{230,242,255}
+\definecolor{lightgreen}{RGB}{230,248,235}
+\definecolor{lightorange}{RGB}{255,244,225}
+
+% =========================================================
+% BOXES
+% =========================================================
+\newtcolorbox{exercisebox}{
+	colback=lightblue,
+	colframe=bluecol,
+	title=Exercise,
+	fonttitle=\bfseries
+}
+
+\newtcolorbox{solutionbox}{
+	colback=lightgreen,
+	colframe=greencol,
+	title=Solution,
+	fonttitle=\bfseries
+}
+
+\newtcolorbox{notebox}{
+	colback=lightorange,
+	colframe=orangecol,
+	title=Note,
+	fonttitle=\bfseries
+}
+
+% =========================================================
+% HEADER
+% =========================================================
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Clustering Algorithms and Evaluation}
+\rhead{In-Class Exercises}
+\cfoot{\thepage}
+
+\setlist[enumerate]{itemsep=5pt}
+\setlist[itemize]{itemsep=4pt}
+
+% =========================================================
+% DOCUMENT
+% =========================================================
+\begin{document}
+	
+	\begin{center}
+		{\Large\bfseries In-Class Exercises: Clustering and Cluster Evaluation}\\[5pt]
+		{\large K-Means, Elbow Method, Hierarchical Clustering,
+			DBSCAN, WCSS, and Silhouette Coefficient}\\[8pt]
+	\end{center}
+	
+	\begin{notebox}
+		This worksheet contains exercises followed by complete worked solutions.
+		Attempt the exercises before referring to the solution section.
+	\end{notebox}
+	
+	% =========================================================
+	% EXERCISES ONLY
+	% =========================================================
+	\section*{Part A: Exercises}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 1: K-Means Clustering}
+	
+	Consider the following six one-dimensional observations:
+	
+	\[
+	X=\{2,3,4,10,11,12\}
+	\]
+	
+	Suppose we want to partition the observations into
+	$K=2$ clusters.
+	
+	The initial centroids are:
+	
+	\[
+	\mu_1^{(0)}=2,\qquad \mu_2^{(0)}=10
+	\]
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Calculate the distance of each observation
+			from the two initial centroids.
+			\item Assign each observation to its nearest centroid.
+			\item Determine the two clusters after the first assignment.
+			\item Calculate the new centroid of each cluster.
+			\item Repeat the assignment step using the updated centroids.
+			\item Determine whether the clusters have converged.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\vspace{0.3cm}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 2: Choosing $K$ Using the Elbow Method}
+	
+	Consider the dataset:
+	
+	\[
+	X=\{1,2,3,8,9,10\}
+	\]
+	
+	The following WCSS values have been obtained for different
+	numbers of clusters:
+	
+	\begin{center}
+		\begin{tabular}{c|c}
+			\toprule
+			Number of clusters ($K$) & WCSS\\
+			\midrule
+			1 & 77.5\\
+			2 & 4.0\\
+			3 & 2.5\\
+			4 & 1.0\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Plot WCSS against the number of clusters $K$.
+			\item Identify the point where the decrease in WCSS
+			begins to slow down.
+			\item Using the Elbow Method, suggest a suitable value of $K$.
+			\item Explain why the lowest WCSS value is not necessarily
+			the best choice for $K$.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\vspace{0.3cm}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 3: Hierarchical Clustering}
+	
+	Consider the following four one-dimensional observations:
+	
+	\[
+	X=\{1,2,6,9\}
+	\]
+	
+	Apply agglomerative hierarchical clustering using
+	\textbf{single linkage}.
+	
+	Single linkage defines the distance between two clusters
+	as the minimum distance between any pair of observations
+	belonging to the two clusters.
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Calculate the pairwise distances between observations.
+			\item Identify the first two observations to merge.
+			\item Calculate the distance between the resulting clusters
+			and the remaining observations.
+			\item Identify the second merge.
+			\item Identify the final merge.
+			\item Draw a dendrogram showing the merging process
+			and the corresponding merge distances.
+			\item If the dendrogram is cut to obtain two clusters,
+			identify the resulting clusters.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\vspace{0.3cm}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 4: DBSCAN Clustering}
+	
+	Consider the following one-dimensional observations:
+	
+	\[
+	X=\{1.0,1.1,1.2,5.0,5.1,5.2,9.0\}
+	\]
+	
+	Apply DBSCAN using:
+	
+	\[
+	\varepsilon=0.25,\qquad \text{MinPts}=3
+	\]
+	
+	For this exercise, MinPts includes the observation
+	itself when counting the points in its $\varepsilon$-neighborhood.
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Determine the $\varepsilon$-neighborhood of each observation.
+			\item Identify the core points.
+			\item Identify any border points.
+			\item Identify any noise points.
+			\item Determine the clusters formed by DBSCAN.
+			\item Explain how DBSCAN differs from K-Means
+			in identifying clusters.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\vspace{0.3cm}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 5: Calculate WCSS}
+	
+	Consider the following two clusters:
+	
+	\[
+	C_1=\{(1,2),(2,2),(3,2)\}
+	\]
+	
+	\[
+	C_2=\{(8,8),(9,8),(10,8)\}
+	\]
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Calculate the centroid of cluster $C_1$.
+			\item Calculate the centroid of cluster $C_2$.
+			\item Calculate the squared Euclidean distance
+			from each observation to its assigned centroid.
+			\item Calculate the WCSS of cluster $C_1$.
+			\item Calculate the WCSS of cluster $C_2$.
+			\item Calculate the total WCSS of the clustering.
+			\item Explain what the WCSS value indicates.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\vspace{0.3cm}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 6: Silhouette Coefficient}
+	
+	Consider the following two clusters:
+	
+	\[
+	C_1=\{2,3,4\},\qquad C_2=\{8,9,10\}
+	\]
+	
+	Evaluate observation $i=4$, which belongs to cluster $C_1$.
+	
+	The Silhouette Coefficient is:
+	
+	\[
+	s(i)=\frac{b(i)-a(i)}
+	{\max\{a(i),b(i)\}}
+	\]
+	
+	where:
+	
+	\begin{itemize}
+		\item $a(i)$ is the average distance from observation $i$
+		to the other observations in its own cluster.
+		\item $b(i)$ is the minimum average distance from observation $i$
+		to observations in another cluster.
+	\end{itemize}
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Calculate $a(i)$ for observation $i=4$.
+			\item Calculate $b(i)$ for observation $i=4$.
+			\item Calculate the Silhouette Coefficient $s(i)$.
+			\item Interpret the resulting score.
+			\item Explain what a Silhouette Coefficient near $+1$,
+			$0$, and $-1$ indicates.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\vspace{0.3cm}
+	
+	% ---------------------------------------------------------
+	\subsection*{Exercise 7: Average Silhouette Score}
+	
+	Using the same dataset:
+	
+	\[
+	C_1=\{2,3,4\},\qquad C_2=\{8,9,10\}
+	\]
+	
+	Calculate the Silhouette Coefficient for each observation.
+	
+	\begin{exercisebox}
+		\begin{enumerate}
+			\item Calculate $a(i)$ and $b(i)$ for each observation.
+			\item Calculate the individual Silhouette Coefficient
+			for each observation.
+			\item Calculate the average Silhouette Score
+			across all six observations.
+			\item Interpret the average Silhouette Score.
+		\end{enumerate}
+	\end{exercisebox}
+	
+	\newpage
+	
+	% =========================================================
+	% SOLUTIONS
+	% =========================================================
+	\section*{Part B: Complete Solutions}
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 1: K-Means Clustering}
+	
+	Given:
+	
+	\[
+	X=\{2,3,4,10,11,12\}
+	\]
+	
+	Initial centroids:
+	
+	\[
+	\mu_1^{(0)}=2,\qquad \mu_2^{(0)}=10
+	\]
+	
+	\textbf{Step 1: Calculate distances to the initial centroids}
+	
+	For one-dimensional data, the distance is:
+	
+	\[
+	d(x,\mu)=|x-\mu|
+	\]
+	
+	\begin{center}
+		\begin{tabular}{c|c|c|c}
+			\toprule
+			Observation & $d(x,\mu_1)$ & $d(x,\mu_2)$ & Assignment\\
+			\midrule
+			2  & 0 & 8 & $C_1$\\
+			3  & 1 & 7 & $C_1$\\
+			4  & 2 & 6 & $C_1$\\
+			10 & 8 & 0 & $C_2$\\
+			11 & 9 & 1 & $C_2$\\
+			12 & 10 & 2 & $C_2$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Step 2: Assign observations to clusters}
+	
+	The resulting clusters are:
+	
+	\[
+	C_1=\{2,3,4\}
+	\]
+	
+	\[
+	C_2=\{10,11,12\}
+	\]
+	
+	\textbf{Step 3: Update the centroids}
+	
+	The centroid is the arithmetic mean of the observations
+	assigned to each cluster.
+	
+	For $C_1$:
+	
+	\[
+	\begin{aligned}
+		\mu_1&=\frac{2+3+4}{3}\\
+		&=\frac{9}{3}\\
+		&=\boxed{3}
+	\end{aligned}
+	\]
+	
+	For $C_2$:
+	
+	\[
+	\begin{aligned}
+		\mu_2&=\frac{10+11+12}{3}\\
+		&=\frac{33}{3}\\
+		&=\boxed{11}
+	\end{aligned}
+	\]
+	
+	\textbf{Step 4: Repeat the assignment}
+	
+	Using the updated centroids:
+	
+	\[
+	\mu_1=3,\qquad \mu_2=11
+	\]
+	
+	\begin{center}
+		\begin{tabular}{c|c|c|c}
+			\toprule
+			Observation & $d(x,3)$ & $d(x,11)$ & Assignment\\
+			\midrule
+			2  & 1 & 9  & $C_1$\\
+			3  & 0 & 8  & $C_1$\\
+			4  & 1 & 7  & $C_1$\\
+			10 & 7 & 1  & $C_2$\\
+			11 & 8 & 0  & $C_2$\\
+			12 & 9 & 1  & $C_2$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	The assignments do not change.
+	
+	Therefore, K-Means has converged.
+	
+	\[
+	\boxed{C_1=\{2,3,4\},\quad C_2=\{10,11,12\}}
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=12cm,
+				height=4.5cm,
+				xmin=0,xmax=14,
+				ymin=0,ymax=1.5,
+				axis lines=middle,
+				xtick={2,3,4,10,11,12},
+				ytick=\empty,
+				xlabel={Observation value},
+				ylabel={},
+				clip=false
+				]
+				\addplot[only marks,mark=*,bluecol,mark size=3]
+				coordinates {(2,0.5)(3,0.5)(4,0.5)};
+				
+				\addplot[only marks,mark=*,orangecol,mark size=3]
+				coordinates {(10,0.5)(11,0.5)(12,0.5)};
+				
+				\draw[bluecol,thick] (axis cs:3,0.5)--(axis cs:3,1.15);
+				\draw[orangecol,thick] (axis cs:11,0.5)--(axis cs:11,1.15);
+				
+				\node[bluecol] at (axis cs:3,1.3) {$\mu_1=3$};
+				\node[orangecol] at (axis cs:11,1.3) {$\mu_2=11$};
+				
+				\node[bluecol] at (axis cs:3,0.1) {$C_1$};
+				\node[orangecol] at (axis cs:11,0.1) {$C_2$};
+			\end{axis}
+		\end{tikzpicture}
+	\end{center}
+	
+	\begin{solutionbox}
+		K-Means partitions the observations into two clusters
+		and iteratively updates the centroids until the assignments
+		no longer change.
+	\end{solutionbox}
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 2: Elbow Method}
+	
+	Given:
+	
+	\begin{center}
+		\begin{tabular}{c|c}
+			\toprule
+			$K$ & WCSS\\
+			\midrule
+			1 & 77.5\\
+			2 & 4.0\\
+			3 & 2.5\\
+			4 & 1.0\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Step 1: Plot WCSS against $K$}
+	
+	\begin{center}
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=12cm,
+				height=7cm,
+				xlabel={Number of clusters ($K$)},
+				ylabel={WCSS},
+				xmin=0.5,xmax=4.5,
+				ymin=0,ymax=85,
+				xtick={1,2,3,4},
+				grid=major,
+				mark size=3
+				]
+				\addplot[
+				bluecol,
+				thick,
+				mark=*]
+				coordinates {
+					(1,77.5)
+					(2,4)
+					(3,2.5)
+					(4,1)
+				};
+			\end{axis}
+		\end{tikzpicture}
+	\end{center}
+	
+	\textbf{Step 2: Interpret the graph}
+	
+	The WCSS decreases substantially when moving from
+	$K=1$ to $K=2$:
+	
+	\[
+	77.5 \longrightarrow 4.0
+	\]
+	
+	However, the decrease is much smaller when increasing
+	the number of clusters beyond two.
+	
+	\[
+	4.0 \longrightarrow 2.5 \longrightarrow 1.0
+	\]
+	
+	\textbf{Step 3: Identify the elbow}
+	
+	The major change in the rate of WCSS reduction occurs
+	around $K=2$.
+	
+	Therefore, a reasonable choice is:
+	
+	\[
+	\boxed{K=2}
+	\]
+	
+	\begin{solutionbox}
+		The Elbow Method suggests $K=2$ because the WCSS
+		decreases dramatically up to two clusters, after which
+		the additional reduction is relatively small.
+		
+		The elbow is a heuristic rather than a mathematically
+		guaranteed optimal solution.
+	\end{solutionbox}
+	
+	\textbf{Why not choose $K=4$?}
+	
+	WCSS generally decreases as the number of clusters increases.
+	If every observation were assigned its own cluster,
+	the WCSS would be zero.
+	
+	However, such a clustering would not necessarily provide
+	a useful or meaningful grouping of the data.
+	
+	The Elbow Method seeks a balance between compactness
+	and the number of clusters.
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 3: Hierarchical Clustering}
+	
+	Given:
+	
+	\[
+	X=\{1,2,6,9\}
+	\]
+	
+	We use single linkage.
+	
+	\textbf{Step 1: Calculate pairwise distances}
+	
+	\[
+	d(x_i,x_j)=|x_i-x_j|
+	\]
+	
+	\begin{center}
+		\begin{tabular}{c|cccc}
+			\toprule
+			& 1 & 2 & 6 & 9\\
+			\midrule
+			1 & 0 & 1 & 5 & 8\\
+			2 & 1 & 0 & 4 & 7\\
+			6 & 5 & 4 & 0 & 3\\
+			9 & 8 & 7 & 3 & 0\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Step 2: First merge}
+	
+	The smallest distance is:
+	
+	\[
+	d(1,2)=1
+	\]
+	
+	Therefore, observations 1 and 2 merge first.
+	
+	\[
+	C_1=\{1,2\}
+	\]
+	
+	\textbf{Step 3: Second merge}
+	
+	The remaining observations are 6 and 9.
+	
+	\[
+	d(6,9)=3
+	\]
+	
+	The cluster:
+	
+	\[
+	C_2=\{6,9\}
+	\]
+	
+	is formed at distance 3.
+	
+	\textbf{Step 4: Calculate the distance between clusters}
+	
+	Using single linkage:
+	
+	\[
+	d(C_1,C_2)=
+	\min\{d(1,6),d(1,9),d(2,6),d(2,9)\}
+	\]
+	
+	\[
+	d(C_1,C_2)=\min\{5,8,4,7\}
+	\]
+	
+	\[
+	\boxed{d(C_1,C_2)=4}
+	\]
+	
+	The final merge occurs at distance 4.
+	
+	\textbf{Step 5: Dendrogram}
+	
+	\begin{center}
+		\begin{tikzpicture}[
+			every node/.style={font=\small},
+			line width=1pt
+			]
+			
+			% Observation positions
+			\node at (0,0) {1};
+			\node at (1,0) {2};
+			\node at (3,0) {6};
+			\node at (4,0) {9};
+			
+			% First merge
+			\draw (0,0.15)--(0,1);
+			\draw (1,0.15)--(1,1);
+			\draw (0,1)--(1,1);
+			\node at (0.5,1.25) {1};
+			
+			% Second merge
+			\draw (3,0.15)--(3,2);
+			\draw (4,0.15)--(4,2);
+			\draw (3,2)--(4,2);
+			\node at (3.5,2.25) {3};
+			
+			% Final merge
+			\draw (0.5,1)--(0.5,3);
+			\draw (3.5,2)--(3.5,3);
+			\draw (0.5,3)--(3.5,3);
+			\node at (2,3.25) {4};
+			
+		\end{tikzpicture}
+	\end{center}
+	
+	\textbf{Step 6: Cut the dendrogram at distance 3}
+	
+	The clusters are:
+	
+	\[
+	\boxed{C_1=\{1,2\}}
+	\]
+	
+	\[
+	\boxed{C_2=\{6,9\}}
+	\]
+	
+	\begin{solutionbox}
+		Agglomerative hierarchical clustering starts with individual
+		observations and repeatedly merges the closest clusters.
+		
+		Single linkage uses the minimum distance between
+		observations in two different clusters.
+	\end{solutionbox}
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 4: DBSCAN}
+	
+	Given:
+	
+	\[
+	X=\{1.0,1.1,1.2,5.0,5.1,5.2,9.0\}
+	\]
+	
+	\[
+	\varepsilon=0.25,\qquad \text{MinPts}=3
+	\]
+	
+	MinPts includes the point itself.
+	
+	\textbf{Step 1: Identify $\varepsilon$-neighborhoods}
+	
+	The neighborhood of a point contains observations
+	within distance 0.25.
+	
+	\begin{center}
+		\begin{tabular}{c|c}
+			\toprule
+			Observation & $\varepsilon$-neighborhood\\
+			\midrule
+			1.0 & $\{1.0,1.1,1.2\}$\\
+			1.1 & $\{1.0,1.1,1.2\}$\\
+			1.2 & $\{1.0,1.1,1.2\}$\\
+			5.0 & $\{5.0,5.1,5.2\}$\\
+			5.1 & $\{5.0,5.1,5.2\}$\\
+			5.2 & $\{5.0,5.1,5.2\}$\\
+			9.0 & $\{9.0\}$\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Step 2: Identify core points}
+	
+	A core point must have at least three points
+	in its $\varepsilon$-neighborhood, including itself.
+	
+	The points:
+	
+	\[
+	1.0,\;1.1,\;1.2
+	\]
+	
+	have three points in their neighborhoods.
+	
+	Therefore, they are core points.
+	
+	Similarly:
+	
+	\[
+	5.0,\;5.1,\;5.2
+	\]
+	
+	are core points.
+	
+	The observation 9.0 has only itself in its neighborhood
+	and is therefore not a core point.
+	
+	\textbf{Step 3: Identify clusters and noise}
+	
+	\[
+	\boxed{C_1=\{1.0,1.1,1.2\}}
+	\]
+	
+	\[
+	\boxed{C_2=\{5.0,5.1,5.2\}}
+	\]
+	
+	\[
+	\boxed{\text{Noise}=\{9.0\}}
+	\]
+	
+	\textbf{Step 4: Visual representation}
+	
+	\begin{center}
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=12cm,
+				height=4.5cm,
+				xmin=0,xmax=10,
+				ymin=0,ymax=1.5,
+				axis lines=middle,
+				xtick={1,1.1,1.2,5,5.1,5.2,9},
+				xticklabels={1.0,1.1,1.2,5.0,5.1,5.2,9.0},
+				ytick=\empty,
+				xlabel={Observation value},
+				clip=false
+				]
+				
+				\addplot[
+				only marks,
+				mark=*,
+				bluecol,
+				mark size=3
+				]
+				coordinates {(1,0.5)(1.1,0.5)(1.2,0.5)};
+				
+				\addplot[
+				only marks,
+				mark=*,
+				greencol,
+				mark size=3
+				]
+				coordinates {(5,0.5)(5.1,0.5)(5.2,0.5)};
+				
+				\addplot[
+				only marks,
+				mark=x,
+				redcol,
+				mark size=4
+				]
+				coordinates {(9,0.5)};
+				
+				\node[bluecol] at (axis cs:1.1,1.1) {$C_1$};
+				\node[greencol] at (axis cs:5.1,1.1) {$C_2$};
+				\node[redcol] at (axis cs:9,1.1) {Noise};
+				
+			\end{axis}
+		\end{tikzpicture}
+	\end{center}
+	
+	\begin{solutionbox}
+		DBSCAN identifies dense regions based on $\varepsilon$
+		and MinPts. It does not require the number of clusters
+		to be specified in advance and can identify noise.
+	\end{solutionbox}
+	
+	\textbf{How DBSCAN differs from K-Means}
+	
+	\begin{center}
+		\begin{tabular}{p{4cm}|p{4cm}}
+			\toprule
+			K-Means & DBSCAN\\
+			\midrule
+			Requires $K$ in advance & Does not require $K$\\
+			Uses centroids & Uses density\\
+			Sensitive to outliers & Can label points as noise\\
+			Typically favors compact clusters & Can identify clusters with irregular shapes\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 5: WCSS Calculation}
+	
+	Given:
+	
+	\[
+	C_1=\{(1,2),(2,2),(3,2)\}
+	\]
+	
+	\[
+	C_2=\{(8,8),(9,8),(10,8)\}
+	\]
+	
+	\textbf{Step 1: Calculate centroid of $C_1$}
+	
+	\[
+	\mu_1=
+	\left(
+	\frac{1+2+3}{3},
+	\frac{2+2+2}{3}
+	\right)
+	\]
+	
+	\[
+	\boxed{\mu_1=(2,2)}
+	\]
+	
+	\textbf{Step 2: Calculate centroid of $C_2$}
+	
+	\[
+	\mu_2=
+	\left(
+	\frac{8+9+10}{3},
+	\frac{8+8+8}{3}
+	\right)
+	\]
+	
+	\[
+	\boxed{\mu_2=(9,8)}
+	\]
+	
+	\textbf{Step 3: Calculate squared distances in $C_1$}
+	
+	The squared Euclidean distance is:
+	
+	\[
+	d^2(x,\mu)=
+	(x_1-\mu_1)^2+(x_2-\mu_2)^2
+	\]
+	
+	For $(1,2)$:
+	
+	\[
+	d^2((1,2),(2,2))=(1-2)^2+(2-2)^2=1
+	\]
+	
+	For $(2,2)$:
+	
+	\[
+	d^2((2,2),(2,2))=0
+	\]
+	
+	For $(3,2)$:
+	
+	\[
+	d^2((3,2),(2,2))=(3-2)^2+(2-2)^2=1
+	\]
+	
+	Therefore:
+	
+	\[
+	WCSS_1=1+0+1
+	\]
+	
+	\[
+	\boxed{WCSS_1=2}
+	\]
+	
+	\textbf{Step 4: Calculate squared distances in $C_2$}
+	
+	For $(8,8)$:
+	
+	\[
+	d^2((8,8),(9,8))=(8-9)^2+(8-8)^2=1
+	\]
+	
+	For $(9,8)$:
+	
+	\[
+	d^2((9,8),(9,8))=0
+	\]
+	
+	For $(10,8)$:
+	
+	\[
+	d^2((10,8),(9,8))=(10-9)^2+(8-8)^2=1
+	\]
+	
+	Therefore:
+	
+	\[
+	WCSS_2=1+0+1
+	\]
+	
+	\[
+	\boxed{WCSS_2=2}
+	\]
+	
+	\textbf{Step 5: Calculate total WCSS}
+	
+	\[
+	WCSS=WCSS_1+WCSS_2
+	\]
+	
+	\[
+	WCSS=2+2
+	\]
+	
+	\[
+	\boxed{WCSS=4}
+	\]
+	
+	\begin{center}
+		\begin{tikzpicture}
+			\begin{axis}[
+				width=12cm,
+				height=6cm,
+				xmin=0,xmax=11,
+				ymin=0,ymax=10,
+				xlabel={$x_1$},
+				ylabel={$x_2$},
+				grid=major,
+				clip=false
+				]
+				
+				\addplot[
+				only marks,
+				mark=*,
+				bluecol,
+				mark size=3
+				]
+				coordinates {(1,2)(2,2)(3,2)};
+				
+				\addplot[
+				only marks,
+				mark=square*,
+				orangecol,
+				mark size=3
+				]
+				coordinates {(8,8)(9,8)(10,8)};
+				
+				\addplot[
+				only marks,
+				mark=star,
+				redcol,
+				mark size=5
+				]
+				coordinates {(2,2)(9,8)};
+				
+				\node[bluecol] at (axis cs:2,3) {$\mu_1=(2,2)$};
+				\node[orangecol] at (axis cs:9,9) {$\mu_2=(9,8)$};
+				
+				\draw[bluecol,dashed] (axis cs:1,2)--(axis cs:2,2);
+				\draw[bluecol,dashed] (axis cs:3,2)--(axis cs:2,2);
+				\draw[orangecol,dashed] (axis cs:8,8)--(axis cs:9,8);
+				\draw[orangecol,dashed] (axis cs:10,8)--(axis cs:9,8);
+				
+			\end{axis}
+		\end{tikzpicture}
+	\end{center}
+	
+	\begin{solutionbox}
+		The total WCSS is 4.
+		
+		This value represents the total squared distance of
+		observations from their assigned cluster centroids.
+		
+		Lower WCSS generally indicates more compact clusters
+		for a fixed number of clusters.
+	\end{solutionbox}
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 6: Silhouette Coefficient}
+	
+	Given:
+	
+	\[
+	C_1=\{2,3,4\},\qquad C_2=\{8,9,10\}
+	\]
+	
+	Evaluate observation:
+	
+	\[
+	i=4
+	\]
+	
+	\textbf{Step 1: Calculate $a(i)$}
+	
+	The other points in $C_1$ are 2 and 3.
+	
+	\[
+	\begin{aligned}
+		a(i)&=\frac{|4-2|+|4-3|}{2}\\
+		&=\frac{2+1}{2}\\
+		&=\boxed{1.5}
+	\end{aligned}
+	\]
+	
+	\textbf{Step 2: Calculate $b(i)$}
+	
+	The observations in the other cluster are 8, 9, and 10.
+	
+	\[
+	\begin{aligned}
+		b(i)&=\frac{|4-8|+|4-9|+|4-10|}{3}\\
+		&=\frac{4+5+6}{3}\\
+		&=\frac{15}{3}\\
+		&=\boxed{5}
+	\end{aligned}
+	\]
+	
+	\textbf{Step 3: Calculate the Silhouette Coefficient}
+	
+	\[
+	s(i)=\frac{b(i)-a(i)}
+	{\max\{a(i),b(i)\}}
+	\]
+	
+	Substitute the values:
+	
+	\[
+	\begin{aligned}
+		s(i)&=\frac{5-1.5}{\max\{1.5,5\}}\\
+		&=\frac{3.5}{5}\\
+		&=\boxed{0.7}
+	\end{aligned}
+	\]
+	
+	\textbf{Step 4: Interpret the result}
+	
+	The score is:
+	
+	\[
+	s(i)=0.7
+	\]
+	
+	This indicates that observation 4 is reasonably well
+	assigned to its cluster.
+	
+	Its average distance to its own cluster is relatively
+	small compared with its average distance to the nearest
+	alternative cluster.
+	
+	\begin{solutionbox}
+		A Silhouette Coefficient of 0.7 indicates a reasonably
+		good cluster assignment because the observation is
+		closer to its own cluster than to the nearest alternative
+		cluster.
+	\end{solutionbox}
+	
+	% ---------------------------------------------------------
+	\subsection*{Solution 7: Average Silhouette Score}
+	
+	Given:
+	
+	\[
+	C_1=\{2,3,4\},\qquad C_2=\{8,9,10\}
+	\]
+	
+	The clusters are symmetric, so the individual calculations
+	for corresponding points in the two clusters are the same.
+	
+	\textbf{Observation 2}
+	
+	\[
+	a(2)=\frac{|2-3|+|2-4|}{2}
+	=\frac{1+2}{2}=1.5
+	\]
+	
+	\[
+	b(2)=\frac{|2-8|+|2-9|+|2-10|}{3}
+	=\frac{6+7+8}{3}=7
+	\]
+	
+	\[
+	\begin{aligned}
+		s(2)&=\frac{7-1.5}{7}\\
+		&=\frac{5.5}{7}\\
+		&\approx\boxed{0.786}
+	\end{aligned}
+	\]
+	
+	\textbf{Observation 3}
+	
+	\[
+	a(3)=\frac{|3-2|+|3-4|}{2}
+	=\frac{1+1}{2}=1
+	\]
+	
+	\[
+	b(3)=\frac{|3-8|+|3-9|+|3-10|}{3}
+	=\frac{5+6+7}{3}=6
+	\]
+	
+	\[
+	\begin{aligned}
+		s(3)&=\frac{6-1}{6}\\
+		&=\frac{5}{6}\\
+		&\approx\boxed{0.833}
+	\end{aligned}
+	\]
+	
+	\textbf{Observation 4}
+	
+	From the previous exercise:
+	
+	\[
+	a(4)=1.5,\qquad b(4)=5
+	\]
+	
+	\[
+	\begin{aligned}
+		s(4)&=\frac{5-1.5}{5}\\
+		&=\frac{3.5}{5}\\
+		&=\boxed{0.700}
+	\end{aligned}
+	\]
+	
+	\textbf{Observation 8}
+	
+	\[
+	a(8)=\frac{|8-9|+|8-10|}{2}
+	=\frac{1+2}{2}=1.5
+	\]
+	
+	\[
+	b(8)=\frac{|8-2|+|8-3|+|8-4|}{3}
+	=\frac{6+5+4}{3}=5
+	\]
+	
+	\[
+	\begin{aligned}
+		s(8)&=\frac{5-1.5}{5}\\
+		&=\boxed{0.700}
+	\end{aligned}
+	\]
+	
+	\textbf{Observation 9}
+	
+	\[
+	a(9)=\frac{|9-8|+|9-10|}{2}
+	=\frac{1+1}{2}=1
+	\]
+	
+	\[
+	b(9)=\frac{|9-2|+|9-3|+|9-4|}{3}
+	=\frac{7+6+5}{3}=6
+	\]
+	
+	\[
+	\begin{aligned}
+		s(9)&=\frac{6-1}{6}\\
+		&=\frac{5}{6}\\
+		&\approx\boxed{0.833}
+	\end{aligned}
+	\]
+	
+	\textbf{Observation 10}
+	
+	\[
+	a(10)=\frac{|10-8|+|10-9|}{2}
+	=\frac{2+1}{2}=1.5
+	\]
+	
+	\[
+	b(10)=\frac{|10-2|+|10-3|+|10-4|}{3}
+	=\frac{8+7+6}{3}=7
+	\]
+	
+	\[
+	\begin{aligned}
+		s(10)&=\frac{7-1.5}{7}\\
+		&=\frac{5.5}{7}\\
+		&\approx\boxed{0.786}
+	\end{aligned}
+	\]
+	
+	\textbf{Step 2: Summary of individual scores}
+	
+	\begin{center}
+		\begin{tabular}{c|c|c|c}
+			\toprule
+			Observation & $a(i)$ & $b(i)$ & $s(i)$\\
+			\midrule
+			2  & 1.5 & 7 & 0.786\\
+			3  & 1   & 6 & 0.833\\
+			4  & 1.5 & 5 & 0.700\\
+			8  & 1.5 & 5 & 0.700\\
+			9  & 1   & 6 & 0.833\\
+			10 & 1.5 & 7 & 0.786\\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\textbf{Step 3: Calculate the average Silhouette Score}
+	
+	\[
+	S=\frac{1}{n}\sum_{i=1}^{n}s(i)
+	\]
+	
+	For the six observations:
+	
+	\[
+	\begin{aligned}
+		S&=\frac{
+			0.786+0.833+0.700+0.700+0.833+0.786
+		}{6}\\[5pt]
+		&=\frac{4.638}{6}\\[5pt]
+		&\approx\boxed{0.773}
+	\end{aligned}
+	\]
+	
+	\begin{solutionbox}
+		The average Silhouette Score is approximately 0.773.
+		
+		This indicates that the clustering has reasonably well-separated
+		clusters, with observations generally closer to their own
+		cluster than to the nearest alternative cluster.
+	\end{solutionbox}
+	
+	% =========================================================
+	% SUMMARY
+	% =========================================================
+	\section*{Summary of Learning Outcomes}
+	
+	After completing these exercises, students should be able to:
+	
+	\begin{itemize}
+		\item Apply K-Means clustering manually.
+		\item Update cluster centroids and assign observations.
+		\item Use the Elbow Method to suggest a suitable $K$.
+		\item Perform agglomerative hierarchical clustering
+		using single linkage.
+		\item Construct and interpret a dendrogram.
+		\item Apply DBSCAN using $\varepsilon$ and MinPts.
+		\item Identify core points, clusters, and noise.
+		\item Calculate WCSS using squared Euclidean distances.
+		\item Calculate $a(i)$ and $b(i)$ for the Silhouette Coefficient.
+		\item Calculate individual and average Silhouette Scores.
+		\item Interpret clustering quality using evaluation metrics.
+	\end{itemize}
+	
+\end{document}

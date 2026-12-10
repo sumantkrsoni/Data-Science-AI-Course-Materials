@@ -1,0 +1,1635 @@
+\documentclass[aspectratio=169, 10pt]{beamer} % 16:9 aspect ratio
+
+% ==================== Theme & Colors ====================
+\usetheme{Madrid} % A clean and modern theme
+\usecolortheme{seahorse} % Base color theme
+
+% Custom color palette
+\definecolor{Primary}{HTML}{0c0a82}     % Deep blue
+\definecolor{Secondary}{HTML}{6c757d}    % Medium gray
+\definecolor{Accent}{HTML}{e63946}       % Vibrant red
+\definecolor{Background}{HTML}{f8f9fa}   % Light gray background
+\definecolor{Text}{HTML}{212529}        % Dark text
+\definecolor{Green}{HTML}{2a9d8f}       % Teal green
+
+% Apply custom colors
+\setbeamercolor{palette primary}{bg=Primary,fg=white}
+\setbeamercolor{palette secondary}{bg=Secondary,fg=white}
+\setbeamercolor{palette tertiary}{bg=Accent,fg=white}
+\setbeamercolor{structure}{fg=Primary} % for itemize, enumerate, etc
+\setbeamercolor{titlelike}{fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{normal text}{fg=Text,bg=Background}
+
+% ==================== Fonts ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[default]{opensans} % Modern sans-serif font
+\setbeamerfont{title}{size=\Large,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% ==================== Other Settings ====================
+\usepackage{graphicx} % For including images
+\usepackage{booktabs} % For better tables
+\usepackage{array} % For column-type options in tables
+\usepackage{ragged2e} % For better text alignment
+\usepackage{etoolbox} % Provides \apptocmd used below
+
+\usepackage{algorithm,algorithmic}
+\usepackage{amsmath, mathrsfs, amssymb}
+\apptocmd{\frame}{}{\justifying}{} % Justify text in frames
+
+\setbeamertemplate{navigation symbols}{}
+
+% Custom bullet points
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[square]
+
+% Custom boxes used throughout the deck
+\newenvironment{examplebox}{\begin{block}{Example}}{\end{block}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{Key takeaway}\centering #1\end{alertblock}}
+
+\graphicspath{ {./figure/} }
+
+\usepackage{comment}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{graphicx}
+\usepackage{booktabs}
+%%% Present Graphics path
+
+\usepackage[absolute,overlay]{textpos} % For precise positioning
+
+% Logos ONLY on title page
+
+
+%% ==================== Title Page ====================
+\title[CIT471]{\textcolor{white}{CIT470/471 -- Fundamentals of Data Mining}}
+\subtitle{Week 5: Classification Models \\[6pt]
+	\small Lecture (2 Hours) + Lab (2 Hours)}
+
+
+\author[CIT470/471]{Dr. Sumant Kumar}
+\institute[CIT470/471]{Fall Semester 2026}
+\date{}
+
+
+% ==================== Document ====================
+\begin{document}
+	
+	\begin{frame}
+		\vspace{0.6cm}
+		\titlepage
+	\end{frame}
+	
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	\section*{Recap \& Roadmap}
+	
+	\begin{frame}{Recap of Week 4}
+		\begin{itemize}
+			\item \textbf{Decision trees}: attribute tests, branches, leaves;
+			splitting on nominal / ordinal / continuous attributes.
+			\item \textbf{Overfitting \& refinement}: pre-pruning and
+			post-pruning control tree complexity.
+			\item \textbf{Evaluation}: holdout, cross-validation, bootstrap;
+			confusion matrix, accuracy, precision, recall, F1, ROC/AUC;
+			class-imbalance warnings.
+		\end{itemize}
+		\vspace{0.5em}
+		\begin{block}{Today's key idea}
+			\centering
+			\textbf{Trees are one way to predict a label --- today we meet three
+			more: a lazy distance vote, a probability counter, and a linear
+			probability model.}
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Today's Roadmap}
+		\begin{enumerate}\small
+			\item \textbf{Nearest-neighbor classification} -- instance-based
+			learners; distance, voting and the choice of $k$; attribute
+			scaling; the curse of dimensionality; lazy vs.\ eager learners;
+			kd-trees for fast search.
+			\item \textbf{Na\"ive Bayes} -- Bayes theorem, the maximum a
+			posteriori rule, the conditional-independence assumption,
+			estimating probabilities from counts (categorical and Gaussian),
+			and the zero-count fix (Laplace smoothing).
+			\item \textbf{Logistic regression} -- classification via
+			regression, the logistic function, linear log-odds, maximum
+			likelihood, and why practitioners like it.
+			\item \textbf{Comparing \& evaluating the three models} -- with
+			the Week-5 evaluation toolkit (CLO2: \emph{apply different
+			techniques of classification on datasets}).
+		\end{enumerate}
+		\vspace{0.4em}
+		\begin{block}{By the end of this lecture}
+			You can classify a record with $k$-NN by hand, build a Na\"ive
+			Bayes classifier from a table of counts, interpret a
+			logistic-regression weight vector, and evaluate all three with
+			cross-validation and F1/ROC.
+		\end{block}
+	\end{frame}
+
+	\begin{frame}[shrink=6]{The Big Picture: Why Three More Classifiers?}
+		\small
+		You already studied \textbf{Decision Trees} --- a decision tree
+		asks: \emph{``Which attribute should I test to decide the class?''}
+		Now we learn \textbf{three very different ways} of answering the
+		same classification problem --- each panel title states the model's
+		basic idea:
+		\begin{center}
+			\includegraphics[width=0.96\textwidth]{fig_four_models.png}
+		\end{center}
+		\vspace{-0.05em}
+		\begin{alertblock}{Central idea}
+			\centering\footnotesize Different classification algorithms make
+			predictions in \textbf{different ways}, but all ultimately
+			predict a \textbf{class label}.
+		\end{alertblock}
+		\vspace{0.05em}
+		{\footnotesize \textbf{Running example (the data above):} predict
+		whether an energy consumer is \textcolor{Accent}{\textbf{High}} or
+		\textcolor{Primary}{\textbf{Low}} consumption --- the
+		\textbf{Decision Tree} asks axis-parallel questions, \textbf{$k$-NN}
+		lets similar consumers vote, \textbf{Na\"ive Bayes} compares class
+		probabilities, and \textbf{Logistic Regression} fits one linear
+		probability boundary.\par}
+	\end{frame}
+	
+	% ============================================================
+	% PART 1 -- NEAREST NEIGHBOR
+	% ============================================================
+	\section{Part 1: Nearest-Neighbor Classification}
+	
+	\begin{frame}[shrink=6]{Instance-Based Classifiers}
+		{\footnotesize \textbf{Core idea:} \textbf{store the training
+		records} and use them directly to predict the class label of unseen
+		cases --- no explicit model is built up front.}
+		\par\vspace{0.1em}
+		\begin{center}
+			\includegraphics[width=0.62\textwidth]{fig_instance_based.png}
+		\end{center}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Rote learner}\footnotesize
+					Memorizes the \emph{entire} training data and classifies
+					only on an \textbf{exact match} with a stored example.
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Nearest-neighbor classifier}\footnotesize
+					Uses the $k$ ``closest'' points (nearest neighbors) of a
+					test record to classify it.
+				\end{block}
+			\end{column}
+		\end{columns}
+		\vspace{0.1em}
+		\takeaway{\footnotesize \emph{``If it walks like a duck, quacks like
+		a duck, then it's probably a duck''} --- similarity suggests the
+		same class.}
+	\end{frame}
+	
+	\begin{frame}{Nearest-Neighbor Classifiers: What Is Needed?}
+		\small
+		\textbf{Requires three things:}
+		\begin{enumerate}
+			\item The set of \textbf{stored records}.
+			\item A \textbf{distance metric} to compute distance between
+			records (today: Euclidean).
+			\item The value of $k$, the \textbf{number of nearest neighbors}
+			to retrieve.
+		\end{enumerate}
+		\vspace{0.1em}
+		\textbf{To classify an unknown record:}
+		\begin{enumerate}
+			\item Compute the distance to all training records.
+			\item Identify the $k$ nearest neighbors.
+			\item Use the class labels of the neighbors to decide the label
+			of the unknown record (e.g., by \textbf{majority vote}).
+		\end{enumerate}
+		\vspace{0.2em}
+		\begin{center}
+			\begin{tikzpicture}[>=Latex, scale=0.85,
+				trainp/.style={circle, draw=Primary, fill=Primary!15, inner sep=1.4pt},
+				testp/.style={star, star points=5, draw=Accent, fill=Accent!20, inner sep=1.6pt}]
+				\draw[->,gray!70,thick] (-0.2,0) -- (4.4,0) node[right,font=\scriptsize] {$x_1$};
+				\draw[->,gray!70,thick] (0,-0.2) -- (0,3.0) node[above,font=\scriptsize] {$x_2$};
+				\foreach \x/\y in {0.8/2.2, 1.3/1.7, 0.9/1.2, 1.6/2.4}
+				\node[trainp] at (\x,\y) {};
+				\foreach \x/\y in {2.9/0.6, 3.5/1.1, 3.1/1.5, 3.8/0.5}
+				\node[trainp, draw=Secondary, fill=Secondary!25] at (\x,\y) {};
+				\node[testp] (t) at (2.2,1.5) {};
+				\draw[dashed, thick, Accent] (t) circle (0.95);
+				\node[font=\scriptsize, text=Primary] at (0.9,2.75) {class $+$};
+				\node[font=\scriptsize, text=Secondary] at (3.6,1.95) {class $-$};
+				\node[font=\scriptsize, text=Accent] at (2.35,0.15) {test record};
+				\draw[<-, thick, gray] (1.5,1.85) -- (2.05,1.6);
+				\node[font=\tiny, text=gray] at (1.35,2.0) {compute distance};
+				\node[font=\tiny, text=gray] at (4.9,0.7) {choose the $k$ nearest};
+			\end{tikzpicture}
+		\end{center}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Definition of Nearest Neighbor}
+		\begin{block}{Definition}
+			\small The \textbf{$k$-nearest neighbors} of a record $x$ are the
+			data points that have the $k$ \textbf{smallest distances} to $x$.
+		\end{block}
+		\vspace{0.1em}
+		\small
+		\textbf{1-nearest-neighbor} ($k=1$): every training point ``owns''
+		the region closer to it than to any other point --- the cells of the
+		\textbf{Voronoi diagram}. Its borders are exactly the 1-NN decision
+		boundary: a test point takes the class of its cell.
+		\begin{center}
+			\includegraphics[width=0.56\textwidth]{fig_voronoi_1nn.png}
+		\end{center}
+	\end{frame}
+	
+	\begin{frame}{Distance and Voting}
+		\begin{block}{Step 1: compute distance between two points}
+			\small \textbf{Euclidean distance:}
+			\[
+			d(x, y) = \sqrt{\sum_{i=1}^{n} (x_i - y_i)^2}
+			\]
+		\end{block}
+		\vspace{0.3em}
+		\begin{block}{Step 2: determine the class from the neighbor list}
+			\small
+			\begin{itemize}
+				\item Take the \textbf{majority vote} of class labels among
+				the $k$ nearest neighbors, \textbf{or}
+				\item \textbf{weigh the vote according to distance}: the
+				closer a neighbor, the louder its vote with weight factor
+				$w = 1/d^2$.
+			\end{itemize}
+		\end{block}
+		\vspace{0.4em}
+		\takeaway{Distance-weighted voting prevents far-away neighbors from
+		outvoting a very close neighbor of the opposite class.}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Solved Example: Classifying One Test Record ($k=3$)}
+		\small
+		\textbf{Training set} (2-D, same scale), \textbf{test record}
+		$\mathbf{x}=(3,2)$, $k=3$:
+		\begin{center}
+			\begin{tabular}{@{}lcccc@{}}
+				\toprule
+				Neighbor & Coordinates & Class & $d^2$ to $\mathbf{x}$ & $d$\\
+				\midrule
+				$\mathbf{z}_1$ & $(3,3)$ & $+$ & $0^2+1^2=1$ & \textbf{1.00}\\
+				$\mathbf{z}_4$ & $(2,1)$ & $-$ & $1^2+1^2=2$ & \textbf{1.41}\\
+				$\mathbf{z}_3$ & $(1,1)$ & $-$ & $2^2+1^2=5$ & \textbf{2.24}\\
+				$\mathbf{z}_2$ & $(5,4)$ & $+$ & $2^2+2^2=8$ & 2.83\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Majority vote ($k=3$)}\footnotesize
+					Neighbors: $+(1.00)$, $-(1.41)$, $-(2.24)$\\
+					Votes: $+{:}\,1$ \; vs.\; $-{:}\,2$\\
+					\textbf{Prediction: $-$}
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Distance-weighted vote}\footnotesize
+					$w = 1/d^2$: \; $+{:}\;\tfrac{1}{1}=1.00$ \quad
+					$-{:}\;\tfrac{1}{2}+\tfrac{1}{5}=0.70$\\
+					\textbf{Prediction: $+$} --- the very close $+$ point
+					outscores the two distant $-$ points.
+				\end{block}
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		\takeaway{The two voting rules can disagree! Weighting by $1/d^2$
+		keeps the vote faithful to \emph{how close} each neighbor really is.}
+	\end{frame}
+
+	\begin{frame}{Solved Example: The Neighborhood Picture}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.55\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{fig_knn_worked_example.png}
+			\end{column}
+			\begin{column}{0.43\textwidth}
+				\small
+				\textbf{Reading the picture:}
+				\begin{itemize}
+					\item The three dashed circles sweep out the
+					neighborhoods of radius $d = 1.00$, $1.41$, $2.24$
+					around the test record.
+					\item Within the $d=2.24$ circle sit exactly the
+					$k=3$ neighbors: one $+$, two $-$.
+					\item Majority vote: $-$ \quad -- \quad
+					distance-weighted: $1.00$ vs.\ $0.70 \Rightarrow$
+					$+$
+					\item 1-NN would answer $+$ (the closest neighbor is
+					$+$) --- another illustration of how sensitive
+					small $k$ is.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		\takeaway{Same data, different $k$ or voting rule $\Rightarrow$
+		different verdicts. Always report \emph{how} the vote was taken.}
+	\end{frame}
+	
+	\begin{frame}[shrink=8]{Choosing the Value of $k$}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{$k$ too small (e.g., $k=1$)}\footnotesize
+					\textbf{Sensitive to noise points}: one mislabeled
+					neighbor decides the label --- jagged, wiggly boundary,
+					possible overfitting.
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{$k$ too large}\footnotesize
+					The neighborhood \textbf{includes points from other
+					classes} --- the vote is diluted, the boundary becomes
+					over-smoothed (underfitting).
+				\end{block}
+			\end{column}
+		\end{columns}
+		\begin{center}
+			\includegraphics[width=0.7\textwidth]{fig_knn_k_choice.png}
+		\end{center}
+		\vspace{-0.1em}
+		\takeaway{\footnotesize $k$ is a hyperparameter --- tune it on a
+		validation set (Week-5 toolkit), typically an odd number to avoid
+		ties.}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Scaling Issues}
+		\begin{block}{Problem}
+			\small Attributes may have to be \textbf{scaled} to prevent the
+			distance measure from being \textbf{dominated by one attribute}.
+		\end{block}
+		\vspace{0.1em}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.42\textwidth}
+				\small
+				\textbf{Example --- typical ranges:}
+				\begin{itemize}\footnotesize\itemsep2pt
+					\item Height: $1.5$\,m -- $1.8$\,m (gap $\approx 0.3$)
+					\item Weight: 90\,lb -- 300\,lb (gap $\approx 210$)
+					\item Income: \$10K -- \$1M (gap $\approx 10^6$!)
+				\end{itemize}
+				\vspace{0.2em}
+				Euclidean distance is dominated by \textbf{Income} --- height
+				and weight barely matter, however informative they are.
+			\end{column}
+			\begin{column}{0.56\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{fig_scaling.png}
+			\end{column}
+		\end{columns}
+		\vspace{0.1em}
+		\begin{examplebox}
+			\small \textbf{Solution:} standardize attributes before computing
+			distances, e.g., \textbf{min-max} to $[0,1]$ or \textbf{z-score}
+			normalization $v' = (v-\mu)/\sigma$ --- exactly the Week-3/4
+			preprocessing tools, now with a direct effect on classification.
+		\end{examplebox}
+	\end{frame}
+	
+	\begin{frame}[shrink=8]{Problem with Euclidean Measure: High Dimensions}
+	\begin{block}{The curse of dimensionality}
+		\small With very many attributes, almost all pairs of points look
+		\textbf{equally far apart}, so ``nearest'' loses meaning --- panel
+		(a): the pairwise-distance distribution squeezes into a narrow
+		spike as $d$ grows (contrast $2.54 \rightarrow 0.17$).
+	\end{block}
+	\vspace{0.1em}
+	\begin{center}
+		\includegraphics[width=0.68\textwidth]{fig_euclidean_highdim.png}
+	\end{center}
+	\vspace{-0.05em}
+	\begin{examplebox}
+		\footnotesize \textbf{Solution:} \textbf{normalize the vectors to
+		unit length} and use the \textbf{cosine similarity}
+		$\cos(x,y) = \frac{x \cdot y}{\|x\|\,\|y\|}$ --- measures the
+		\emph{angle} (overlap), not raw coordinate differences; standard
+		for text/sparse high-dimensional data. Panel (b): $x,y$ share 11
+		of 12 bits, $x',y'$ share none --- same $d = 1.4142$ either way.
+	\end{examplebox}
+\end{frame}
+
+
+\begin{frame}[shrink=12]{Lazy vs.\ Eager Learners}
+	\small
+	Same classification job --- \textbf{two study strategies}:
+	\emph{when does the learning happen?}
+	\begin{columns}[T,onlytextwidth]
+		% ---------------- LEFT: LAZY ----------------
+		\begin{column}{0.48\textwidth}
+			\begin{block}{Lazy learner --- e.g., $k$-NN}\footnotesize
+				\textbf{Idea:} ``Learn \emph{when} you need to predict.''
+				\begin{itemize}\itemsep1pt
+					\item Training = \textbf{store} the data; \textbf{no
+					explicit model} is built.
+					\item All work happens at \textbf{prediction time}:
+					$O(n)$ distance computations \emph{per query} (kd-trees
+					help).
+				\end{itemize}
+				\vspace{0.1em}
+				\centering
+				\begin{tikzpicture}[>=Latex, node distance=0.22cm,
+					box/.style={draw=Primary, fill=Primary!6, rounded
+					corners=3pt, align=center, minimum width=4.0cm,
+					minimum height=0.4cm, font=\tiny},
+					arrow/.style={->, thick, gray!80}]
+					\node[box] (data) {Training data --- just stored};
+					\node[box, below=of data] (new) {New record arrives};
+					\node[box, below=of new] (nn) {Compare with ALL stored
+					records, keep $k$ nearest};
+					\node[box, below=of nn] (pred) {Majority vote
+					$\rightarrow$ prediction};
+					\draw[arrow] (data) -- (nn);
+					\draw[arrow] (new) -- (nn);
+					\draw[arrow] (nn) -- (pred);
+				\end{tikzpicture}
+				\par\vspace{0.15em}
+				\raggedright
+				\textbf{Worked mini-example:} new customer (age 35, income
+				60K): distances to stored customers $= 0.9,\, 1.4,\, 2.1$
+				$\rightarrow$ classes High, High, Low
+				$\Rightarrow$ \textbf{High}.
+			\end{block}
+		\end{column}
+		% ---------------- RIGHT: EAGER ----------------
+		\begin{column}{0.48\textwidth}
+			\begin{block}{Eager learner --- e.g., Decision Tree}\footnotesize
+				\textbf{Idea:} ``Learn the model \emph{before}
+				predicting.''
+				\begin{itemize}\itemsep1pt
+					\item Builds a model \textbf{during training}, then
+					throws the data away.
+					\item Prediction is \textbf{fast}: trace one path /
+					evaluate one formula.
+				\end{itemize}
+				\vspace{0.1em}
+				\centering
+				\begin{tikzpicture}[>=Latex, node distance=0.22cm,
+					box/.style={draw=Primary, fill=Primary!6, rounded
+					corners=3pt, align=center, minimum width=4.0cm,
+					minimum height=0.4cm, font=\tiny},
+					arrow/.style={->, thick, gray!80}]
+					\node[box] (data) {Training data};
+					\node[box, below=of data] (build) {Build model (slow
+					part: induction)};
+					\node[box, below=of build] (new) {New record arrives};
+					\node[box, below=of new] (pred) {Trace path / formula
+					$\rightarrow$ instant prediction};
+					\draw[arrow] (data) -- (build);
+					\draw[arrow] (build) -- (new);
+					\draw[arrow] (new) -- (pred);
+				\end{tikzpicture}
+				\par\vspace{0.15em}
+				\raggedright
+				\textbf{Worked mini-example:} the tree learned ``\textbf{IF}
+				income $> 55$K \textbf{THEN} High \textbf{ELSE} Low''; new
+				customer (age 35, income 60K) $\rightarrow$ one test
+				$\rightarrow$ \textbf{High}.
+			\end{block}
+		\end{column}
+	\end{columns}
+	\vspace{0.2em}
+	\begin{alertblock}{Remember}
+		\centering\footnotesize
+		\textbf{Lazy:} little work at training $\rightarrow$ more work per
+		prediction \qquad
+		\textbf{Eager:} more work at training $\rightarrow$ fast
+		predictions
+	\end{alertblock}
+\end{frame}
+	
+	\begin{frame}[shrink=4]{Two-Dimensional kd-Trees: Construction}
+		\small
+		A $k$-d tree ($k$-dimensional tree) is a space-partitioning data structure designed to organize points in a $k$-dimensional space (such as 2D coordinates in $\mathbb{R}^2$) to perform efficient searches, particularly nearest-neighbor queries.
+		
+		
+%		A \textbf{kd-tree} (k-dimensional tree) is a data structure for answering nearest-neighbor
+%		queries in $\mathbb{R}^2$ (and beyond).
+		\vspace{0.1em}
+		\begin{block}{Construction algorithm}\footnotesize
+			\begin{enumerate}
+				\item Select the $x$ or $y$ dimension (\textbf{alternating}
+				between the two).
+				\item Partition the space into two with a line passing through
+				the \textbf{median point} along that dimension.
+				\item \textbf{Repeat recursively} in the two partitions as
+				long as there are enough points.
+			\end{enumerate}
+		\end{block}
+		\vspace{0.05em}
+		\begin{center}
+			\includegraphics[width=0.88\textwidth]{fig_kdtree_steps.png}
+		\end{center}
+		\vspace{-0.1em}
+		{\footnotesize\centering
+		Split colors: \textcolor{Primary}{\textbf{root ($x$)}} $\rightarrow$
+		\textcolor{Green}{\textbf{depth 2 ($y$)}} $\rightarrow$
+		\textcolor{Accent}{\textbf{depth 3 ($x$, dashed)}} --- each split
+		confined to its own region: an example of
+		\textbf{Binary Space Partitioning}.\par}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Two-Dimensional kd-Trees: Query and Complexity}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.52\textwidth}
+				\small
+				\textbf{Query (nearest-neighbor search):} descend to the leaf
+				region containing the query point, check the points in the
+				visited subtrees, and backtrack only into regions whose
+				closest possible point is nearer than the best found so far
+				--- \emph{region(u)} = all the points in the subtree of node
+				$u$. Most of the space is pruned away.
+				\vspace{0.2em}
+				{\footnotesize
+					\begin{center}
+						\begin{tabular}{@{}ll@{}}
+							\toprule
+							Property & Cost\\
+							\midrule
+							Tree size & $O(n)$\\
+							Depth & $O(\log n)$\\
+							Construction time & $O(n \log n)$\\
+							Query time & worst case $O(n)$, typically
+							$O(\log n)$\\
+							\bottomrule
+						\end{tabular}
+					\end{center}
+					\begin{itemize}
+						\item The tree \textbf{generalizes to $d$ dimensions}
+						(cycle through the $d$ coordinates when splitting).
+					\end{itemize}}
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\includegraphics[width=0.94\textwidth]{fig_kdtree_tree.png}\\[2pt]
+				{\footnotesize 15 stored points $\rightarrow$ 15 nodes:
+				node colors = split depth of the partition figure
+				(root $\rightarrow$ depth 2 $\rightarrow$ depth 3).}
+			\end{column}
+		\end{columns}
+	
+	\end{frame}
+	
+	\begin{frame}[shrink=10]{Classroom Exercise 1 -- k-NN by Hand}
+		\textbf{Task:} training records below; classify the test record
+		$\mathbf{x}=(4,3)$ using Euclidean distance.
+		\begin{center}
+			\begin{tabular}{@{}lccc@{}}
+				\toprule
+				Record & Coordinates & Class & $d$ to $(4,3)$\\
+				\midrule
+				A & $(2,3)$ & $+$ & ?\\
+				B & $(3,4)$ & $+$ & ?\\
+				C & $(5,1)$ & $-$ & ?\\
+				D & $(6,2)$ & $-$ & ?\\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\begin{enumerate}\small
+			\item What is the 1-NN prediction?
+			\item What is the 3-NN prediction (majority vote)?
+			\item Does distance weighting $w=1/d^2$ change the 3-NN answer?
+			\item Suppose each record also has an \emph{Income} attribute in
+			dollars (range 0--200{,}000). What happens to the distances, and
+			what should we do first?
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			$d_A=2.00$, $d_B=\sqrt{2}\approx1.41$, $d_C=\sqrt{8}\approx2.83$,
+			$d_D=\sqrt{5}\approx2.24$.\\
+			1: \textbf{$+$} (B is nearest). \quad
+			2: $k=3$ $\rightarrow$ $\{B^+, A^+, D^-\}$ $\Rightarrow$
+			\textbf{$+$} (2 votes vs.\ 1).\\
+			3: weighted $+ = \tfrac12+\tfrac14=0.75$ vs.\ $- = \tfrac15 =
+			0.2$ $\Rightarrow$ still \textbf{$+$}.\\
+			4: Income differences (thousands) would swamp the 2-D coordinates
+			$\Rightarrow$ \textbf{normalize} (min-max / z-score) first.
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% BREAK
+	% ============================================================
+	\begin{frame}
+		\begin{center}
+			{\Huge \textbf{BREAK}}\\[12pt]
+			{\Large 10 minutes}\\[12pt]
+			{\small When we return: Na\"ive Bayes --- counting your way to a
+			classifier --- and logistic regression}
+		\end{center}
+	\end{frame}
+	
+	% ============================================================
+	% PART 2 -- NAIVE BAYES
+	% ============================================================
+	
+	
+	% ============================================================
+	% TOPIC: NAIVE BAYES CLASSIFICATION
+	% ============================================================
+	
+	% ------------------------------------------------------------
+	% FRAME 1: MOTIVATION
+	% ------------------------------------------------------------
+	\begin{frame}{Why Do We Need Naive Bayes?}
+		\begin{block}{Motivating Question}
+			How can an AI system determine whether an email is
+			\textbf{Spam} or \textbf{Not Spam} by examining its words?
+		\end{block}
+		
+		\vspace{0.3cm}
+		
+		\begin{itemize}
+			\item Emails contain different words and patterns.
+			\item Some words occur more frequently in spam emails.
+			\item We can use probabilities to estimate the most likely class.
+		\end{itemize}
+		
+		\begin{exampleblock}{Example}
+			Email: ``Congratulations! You won a free prize.''
+			
+			\vspace{0.1cm}
+			\textbf{Prediction:} Spam or Not Spam?
+		\end{exampleblock}
+		
+		\vspace{0.2cm}
+		\centering
+		\textit{Key idea: Use observed evidence to estimate the most
+			probable class.}
+	\end{frame}
+	
+	
+%	% ------------------------------------------------------------
+%	% FRAME 2: LEARNING OBJECTIVES
+%	% ------------------------------------------------------------
+%	\begin{frame}{Learning Objectives}
+%		By the end of this topic, students should be able to:
+%		
+%		\begin{enumerate}
+%			\item Explain the motivation and principle of Naive Bayes.
+%			\item Apply Bayes' theorem to classification problems.
+%			\item Calculate prior probabilities and feature likelihoods.
+%			\item Explain the conditional independence assumption.
+%			\item Perform a simple Naive Bayes classification by hand.
+%			\item Identify applications, advantages, and limitations.
+%		\end{enumerate}
+%		
+%		\begin{block}{Learning Outcome}
+%			Given an observation and class probabilities, determine
+%			the most likely class using Naive Bayes.
+%		\end{block}
+%	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 3: WHAT IS CLASSIFICATION?
+	% ------------------------------------------------------------
+	\begin{frame}{Classification: The Basic Idea}
+		Classification predicts a \textbf{categorical class label}
+		from the observed features of an example.
+		
+		\vspace{0.3cm}
+		
+		\begin{center}
+			\begin{tabular}{|l|l|}
+				\hline
+				\textbf{Input Features} & \textbf{Predicted Class}\\
+				\hline
+				Email words & Spam / Not Spam\\
+				\hline
+				Review text & Positive / Negative\\
+				\hline
+				Patient measurements & Disease / No Disease\\
+				\hline
+				Student performance data & At Risk / Not at Risk\\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.3cm}
+		
+		\begin{block}{Classification Goal}
+			Given features $X$, predict the class $C$ with the
+			highest posterior probability:
+			\[
+			\hat{C}=\arg\max_C P(C\mid X).
+			\]
+		\end{block}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 4: BAYES' THEOREM
+	% ------------------------------------------------------------
+	\begin{frame}{Quick Revision: Bayes' Theorem}
+		Bayes' theorem updates the probability of a class after
+		observing evidence.
+		
+		\[
+		P(C\mid X)=
+		\frac{P(X\mid C)P(C)}{P(X)}
+		\]
+		
+		\vspace{0.2cm}
+		
+		\begin{description}
+			\item[$P(C)$] Prior: probability of the class before observing
+			the evidence.
+			\item[$P(X\mid C)$] Likelihood: probability of observing the
+			features if the class is $C$.
+			\item[$P(X)$] Evidence: overall probability of observing
+			the features.
+			\item[$P(C\mid X)$] Posterior: probability of the class after
+			observing the evidence.
+		\end{description}
+		
+		\begin{exampleblock}{Interpretation}
+			Given the words in an email, how likely is it to be spam?
+		\end{exampleblock}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 5: WHY IS IT CALLED NAIVE?
+	% ------------------------------------------------------------
+	\begin{frame}{The Naive Bayes Assumption}
+		Suppose an email is represented by three features:
+		\[
+		X=(x_1,x_2,x_3)
+		\]
+		where the features indicate the presence of the words
+		``free'', ``win'', and ``prize''.
+		
+		\begin{block}{Conditional Independence Assumption}
+			Given the class, the features are assumed to be
+			conditionally independent:
+			\[
+			P(X\mid C)=\prod_{i=1}^{n}P(x_i\mid C).
+			\]
+		\end{block}
+		
+		\begin{itemize}
+			\item The model treats each feature's contribution separately,
+			once the class is known.
+			\item This simplifies the probability calculation.
+			\item Real-world features may be related, so the assumption
+			is not always true.
+		\end{itemize}
+		
+		\begin{alertblock}{Important}
+			``Naive'' refers to the simplifying independence assumption,
+			not to a lack of intelligence.
+		\end{alertblock}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 6: NAIVE BAYES CLASSIFICATION FORMULA
+	% ------------------------------------------------------------
+	\begin{frame}{Naive Bayes: Classification Rule}
+		Using the independence assumption:
+		\[
+		P(C\mid X)
+		=\frac{P(C)\prod_{i=1}^{n}P(x_i\mid C)}{P(X)}.
+		\]
+		
+		Since $P(X)$ is the same for all candidate classes, compare
+		the unnormalized class scores:
+		\[
+		\boxed{
+			S(C)=P(C)\prod_{i=1}^{n}P(x_i\mid C)
+		}
+		\]
+		
+		\vspace{0.2cm}
+		
+		\begin{block}{Decision Rule}
+			\[
+			\hat{C}=\arg\max_C S(C).
+			\]
+			Select the class with the largest score.
+		\end{block}
+		
+		\textit{Note: The scores are not posterior probabilities until
+			they are normalized.}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 7: WORKED EXAMPLE - DATA
+	% ------------------------------------------------------------
+	\begin{frame}{Worked Example: Classifying an Email}
+		Suppose we want to classify an email containing the word
+		``free''.
+		
+		\vspace{0.2cm}
+		
+		\begin{center}
+			\begin{tabular}{|l|c|}
+				\hline
+				\textbf{Probability} & \textbf{Value}\\
+				\hline
+				$P(\text{Spam})$ & 0.40\\
+				\hline
+				$P(\text{Not Spam})$ & 0.60\\
+				\hline
+				$P(\text{Free}\mid\text{Spam})$ & 0.70\\
+				\hline
+				$P(\text{Free}\mid\text{Not Spam})$ & 0.10\\
+				\hline
+			\end{tabular}
+		\end{center}
+		
+		\vspace{0.3cm}
+		
+		\begin{block}{Question}
+			Based on the prior probabilities and the likelihoods,
+			should the email be classified as Spam or Not Spam?
+		\end{block}
+		
+		\textit{We compare the scores for both candidate classes.}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 8: WORKED EXAMPLE - CALCULATIONS
+	% ------------------------------------------------------------
+	\begin{frame}{Worked Example: Calculate the Class Scores}
+		\textbf{Step 1: Calculate the Spam score}
+		\[
+		S(\text{Spam})=
+		0.40\times0.70=0.28.
+		\]
+		
+		\textbf{Step 2: Calculate the Not Spam score}
+		\[
+		S(\text{Not Spam})=
+		0.60\times0.10=0.06.
+		\]
+		
+		\textbf{Step 3: Normalize the scores}
+		\[
+		P(\text{Spam}\mid\text{Free})
+		=\frac{0.28}{0.28+0.06}
+		\approx0.8235.
+		\]
+		
+		\[
+		P(\text{Not Spam}\mid\text{Free})
+		=\frac{0.06}{0.28+0.06}
+		\approx0.1765.
+		\]
+		
+		\begin{exampleblock}{Conclusion}
+			Predict \textbf{Spam}, since its posterior probability
+			is approximately $82.35\%$.
+		\end{exampleblock}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 9: GENERAL ALGORITHM
+	% ------------------------------------------------------------
+	\begin{frame}{Naive Bayes: Step-by-Step Algorithm}
+		\begin{enumerate}
+			\item \textbf{Collect labelled data:} Identify examples and
+			their known classes.
+			\item \textbf{Calculate priors:} Estimate $P(C)$ for each class.
+			\item \textbf{Estimate likelihoods:} Calculate
+			$P(x_i\mid C)$ for each feature and class.
+			\item \textbf{Calculate class scores:}
+			\[
+			S(C)=P(C)\prod_i P(x_i\mid C).
+			\]
+			\item \textbf{Compare scores:} Select the class with the
+			highest score.
+			\item \textbf{Evaluate:} Test predictions on unseen data.
+		\end{enumerate}
+		
+		\begin{block}{Practical Note}
+			Likelihoods are estimated from training data. For text
+			classification, they may be based on word counts.
+		\end{block}
+	\end{frame}
+	
+	
+
+	
+	% ------------------------------------------------------------
+	% FRAME 11: ZERO FREQUENCIES AND LAPLACE SMOOTHING
+	% ------------------------------------------------------------
+	\begin{frame}{A Common Problem: Zero-Frequency Likelihood}
+		Suppose the word ``prize'' never appears in spam emails in
+		a small training dataset.
+		
+		\[
+		P(\text{prize}\mid\text{Spam})=0.
+		\]
+		
+		In a multinomial Naive Bayes model, multiplying by this
+		zero likelihood makes the entire class score zero.
+		
+		\begin{block}{Laplace Smoothing}
+			Add a small count, commonly $\alpha=1$, when estimating
+			categorical or word-count likelihoods:
+			\[
+			P(w\mid C)=
+			\frac{N_{w,C}+\alpha}
+			{N_C+\alpha V}.
+			\]
+			Here, $N_{w,C}$ is the count of word $w$ in class $C$,
+			$N_C$ is the total word count for that class, and $V$
+			is the vocabulary size.
+		\end{block}
+		
+		\textit{Smoothing prevents unseen words from automatically
+			forcing the class score to zero.}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 12: ADVANTAGES AND LIMITATIONS
+	% ------------------------------------------------------------
+	\begin{frame}{Advantages and Limitations}
+		\begin{columns}[T]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Advantages}
+					\begin{itemize}
+						\item Simple and fast to train.
+						\item Efficient for high-dimensional text data.
+						\item Can work well with relatively small datasets.
+						\item Supports multiclass classification.
+					\end{itemize}
+				\end{block}
+			\end{column}
+			
+			\begin{column}{0.48\textwidth}
+				\begin{alertblock}{Limitations}
+					\begin{itemize}
+						\item Conditional independence may be unrealistic.
+						\item Zero-frequency issues require care.
+						\item Probability estimates may be poorly calibrated.
+						\item Performance depends on data and feature choices.
+					\end{itemize}
+				\end{alertblock}
+			\end{column}
+		\end{columns}
+		
+		\vspace{0.2cm}
+		\begin{block}{Key Message}
+			A simple probabilistic model can be highly useful, but its
+			predictions must still be evaluated.
+		\end{block}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 13: MODEL EVALUATION
+	% ------------------------------------------------------------
+	\begin{frame}{How Do We Evaluate Naive Bayes?}
+		Evaluate predictions on a separate test set.
+		
+		\begin{itemize}
+			\item \textbf{Accuracy:} Fraction of all predictions that
+			are correct.
+			\item \textbf{Precision:} Fraction of predicted positive
+			cases that are truly positive.
+			\item \textbf{Recall:} Fraction of actual positive cases
+			correctly identified.
+			\item \textbf{Confusion matrix:} Counts true positives,
+			false positives, true negatives, and false negatives.
+		\end{itemize}
+		
+		\begin{exampleblock}{Discussion}
+			In spam detection, which is more costly: incorrectly
+			flagging an important email as spam, or allowing spam
+			into the inbox?
+		\end{exampleblock}
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 14: CLASSROOM EXERCISE
+	% ------------------------------------------------------------
+	\begin{frame}{Classroom Exercise}
+		A system predicts whether a message is spam.
+		
+		\[
+		\begin{aligned}
+			P(S)&=0.30, & P(\bar S)&=0.70,\\
+			P(W\mid S)&=0.80, &
+			P(W\mid\bar S)&=0.20,
+		\end{aligned}
+		\]
+		where $W$ means that the message contains the word ``offer''.
+		
+		\begin{enumerate}
+			\item Calculate the unnormalized score for each class.
+			\item Calculate $P(S\mid W)$.
+			\item Predict the class.
+			\item Explain why the result does not automatically imply
+			that the model is reliable in real-world use.
+		\end{enumerate}
+		
+		\vspace{0.2cm}
+		\textbf{Hint:}
+		\[
+		P(S\mid W)=
+		\frac{P(W\mid S)P(S)}
+		{P(W\mid S)P(S)+P(W\mid\bar S)P(\bar S)}.
+		\]
+	\end{frame}
+	
+	
+	% ------------------------------------------------------------
+	% FRAME 15: SUMMARY
+	% ------------------------------------------------------------
+	\begin{frame}{Summary: Naive Bayes Classification}
+		\begin{itemize}
+			\item Naive Bayes applies Bayes' theorem to classification.
+			\item It combines prior probabilities and feature likelihoods.
+			\item It assumes conditional independence of features given
+			the class.
+			\item The predicted class is the one with the largest posterior
+			probability or equivalent unnormalized score.
+			\item Different variants suit different feature types.
+			\item Evaluation is necessary before practical deployment.
+		\end{itemize}
+		
+		\begin{block}{Take-Home Question}
+			Why can Naive Bayes perform well in practice even when
+			its conditional independence assumption is not exactly true?
+		\end{block}
+	\end{frame}
+	
+	
+	
+	
+	
+	\section{Part 2: Na\"ive Bayes Classifier}
+	
+	\begin{frame}[shrink=3]{A Probabilistic Framework for Classification}
+	\small
+	Model the world with \textbf{random variables}: attributes
+	$A_1, \dots, A_n$ and the class $C$.
+	\textbf{Probability toolkit}\footnotesize
+		
+		\begin{itemize}
+			\item 	\textbf{Joint probability:} $Pr(A{=}a, C{=}c)$ --- both events
+			happen. \quad
+			\item \textbf{Conditional:} $Pr(C{=}c \mid A{=}a)$ --- probability of
+			$C$ \emph{given} $A$. \quad
+		\item	\textbf{Bayes theorem (flip the conditional):}
+			$Pr(C \mid A) \;=\; \frac{Pr(A \mid C)\, Pr(C)}{Pr(A)}$
+		\end{itemize}
+		
+	
+
+	\vspace{0.05em}
+	\begin{center}
+		\includegraphics[width=0.88\textwidth]{fig_bayes_framework.png}
+	\end{center}
+	\vspace{-0.1em}
+	{\footnotesize \textbf{Example (tax-evasion setting):} $C=$ Evade
+	$\in$ \{Yes, No\}; $A_1=$ Refund $\in$ \{Yes, No\}; $A_2=$ Marital
+	Status $\in$ \{Single, Married, Divorced\}; $A_3=$ Taxable Income
+	$\in \mathbb{R}$ --- panel (a) uses the exact counts of our
+	10-record dataset.}
+\end{frame}
+	
+	\begin{frame}{Bayes Classifier: The MAP Rule}
+		\small
+		Given a record $X$ over attributes $(A_1, A_2, \dots, A_n)$, e.g.,
+		$X = ($\emph{Refund}=\,Yes, \emph{Status}=\,Single, \emph{Income}=125K$)$,\\
+		\vspace{1em}
+		the goal is to predict the class value $c$ that maximizes \\
+		the
+		\textbf{posterior} $P(C{=}c \mid X)$ --- the
+		\textbf{Maximum A Posteriori (MAP)} estimate:
+		\[
+		c^* = \arg\max_{c} \; P(C{=}c \mid A_1, \dots, A_n)
+		\qquad \text{(the MAP rule)}
+		\]
+		\begin{itemize}
+			\item By Bayes theorem, for \emph{every} candidate class $c$:
+			\[
+			P(C{=}c \mid X) \;=\; \frac{P(A_1,\dots,A_n \mid C{=}c)\;P(C{=}c)}{P(X)}
+			\]
+			\item $P(X)$ is the same denominator for all classes, so it is
+			enough to maximize $P(A_1, \dots, A_n \mid C{=}c)\,P(C{=}c)$.
+		\end{itemize}
+		\vspace{0.2em}
+%		\begin{alertblock}{The practical obstacle}
+%			\centering How do we ever estimate the full likelihood
+%			$P(A_1, A_2, \dots, A_n \mid C)$ from data?
+%		\end{alertblock}
+	\end{frame}
+	
+	\begin{frame}{The Na\"ive (Conditional Independence) Assumption}
+		\small
+		\textbf{Assume the attributes are independent given the class:}
+		\[
+		P(A_1, A_2, \dots, A_n \mid C) \;=\; \prod_{i=1}^{n} P(A_i \mid C)
+		\]
+		\vspace{0.1em}
+		Now each factor $P(A_i \mid C)$ can be estimated \textbf{separately}
+		from the training data --- a one-dimensional counting problem per
+		attribute instead of an exponential joint table.
+		\vspace{0.2em}
+		\begin{block}{Na\"ive Bayes classification rule}\footnotesize
+			Assign $X$ to the class $c$ for which
+			\[
+			P(C{=}c) \,\prod_{i=1}^{n} P(A_i \mid C{=}c)
+			\]
+			is \textbf{maximum} over all possible values of $C$.
+		\end{block}
+		\vspace{0.2em}
+		\takeaway{The assumption is called \emph{na\"ive} because attributes
+		are rarely truly independent (e.g., income and marital status are
+		correlated) --- yet the classifier often works well anyway.}
+	\end{frame}
+	
+	\begin{frame}[shrink=12]{How to Estimate the Probabilities from Data?}
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				{\centering\footnotesize\textbf{The 10-record training
+				table}\par}
+				\vspace{0.1em}
+				{\centering\scriptsize
+					\begin{tabular}{@{}ccccc@{}}
+						\toprule
+						Tid & Refund & Marital & Income & Evade\\
+						\midrule
+						1 & Yes & Single & 125K & \textcolor{Primary}{No}\\
+						2 & No & Married & 100K & \textcolor{Primary}{No}\\
+						3 & No & Single & 70K & \textcolor{Primary}{No}\\
+						4 & Yes & Married & 120K & \textcolor{Primary}{No}\\
+						5 & No & Divorced & 95K & \textcolor{Accent}{Yes}\\
+						6 & No & Married & 60K & \textcolor{Primary}{No}\\
+						7 & Yes & Divorced & 220K & \textcolor{Primary}{No}\\
+						8 & No & Single & 85K & \textcolor{Accent}{Yes}\\
+						9 & No & Married & 75K & \textcolor{Primary}{No}\\
+						10 & No & Single & 90K & \textcolor{Accent}{Yes}\\
+						\bottomrule
+					\end{tabular}\par}
+					\vspace{0.15em}
+					{\scriptsize Counts: \textcolor{Primary}{\textbf{No} =
+					7}, \textcolor{Accent}{\textbf{Yes} = 3}; income
+					$\bar{x}$: 110 (No), 90 (Yes) $\rightarrow$ $s^2$: 2975,
+					25.}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Class prior}\footnotesize
+					$P(C{=}c) = \frac{N_c}{N}$
+				\end{block}
+				\vspace{-0.05em}
+				\begin{block}{Discrete attribute}\footnotesize
+					$P(A_i{=}a \mid C{=}c) = \frac{N_{a,c}}{N_c}$ \quad
+					($N_{a,c}$ = count of $A_i{=}a$ inside class $c$)
+				\end{block}
+				\vspace{-0.05em}
+				\begin{block}{Continuous: Gaussian}\footnotesize
+					$P(A_i{=}a \mid C{=}c) =
+					\frac{1}{\sqrt{2\pi\sigma_{c}^{2}}}
+					\, e^{-\frac{(a-\mu_c)^2}{2\sigma_c^{2}}}$ --- one
+					normal per (attribute, class) pair.
+				\end{block}
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		\begin{block}{Count from the table, then plug in}
+			\footnotesize
+			\textbf{Prior:} \;
+			$P(\text{No}) = \frac{7}{10} = 0.7$,
+			$P(\text{Yes}) = \frac{3}{10} = 0.3$. \quad
+			\textbf{Discrete:} \;
+			$P(\text{Refund{=}Yes}\mid\text{No}) = \frac{3}{7} \approx 0.43$,
+			$P(\text{Married}\mid\text{No}) = \frac{4}{7} \approx 0.57$,
+			$P(\text{Married}\mid\text{Yes}) = \frac{0}{3} = 0$.
+			\vspace{0.1em}
+
+			\textbf{Gaussian (Income $a{=}120$):} \;
+			$g(120\mid\text{No}) = \tfrac{1}{136.7}\,e^{-0.0168} \approx
+			\mathbf{0.0072}$; \qquad
+			$g(120\mid\text{Yes}) = \tfrac{1}{12.5}\,e^{-18} \approx
+			\mathbf{1.2\times 10^{-9}}$.
+		\end{block}
+		\vspace{0.05em}
+		{\centering\footnotesize $\rightarrow$ these are exactly the two
+		numbers of the Solved Example: the classifier \textbf{is} this
+		table of counts, means and variances.\par}
+	\end{frame}
+	
+	\begin{frame}[shrink=4]{Building the Classifier: The 10-Record Dataset}
+		\small
+		Training data --- \textbf{Refund}, \textbf{Marital Status},
+		\textbf{Taxable Income (K\$)} $\rightarrow$ class \textbf{Evade}:
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.50\textwidth}
+				\begin{block}{Class = No (7 records)}\footnotesize
+					\begin{itemize}\itemsep1pt
+						\item Refund: Yes $= 3$, No $= 4$
+						\item Marital Status: Single $= 2$, Divorced $= 1$,
+						Married $= 4$
+						\item Income: mean $= 110$, variance $= 2975$
+					\end{itemize}
+				\end{block}
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\begin{block}{Class = Yes (3 records)}\footnotesize
+					\begin{itemize}\itemsep1pt
+						\item Refund: Yes $= 0$, No $= 3$
+						\item Marital Status: Single $= 2$, Divorced $= 1$,
+						Married $= 0$
+						\item Income: mean $= 90$, variance $= 25$
+					\end{itemize}
+				\end{block}
+			\end{column}
+		\end{columns}
+		\vspace{0.2em}
+		\centering
+		Priors: $P(\text{No}) = 7/10 = 0.7$ \qquad $P(\text{Yes}) = 3/10 = 0.3$
+		
+		\vspace{0.2em}
+		\textbf{Test record:} $X = ($Refund=No, Status=Married,
+		Income=120K$)$ --- classify it!
+	\end{frame}
+	
+	\begin{frame}[shrink=6]{Solved Example: Classifying $X=(\text{No}, \text{Married}, 120K)$}
+		\footnotesize
+		\textbf{Step 1 --- Likelihood for Class = No}, factor by factor
+		(counts from the estimation slide):
+		\begin{align*}
+		P(X \mid \text{No})
+		&= \underbrace{\tfrac{4}{7}}_{\text{Refund}=\text{No}} \times
+		   \underbrace{\tfrac{4}{7}}_{\text{Married}} \times
+		   \underbrace{g(120;\,110,\,2975)}_{\text{Income}}\\[2pt]
+		&= 0.571 \times 0.571 \times 0.0072
+		 = 0.326 \times 0.0072 \approx \mathbf{0.0024}
+		\end{align*}
+		\textbf{Step 2 --- Likelihood for Class = Yes} (watch the middle
+		factor):
+		\begin{align*}
+		P(X \mid \text{Yes})
+		&= \underbrace{\tfrac{3}{3}}_{\text{Refund}=\text{No}} \times
+		   \underbrace{\tfrac{0}{3}}_{\text{Married}} \times
+		   \underbrace{g(120;\,90,\,25)}_{\text{Income}}
+		 = 1 \times \mathbf{0} \times 1.2\times10^{-9} = \mathbf{0}
+		\end{align*}
+		\textbf{Step 3 --- Multiply by the priors, compare, normalize:}
+		\begin{align*}
+		\text{No:}\;\; 0.0024 \times 0.7 &= 0.00168
+		\qquad\quad
+		\text{Yes:}\;\; 0 \times 0.3 = 0\\
+		0.00168 &> 0
+		\;\;\Rightarrow\;\; P(\text{No}\mid X) =
+		\tfrac{0.00168}{0.00168 + 0} \approx 1
+		\qquad \boxed{\text{Class} = \text{No}}
+		\end{align*}
+		\vspace{0.1em}
+		\takeaway{\footnotesize One zero factor annihilates the whole
+		product: no married taxpayer in the training data ever evaded ---
+		which motivates the next slide.}
+	\end{frame}
+
+
+	
+	\begin{frame}[shrink=2]{Classroom Exercise 2 -- Na\"ive Bayes}
+		\small
+		\textbf{Task:} predict whether a day is \emph{Playable} ($+$) or
+		\emph{Rained-out} ($-$) from two attributes. Given:
+		\begin{center}
+			\footnotesize
+			$P(+)=0.6$, \quad $P(-)=0.4$;\qquad
+			$P(\text{Sunny}\mid+)=0.3$, \quad $P(\text{Sunny}\mid-)=0.7$;\qquad
+			$P(\text{HighHum}\mid+)=0.2$, \quad $P(\text{HighHum}\mid-)=0.5$
+		\end{center}
+		Classify the new day $X = (\text{Sunny}, \text{High Humidity})$.
+		\begin{enumerate}
+			\item Compute the unnormalized score of each class.
+			\item Which class wins? Normalize the scores into true
+			posteriors that sum to 1.
+			\item If the training data had \emph{zero} Sunny days in class
+			$+$, what would happen and what is the smoothed estimate
+			($m=2$ values, $N_+=10$)?
+		\end{enumerate}
+		\begin{block}{Answer}
+			\small
+			1: $+ : 0.6 \times 0.3 \times 0.2 = 0.036$; \quad
+			$- : 0.4 \times 0.7 \times 0.5 = 0.14$.\\
+			2: \textbf{$-$} wins; $P(+\mid X) = 0.036/(0.036+0.14) \approx
+			\mathbf{0.20}$, $P(-\mid X) \approx \mathbf{0.80}$.\\
+			3: the $+$ score would collapse to $0$; smoothed
+			$P(\text{Sunny}\mid+) = \frac{0+1}{10+2} = \frac{1}{12} \approx
+			0.083$.
+		\end{block}
+	\end{frame}
+	
+	% ============================================================
+	% PART 3 -- LOGISTIC REGRESSION
+	% ============================================================
+	\section{Part 3: Logistic Regression}
+	
+	\begin{frame}[shrink=9]{Classification via Regression}
+		\small
+		\begin{itemize}
+			\item Instead of predicting the \emph{class} of a record
+			directly, we predict the \textbf{probability of the class given
+			the record}.
+			\item Predicting continuous values is a \textbf{regression
+			problem}: find a continuous function that models the data
+			points. \textbf{Recall:} linear regression fits
+			$\hat{y}_i = w^T x_i$ by minimizing
+			$\sum_i (\hat{y}_i - y_i)^2$ (closed form or numerical).
+		\end{itemize}
+		\vspace{0.1em}
+		\begin{center}
+			\includegraphics[width=0.8\textwidth]{fig_classification_regression.png}
+		\end{center}
+		\vspace{-0.05em}
+		\begin{alertblock}{Why not use plain linear regression for
+		classification?}
+			\footnotesize Its output is unbounded ($-\infty$ to $+\infty$),
+			while a probability must live in $[0, 1]$ --- panel (a) shows
+			``probabilities'' like $-0.7$ or $2.4$. The logistic squash in
+			panel (b) fixes this --- next slide.
+		\end{alertblock}
+	\end{frame}
+	
+	\begin{frame}{From a Linear Boundary to a Probability}
+		\small
+		\textbf{Assume a linear classification boundary} defined by weights
+		$w$: the sign of $w \cdot x$ tells the side, the magnitude tells the
+		confidence.
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.48\textwidth}
+				\begin{block}{Positive class $C_+$}\footnotesize
+					The \textbf{bigger} $w\cdot x$, the further the point is
+					from the boundary, the higher our certainty of
+					membership $\Rightarrow$ define $P(C_+ \mid x)$ as an
+					\textbf{increasing} function of $w \cdot x$.
+				\end{block}
+				\begin{block}{Negative class $C_-$}\footnotesize
+					The \textbf{smaller} $w \cdot x$, the deeper into the
+					negative side $\Rightarrow$ define $P(C_- \mid x)$ as a
+					\textbf{decreasing} function of $w \cdot x$.
+				\end{block}
+			\end{column}
+			\begin{column}{0.48\textwidth}
+				\centering
+				\begin{tikzpicture}[>=Latex, scale=0.9]
+					% tinted class regions (bounded by the true boundary line)
+					\fill[Primary!10] (0,0) -- (3.4,0.1) -- (0.4,2.9) -- (0,2.9) -- cycle;
+					\fill[Accent!8] (3.4,0.1) -- (4.4,0) -- (4.4,2.9) -- (0.4,2.9) -- cycle;
+					% axes
+					\draw[->,gray!70,thick] (-0.2,0) -- (4.4,0) node[right,font=\scriptsize] {$x_1$};
+					\draw[->,gray!70,thick] (0,-0.2) -- (0,3.0) node[above,font=\scriptsize] {$x_2$};
+					% decision boundary w.x = 0
+					\draw[very thick, Text] (0.4,2.9) -- (3.4,0.1)
+					node[pos=0.6, sloped, above, font=\scriptsize] {$w \cdot x = 0$};
+					% class points
+					\foreach \x/\y in {0.8/0.8, 1.2/1.6, 0.7/2.0}
+					\fill[Primary] (\x,\y) circle (2.2pt);
+					\foreach \x/\y in {2.6/1.7, 3.1/1.1, 2.9/0.6, 3.5/1.9}
+					\fill[Accent] (\x,\y) circle (2.2pt);
+					% distance of a point to the boundary drives certainty
+					\draw[dashed, thick, Primary] (1.2,1.6) -- (1.48,1.9);
+					\node[font=\tiny, text=Primary] at (0.68,1.48) {distance};
+					% side labels
+					\node[font=\scriptsize, text=Primary] at (0.52,2.3) {$w\cdot x > 0$};
+					\node[font=\scriptsize, text=Accent] at (3.4,2.55) {$w\cdot x < 0$};
+				\end{tikzpicture}
+			\end{column}
+		\end{columns}
+		\vspace{0.1em}
+		\takeaway{We need an increasing function of $w\cdot x$ that is
+		squashed into $[0,1]$ --- enter the logistic function.}
+	\end{frame}
+	
+	\begin{frame}[shrink=12]{Logistic Regression: The Model}
+		\small
+		\textbf{Definition:} a \textbf{discriminative linear classifier}
+		--- it models the \textbf{probability} of the positive class
+		directly as a squashed linear score,
+		$P(C_+ \mid x) = f(w \cdot x)$, and learns $w$ from labelled data.
+		\begin{columns}[T,onlytextwidth]
+			\begin{column}{0.52\textwidth}
+				\textbf{The logistic (sigmoid) function:}
+				\[
+				f(t) = \frac{1}{1 + e^{-t}}
+				\]
+				\textbf{Class probabilities:}
+				\[
+				P(C_+ \mid x) = \frac{1}{1 + e^{-w \cdot x}},
+				\qquad
+				P(C_- \mid x) = \frac{e^{-w \cdot x}}{1 + e^{-w \cdot x}}
+				\]
+				\textbf{Linear regression on the log-odds ratio:}
+				\[
+				\log \frac{P(C_+ \mid x)}{P(C_- \mid x)} = w \cdot x
+				\]
+				The boundary $P = 0.5$ sits exactly at $w \cdot x = 0$.
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{fig_logistic_sigmoid.png}
+			\end{column}
+		\end{columns}
+		\vspace{1em}
+		{\footnotesize \textbf{Typical use cases:} spam filtering (flagged
+		words, number of links), medical diagnosis (disease yes/no), credit
+		scoring (default risk), customer churn --- any \textbf{binary}
+		decision that needs a \textbf{calibrated probability} plus
+		\textbf{interpretable feature weights}.}
+
+	
+	\end{frame}
+
+	\begin{frame}[shrink=4]{Solved Example: Logistic Regression at Work}
+		\small
+		\begin{block}{Setup}\footnotesize
+			\textbf{Tumor screening:} features $x = (x_1, x_2)$ = (size
+			score, growth-rate score), both standardized. Trained model:
+			$w = (1.5,\; 0.5)$, so
+			$P(\text{malignant} \mid x) = \frac{1}{1+e^{-w\cdot x}}$ with
+			$w\cdot x = 1.5\,x_1 + 0.5\,x_2$.
+		\end{block}
+		\vspace{0.1em}
+		{\centering\footnotesize
+			\begin{tabular}{@{}lcccc@{}}
+				\toprule
+				Patient & $x$ & $w \cdot x$ &
+				$P(\text{malignant} \mid x)$ &
+				Decision (threshold $0.5$)\\
+				\midrule
+				A & $(1,\,1)$  & $1.5(1)+0.5(1) = 2$
+				& $\frac{1}{1+e^{-2}} \approx \mathbf{0.88}$
+				& \textcolor{Accent}{\textbf{malignant}}\\
+				B & $(-1,\,1)$ & $1.5(-1)+0.5(1) = -1$
+				& $\frac{1}{1+e^{1}} \approx \mathbf{0.27}$
+				& benign\\
+				C & $(1,\,-3)$ & $1.5(1)+0.5(-3) = 0$
+				& $0.5$
+				& borderline (on boundary)\\
+				\bottomrule
+			\end{tabular}\par}
+			\vspace{1em}
+			\small
+			\textbf{Reading the weights:} $w_1 = 1.5 > 0$ --- one extra unit
+			of size multiplies the malignancy \emph{odds} by
+			$e^{1.5} \approx 4.5$; \; $w_2 = 0.5$ --- growth rate pushes the
+			odds by $e^{0.5} \approx 1.65$ per unit. Both positive
+			$\Rightarrow$ both features act as risk factors.
+			\vspace{1em}
+			\takeaway{\footnotesize The model always outputs a probability
+			in $[0,1]$; the $0.5$ threshold turns it into a decision ---
+			and the weights tell you \emph{why}.}
+	\end{frame}
+
+
+	
+	% ============================================================
+	% PART 4 -- COMPARISON & EVALUATION
+	% ============================================================
+	\section{Part 4: Comparing and Evaluating the Three Models}
+	
+	\begin{frame}[shrink=5]{One Dataset, Three Classifiers (CLO2 in Action)}
+		\begin{center}
+			\includegraphics[width=0.8\textwidth]{fig_three_models.png}
+		\end{center}
+		\vspace{0.1em}
+		{\footnotesize
+		\textbf{Same two-moon dataset, three fitted models:}
+		\begin{itemize}
+			\item \textbf{$k$-NN} traces the data: flexible and wiggly ---
+			powerful but sensitive to noise and to feature scaling.
+			\item \textbf{Na\"ive Bayes} smooths with per-class Gaussian
+			ellipses --- fast and stable, but shaped by the independence
+			assumption.
+			\item \textbf{Logistic regression} commits to one straight
+			boundary --- biased if the true boundary curves.
+		\end{itemize}}
+		\vspace{-0.1em}
+		\takeaway{\footnotesize No single winner: pick and tune with the
+		Week-5 toolkit (cross-validation, F1, ROC/AUC) on \emph{your}
+		dataset.}
+	\end{frame}
+	
+	\begin{frame}[shrink=6]{k-NN vs.\ Na\"ive Bayes vs.\ Logistic Regression}
+		\centering\small
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth}
+				>{\raggedright\arraybackslash}p{0.24\textwidth}
+				>{\raggedright\arraybackslash}p{0.24\textwidth}
+				>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+			\toprule
+			\textbf{Property} & \textbf{$k$-NN} & \textbf{Na\"ive Bayes} &
+			\textbf{Logistic Regression}\\
+			\midrule
+			Learner type & Lazy, instance-based & Eager, probabilistic
+			(generative) & Eager, discriminative, linear\\
+			Model stored & The raw training records & Count tables +
+			per-class statistics & Weight vector $w$\\
+			Training cost & $\approx O(1)$ (just store) & $O(n)$ counting &
+			Iterative optimization\\
+			Prediction cost & $O(n)$ per query (kd-tree helps) & $O(d)$
+			look-ups & $O(d)$ dot product\\
+			Output & Label via vote (optionally weights) & Probability
+			(from counts) & Well-calibrated probability\\
+			Watch out for & Scaling, curse of dimensionality, choice of $k$
+			& Independence assumption, zero counts & Only linear boundaries
+			(with raw $x$)\\
+			\bottomrule
+		\end{tabular}
+		\vspace{0.2em}
+		\begin{block}{Evaluation: the Week-5 toolkit applies to all three}
+			\footnotesize Holdout / $k$-fold cross-validation for honest
+			estimates; confusion matrix with accuracy, precision, recall,
+			F1; ROC/AUC to compare the three models on the same test folds;
+			watch the class-imbalance trap.
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}{Summary of Week 6}
+		\begin{itemize}
+			\item \textbf{$k$-NN} is a lazy, instance-based classifier:
+			store records, compute distances, vote among the $k$ nearest
+			(optionally weight by $1/d^2$).
+			\item $k$ too small is noise-sensitive; $k$ too large mixes in
+			other classes; \textbf{attribute scaling} is essential;
+			high dimensions call for cosine similarity.
+			\item \textbf{kd-trees} index the space with recursive median
+			splits --- $O(n\log n)$ build, typically $O(\log n)$ queries.
+			\item \textbf{Na\"ive Bayes} applies Bayes theorem with the
+			conditional-independence assumption: the classifier is a table
+			of counts (plus Gaussian statistics for numeric attributes).
+			\item \textbf{Zero counts} are fixed with Laplace smoothing;
+			priors $P(C) = N_c/N$; discrete likelihoods $N_{a,c}/N_c$.
+			\item \textbf{Logistic regression} predicts
+			$P(C_+\mid x) = 1/(1+e^{-w\cdot x})$: linear in the log-odds,
+			trained by maximizing the likelihood of the data.
+			\item All three models are evaluated with the Week-5 toolkit:
+			cross-validation, confusion matrix, precision/recall/F1, ROC/AUC.
+		\end{itemize}
+	\end{frame}
+	
+
+	
+	\begin{frame}{Reading \& Resources}
+		\begin{block}{This week's reading}
+			Tan, P.-N., Steinbach, M., Karpatne, A., \& Kumar, V.\\
+			\textit{Introduction to Data Mining}, 2nd ed., Pearson, 2019.\\
+			\textbf{Classification:} nearest-neighbor classifiers, Bayes
+			classifiers and Na\"ive Bayes, regression for classification
+			(logistic regression). (Lecture basis: the departmental deck
+			``W6 Classification Models''.)
+		\end{block}
+		\begin{itemize}\small
+			\item Course textbook: Shmueli et al., \textit{Machine Learning
+			for Business Analytics}, 4th ed., Wiley, 2023 --- $k$-NN,
+			Na\"ive Bayes and logistic regression chapters.
+			\item Reference: Kantardzic, \textit{Data Mining: Concepts,
+			Models, Methods and Algorithms}, 3rd ed., Wiley-IEEE, 2019.
+			\item Slides, lab sheets and datasets: \textbf{the course learning platform}.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{What's Next?}
+		\begin{block}{Week 7}
+			\textbf{Advanced classification:} Artificial Neural Networks,
+			Support Vector Machines, and Ensemble Methods.\\
+			Lab: deep learning for sustainability --- neural networks for
+			energy forecasting; SVM and ensemble methods; Explainable AI
+			(XAI).
+		\end{block}
+		\vspace{0.4em}
+		\begin{block}{Remember}
+			\centering
+			\Large \textbf{Logistic regression draws a straight line in the
+			log-odds --- next week, SVMs and neural networks bend the
+			boundary.}
+		\end{block}
+	\end{frame}
+	
+	\begin{frame}
+		\begin{center}
+			{\Huge Thank You!}\\[10pt]
+			{\large Questions?}\\[14pt]
+			{\small Dr. Sumant Kumar 
+				\quad$\bullet$\quad \\[4pt]
+				Next lecture: Week 7 -- Advanced Classification: ANN, SVM,
+				Ensemble Methods}
+		\end{center}
+	\end{frame}
+	
+\end{document}
+
+
