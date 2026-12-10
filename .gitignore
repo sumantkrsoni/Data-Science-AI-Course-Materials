@@ -1,0 +1,34 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# Uncomment the next line if you want to keep raw .tex sources private and push PDFs only
+# *.tex
+
+# Python & Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+env/
+
+# OS & Office temporary files
+Thumbs.db
+desktop.ini
+~$*
+.DS_Store
+
+# Optional: exclude private folders if any exist locally
+private/
+exams/
+grading/
